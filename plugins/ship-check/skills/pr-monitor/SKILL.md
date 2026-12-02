@@ -937,6 +937,14 @@ bun ~/.agents/scripts/peer-messaging/notify-merge-ready.ts --repo <owner/name> -
 - Wrong: a standalone pr-monitor run reports merge-ready in chat only, so the PR
   never reaches the user's inbox. Right: the same run also runs the helper.
 
+**Run the `checkpoint` skill on EVERY merge-ready verdict, when it is available,**
+in a standalone run and in ship-check's Phase 6 alike: after the inbox helper, before
+the report. It records the merge-ready head, the helper's result and the merge still
+waiting on the maintainer in this session's log, its history row and the PR's card,
+so the next session reads the PR's current state. It creates the log when the session has none.
+- Wrong: editing the session log's sections by hand before the verdict, so the
+  skill's card reconciliation never runs. Right: run `checkpoint` itself.
+
 **A merge-ready verdict ends monitoring once its inbox delivery has settled.** The
 user does not want repeated passes while a PR waits for her merge, and the
 prerequisites above already require every bot run on the head to have finished and
