@@ -72,7 +72,11 @@ Every `it()` block gets individual evaluation. No shortcuts, no "the rest look f
 
 CLAUDE.md and AGENTS.md auto-load from the working directory. After those load:
 
-1. **Read CLAUDE.local.md** from the project root for project context.
+1. **Read CLAUDE.local.md** for project context. Look for it in the project root and, in a
+   linked worktree (which has no copy when git ignores the file), in the main checkout's
+   root: the parent folder of `git rev-parse --path-format=absolute --git-common-dir`.
+   When neither root has the file, the project has none. Skip this step, and do NOT look
+   for it at any other path, such as a vault folder named after the repository.
 
 2. **Load code standards + preference recall** — use ToolSearch to load the vault-cortex
    MCP schemas:
