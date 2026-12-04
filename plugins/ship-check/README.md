@@ -6,9 +6,11 @@ codebase without prior context and returns structured findings:
 - Five agents run Phases 1-5: four of them load conventions independently, and
   `fresh-eyes` (Phase 2) deliberately loads none.
 - `tool-definition-reviewer` runs as a conditional step after Phase 5 when a change
-  touches a committed MCP tool list, and can also be dispatched on demand.
+  touches a committed MCP tool list, again before each merge-ready verdict, and can
+  also be dispatched on demand.
 - `docs-reviewer` runs as a conditional step beside it when a change touches a
-  document a person reads, and again before each merge-ready verdict.
+  document a person reads, again before each merge-ready verdict, and can also be
+  dispatched on demand.
 - `security-auditor` runs conditionally for security-sensitive changes and serves
   standalone repository audits.
 
@@ -21,7 +23,7 @@ codebase without prior context and returns structured findings:
 | `code-quality-reviewer` | 3; design pass after 5, and in 6 when code changed since | green | Naming, structure, comments, simplicity, module conventions. Resolves fresh-eyes pauses. In the design pass, reads the whole PR for duplicated logic, redundant mechanisms and guards that don't earn their place; report only. |
 | `test-auditor` | 4 | yellow | Test quality audit + coverage gap analysis (writes missing tests); a stand-in audit of stubbed dependencies when the project has a verification profile |
 | `bug-checker` | 5 | red | 7-dimension systematic bug hunt (description-vs-code, SQL, type safety, etc.) |
-| `tool-definition-reviewer` | after 5, when a tool list changed; or on demand | orange | MCP tool definitions read as the client receives them: rubric marks from Glama's Tool Definition Quality Score (TDQS), a bullet filed under the wrong lead-in or a phrase with no named referent, text changed in tools nobody meant to touch, dropped facts, added sentences that give the calling agent nothing to act on, description text that repeats the schema, and failures the description never lists. Report only. |
+| `tool-definition-reviewer` | after 5, when a tool list changed; again before each merge-ready verdict; or on demand | orange | MCP tool definitions read as the client receives them: rubric marks from Glama's Tool Definition Quality Score (TDQS), a bullet filed under the wrong lead-in or a phrase with no named referent, text changed in tools nobody meant to touch, dropped facts, added sentences that give the calling agent nothing to act on, description text that repeats the schema, and failures the description never lists. Report only. |
 | `docs-reviewer` | after 5, when a document a person reads changed; again before each merge-ready verdict; or on demand | blue | Each changed document read whole as the people who read it, with the project's docs guide: claims against the code and other documents, one home per fact, passages written for another document's reader, the reader's depth with replacement text for every trim, facts the change dropped, a lead or emphasis it lost, a section its cuts left pointless, order, and format. Report only. |
 | `security-auditor` | after design/tool-definition/docs triage when security boundaries change; or standalone | red | Complete-surface security audit, local-only reproduction and private findings. Report only. |
 
@@ -69,9 +71,10 @@ folders):
    document to its readers), and dispatches the reviewer. The reviewer reads
    each document whole at the head commit as each of its readers and reports;
    the orchestrator fixes contradicted claims, facts stated in two places, order
-   and format through triage, and every trim, cut or merge goes to the user
-   unless the project's guide section opts in to automatic trims, and always
-   when the project has no guide.
+   and format through triage. Every trim, cut or merge, a lost lead or orphaned
+   section, and a fact the author's own commits dropped go to the user; a
+   project's guide section can opt in to automatic trims, and a project with no
+   guide never gets one.
 2. Before each merge-ready verdict, it reviews again any document changed since the
    last docs review, on the passages that changed; typo fixes and in-width rewraps
    are exempt, and a reorder is not. Re-review findings go to the user.
@@ -102,7 +105,7 @@ Each agent preloads skills via `skills:` frontmatter. The `pr-review`,
 [fable-mode](https://github.com/mrtooher/fable-mode) is external and must be
 installed separately (e.g. in `~/.claude/skills/`).
 
-What each report-only agent loads beyond its own skill:
+What `fresh-eyes`, `tool-definition-reviewer` and `docs-reviewer` load beyond their own skills:
 
 - `fresh-eyes`: nothing, and no MCP tools.
 - `tool-definition-reviewer`: fable-mode; its only MCP tool is `sequentialthinking`.
@@ -148,14 +151,14 @@ guidance cannot be read or found, it reports the fallback and uses these default
 |---|---|---|---|
 | Codex | `gpt-6.1-sol` | `high` | `xhigh` |
 | Claude | `opus` | `high` | `xhigh` |
-| Claude, docs review only | `fable` (the maintainer's pick for prose judgment; `opus` when Fable is at its usage limit) | `high` | — |
 
-Guidance overrides the portable defaults. The selected model stays fixed through
-the run, including fresh-eyes, delta reviews and tool-definition continuations.
-The dispatcher never escalates to the Astra or Fable models (other model tiers the
-guidance lists beside Sol and Opus) without an explicit model choice; the docs
-review row is the one default that names Fable. `--model` overrides it like every
-other dispatch.
+On Claude the docs review alone defaults to `fable` at `high` (`opus` when Fable
+is at its usage limit). Guidance overrides the portable defaults. The selected
+model stays fixed through the run, including fresh-eyes, delta reviews and
+tool-definition continuations; the docs review is the one exception. The
+dispatcher never escalates to the Astra or Fable models (other model tiers the
+guidance lists beside Sol and Opus) without an explicit model choice, that docs
+default aside. `--model` overrides it like every other dispatch.
 
 | Option | Effect |
 |---|---|

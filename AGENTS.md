@@ -30,7 +30,7 @@ plugins/
       bug-checker.md
       fresh-eyes.md           # Phase 2 — stranger read, report only
       security-auditor.md      # Conditional complete-surface audit; standalone per-profile audits
-      tool-definition-reviewer.md  # After Phase 5 when a tool list changed, or on demand — report only
+      tool-definition-reviewer.md  # After Phase 5 when a tool list changed, before each merge-ready verdict, or on demand — report only
       docs-reviewer.md         # After Phase 5 when a document a person reads changed, and before each merge-ready verdict — report only
     skills/                   # Skills (SKILL.md in subdirectories)
       ship-check/             # Pipeline orchestrator
