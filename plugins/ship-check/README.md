@@ -34,8 +34,10 @@ standalone to see what a newcomer experiences without the pipeline.
 The design pass is a report-only run of `code-quality-reviewer`: it reads the whole
 PR, not a delta, and proposes what the change could remove or merge. It runs once
 after Phase 5, and once more in Phase 6, before the first merge-ready verdict, when
-code changed since. It edits nothing. Every proposal to remove a guard, check,
-catch or option goes to the user, and so does every proposal from the second run.
+code changed since; after that, it offers at most one more pass per PR when the
+diff adds a function or a branch. It edits nothing. Every proposal to remove a
+guard, check, catch or option goes to the user, and so does every proposal from a
+run after the first.
 `--skip design-pass` turns off both runs.
 
 The design pass also asks whether a function the change added or made more complex
@@ -105,7 +107,8 @@ Each agent preloads skills via `skills:` frontmatter. The `pr-review`,
 [fable-mode](https://github.com/mrtooher/fable-mode) is external and must be
 installed separately (e.g. in `~/.claude/skills/`).
 
-What `fresh-eyes`, `tool-definition-reviewer` and `docs-reviewer` load beyond their own skills:
+What `fresh-eyes`, `tool-definition-reviewer` and `docs-reviewer` load beyond their
+own skills:
 
 - `fresh-eyes`: nothing, and no MCP tools.
 - `tool-definition-reviewer`: fable-mode; its only MCP tool is `sequentialthinking`.
@@ -152,13 +155,13 @@ guidance cannot be read or found, it reports the fallback and uses these default
 | Codex | `gpt-6.1-sol` | `high` | `xhigh` |
 | Claude | `opus` | `high` | `xhigh` |
 
-On Claude the docs review alone defaults to `fable` at `high` (`opus` when Fable
-is at its usage limit). Guidance overrides the portable defaults. The selected
-model stays fixed through the run, including fresh-eyes, delta reviews and
-tool-definition continuations; the docs review is the one exception. The
-dispatcher never escalates to the Astra or Fable models (other model tiers the
-guidance lists beside Sol and Opus) without an explicit model choice, that docs
-default aside. `--model` overrides it like every other dispatch.
+Guidance overrides the portable defaults. The selected model stays fixed through
+the run, including fresh-eyes, delta reviews and tool-definition continuations.
+The dispatcher never escalates to the Astra or Fable models (other model tiers the
+guidance lists beside Sol and Opus) without an explicit model choice. The docs
+review is the one exception to both: on Claude it defaults to `fable` at `high`
+(`opus` when Fable is at its usage limit), and `--model` overrides it like every
+other dispatch.
 
 | Option | Effect |
 |---|---|
