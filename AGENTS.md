@@ -45,8 +45,8 @@ plugins/
       security-audit/         # Standalone two-profile dispatch and shared audit preparation
       repo-security-review/   # Auditor method, local-only reproduction and report format
       tool-definition-review/ # MCP tool-definition review, in the pipeline or on demand (report only)
-      docs-review/            # Each changed document read whole as its readers, with the project's docs guide (report only)
         scripts/              # surface-diff.ts (also plans the pipeline's dispatches) and its __tests__/
+      docs-review/            # Each changed document read whole as its readers, with the project's docs guide (report only)
     README.md
   plan-check/                 # Pre-implementation plan review plugin
     .claude-plugin/

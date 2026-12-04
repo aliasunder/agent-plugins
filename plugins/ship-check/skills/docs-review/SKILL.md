@@ -349,13 +349,14 @@ command, where the block above lists the CLI first.
 **Action:** check each touched passage against the standard's write-time format
 checklist and the guide's format rules. Report `format` for parallel cases run
 together in sentences where the guide wants sub-bullets, a list split by an
-unrelated item, a line left unwrapped where the file wraps (`awk 'length > N'`
-on the file's own wrap width), a structural self-reference ("below", "above",
-"the following") that no longer resolves, a definite noun never introduced, a
-clause bolted onto a sentence after a dash or a parenthetical aside where the
-sentence's siblings carry one idea each, and a regenerated document not
-regenerated (`generated copy stale`). **Condition:** the fault is in a touched
-passage, or the change created it (a line the edit left long). **Boundary:** a
+unrelated item, a line left unwrapped where the file wraps (`git show
+<Head>:<path> | rg -n '^.{W,}'`, W one past the file's own wrap width), a
+structural self-reference ("below", "above", "the following") that no longer
+resolves, a definite noun never introduced, a clause bolted onto a sentence
+after a dash or a parenthetical aside where the sentence's siblings carry one
+idea each, and a regenerated document not regenerated (`generated copy
+stale`). **Condition:** the fault is in a touched passage, or the change
+created it (a line the edit left long). **Boundary:** a
 re-padded table, reflowed whitespace or a renumbered list the edit caused
 mechanically is `Diff noise:`, not a finding; a long line in a section no hunk
 touches is `untouched text`.

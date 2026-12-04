@@ -837,10 +837,11 @@ If `ScheduleWakeup` genuinely errors in Claude Code (tool not found, permission 
     proposal.
 - **Security audit**, in ship-check's Phase 6 and in standalone monitoring: before
   every readiness verdict, run the bundled ship-check skill's "Security audit
-  (conditional)" selection and readiness procedure after design/tool-definition
-  triage. Reselect profiles even after a negative trigger or a one-profile audit;
-  new relevant behavior starts the newly applicable profile before reusing any
-  unaffected evidence. Use that section's pinned per-profile checkouts, modes,
+  (conditional)" selection and readiness procedure after
+  design/tool-definition/docs triage. Reselect profiles even after a negative
+  trigger or a one-profile audit; new relevant behavior starts the newly
+  applicable profile before reusing any unaffected evidence. Use that section's
+  pinned per-profile checkouts, modes,
   private triage and coverage states. Missing/incomplete required coverage blocks
   readiness; an explicit skip is recorded as a waiver, and a `capped` state is a
   disclosed cap stated with the verdict. Route resulting fixes through Step 3's

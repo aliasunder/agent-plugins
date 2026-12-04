@@ -562,7 +562,7 @@ disposition.
      longer finds it running, run `triage-finding` on the finding again, with the
      answer when there is one, and act on the new result by its bullet in this list.
 
-   Five kinds of finding go to the user without exception:
+   Six kinds of finding go to the user without exception:
    - an unintended tool-text change ("Tool-definition review (conditional)", step 8);
    - a broken or removed tool-list file (the same section, step 4);
    - a removed tool the PR title or body (in local mode, the range's commit
@@ -578,19 +578,19 @@ disposition.
      final pass.
 
    Route them and every other deferral this way:
-   - Pass each of the five kinds to `triage-finding` with the instruction "the user
+   - Pass each of the six kinds to `triage-finding` with the instruction "the user
      decides this finding" (its Instructions input), so it is assessed and asked
      (listed, in a run that asks nothing, as the next two bullets say), never fixed
      or logged away. For these, `Already done` and `Pending` stand, and
      a `Mentioned` result goes to the user as a question instead. Then run
      `triage-finding` on it again with the user's answer as its Instructions input.
-   - In comment mode `triage-finding` asks nothing, those five kinds included. Keep
+   - In comment mode `triage-finding` asks nothing, those six kinds included. Keep
      security findings private. Post each other result on the PR yourself: as an
      inline comment, as step 4 says, when it sits on a diff line, and otherwise as a PR-level comment under "Non-inline
      findings still land on the PR". A `Pending` result gets no comment while it
      waits, the way pr-monitor leaves pending findings out of its PR comments.
    - In a report-only run (`--report`, local on `main` or a detached HEAD, or an orchestrator whose own model is outside Anthropic and OpenAI)
-     `triage-finding` asks nothing either, those five kinds included. List each
+     `triage-finding` asks nothing either, those six kinds included. List each
      result with its recommendation in the status update before the next dispatch;
      the user decides from that list, and Reporting asks nothing about these.
    - Without `triage-finding`, ask the user about each deferral now, with file:line,
@@ -702,12 +702,13 @@ the pipeline pushes nothing).
    own ("Push the fixes", step 2). Then set the reviewed SHA to the new head and
    repeat step 2 on later passes. Deltas shrink, so this converges.
 6. **Run the design pass's final pass when its trigger fires, then re-review tool
-   text before every merge-ready verdict**, after steps 3-5 and their fixes. The
-   final pass runs when its trigger fires ("Design pass" → When it runs): before
-   you first ask the user to test the change live, or before the first merge-ready
-   verdict, whichever comes first. After it, one more pass may be offered, once per
-   PR, when a later delta adds a function or conditional branch (the same
-   section). Then run the re-review in "Tool-definition review (conditional)",
+   text and documents before every merge-ready verdict**, after steps 3-5 and
+   their fixes. The final pass runs when its trigger fires ("Design pass" → When
+   it runs): before you first ask the user to test the change live, or before
+   the first merge-ready verdict, whichever comes first. After it, one more pass
+   may be offered, once per PR, when a later delta adds a function or
+   conditional branch (the same section). Then run the re-review in
+   "Tool-definition review (conditional)",
    and the re-review in "Docs review (conditional)".
    Run both re-reviews even when step 2 of this section found the delta trivial — their own
    gates decide whether tool text or a document changed. Each tracks its own review
@@ -1654,10 +1655,11 @@ you triage.
    applies a trim, cut or merge (step 7).
 4. **Batch and dispatch.** Split the gate's list into dispatches of at most eight
    documents and at most 150 KB of head text (`git show HEAD_SHA:<path> | wc -c`,
-   whole sizes), grouped by the guide's doc map (a sibling set such as the deploy
-   guides stays together; with no guide, by folder). The two caps bind and the
-   grouping yields to them: a group larger than a cap is split at document
-   boundaries, and a document larger than the byte cap alone is its own dispatch.
+   whole sizes; 0 for a document deleted at head), grouped by the guide's doc
+   map (a sibling set such as the deploy guides stays together; with no guide,
+   by folder). The two caps bind and the grouping yields to them: a group
+   larger than a cap is split at document boundaries, and a document larger
+   than the byte cap alone is its own dispatch.
    A document is never split across dispatches; the reviewer reads every document
    whole. Send every dispatch in one message, with the tool-definition
    dispatches when that step dispatches too; the reviewers write nothing but
@@ -1676,7 +1678,7 @@ you triage.
      model: "<resolved docs-review model>",
      effort: "<resolved docs-review effort>",
      description: "Docs review — batch <n> — <resolved model> / <resolved effort>",
-     prompt: "How to use the sequential-thinking tool in this run: use it only for short notes. In each call, list the facts you checked and your decision, one line each. Never paste your reasoning or your thinking into it.\n\nReview the documents changed on branch <branch> (PR #<number>) as their readers.\nBase: <MERGE_BASE>\nHead: <HEAD_SHA>\nRepository root: <repository root>\nDocs guide: <vault path | none>\nDocuments:\n<this batch's paths, one per line, each with its status>\nAll documents:\n<every path the gate listed, one per line>   (only when the step has more than one batch)\nCandidates:\n<the design pass's proposals on these documents, one per line, with the sentences each names>   (only when the design pass's first pass made document proposals, see "Design pass", step 5)\nCuts: <one line per piece the user cut this session: file, what was removed, the reason>   (only when the cut list is not empty)\nDecided: <one line per docs finding the user decided this session: document, section, quoted sentence, decision>   (only in a re-review)\nSince: <DOCS_REVIEW_SHA>   (only in a re-review)\nReport file: <parent>/docs-review-<n>.md\nReport only: edit, commit, push and post nothing. Return the Findings list and the Unfinished documents and Status lines."
+     prompt: "How to use the sequential-thinking tool in this run: use it only for short notes. In each call, list the facts you checked and your decision, one line each. Never paste your reasoning or your thinking into it.\n\nReview the documents changed on branch <branch> (PR #<number>) as their readers.\nBase: <MERGE_BASE>\nHead: <HEAD_SHA>\nRepository root: <repository root>\nDocs guide: <vault path | none>\nDocuments:\n<this batch's paths, one per line, each with its status>\nAll documents:\n<every path the gate listed, one per line>   (only when the step has more than one batch)\nCandidates:\n<the held proposals on these documents, from the design pass's first pass and Phase 3, one per line, with the sentences each names>   (only when either held a proposal on these documents, see "Design pass", step 5)\nCuts: <one line per piece the user cut this session: file, what was removed, the reason>   (only when the cut list is not empty)\nDecided: <one line per docs finding the user decided this session: document, section, quoted sentence, decision>   (only in a re-review)\nSince: <DOCS_REVIEW_SHA>   (only in a re-review)\nReport file: <parent>/docs-review-<n>.md\nReport only: edit, commit, push and post nothing. Return the Findings list and the Unfinished documents and Status lines."
    })
    ```
 
@@ -1716,8 +1718,8 @@ you triage.
    | Any class marked `untouched text` (a fault in a section no hunk touches; a fault anywhere in a touched section carries no marker and takes its class's row, and a passage this change's code made stale is `contradicts code`, not this) | `pre-existing gap` | Never an edit in this change; `triage-finding` can propose a card |
 
    Pass each "the user decides" row to `triage-finding` with the instruction
-   "the user decides this finding" (inter-phase triage step 5's five kinds, which
-   this table extends). A finding on approved copy, a `Cuts:` piece or a
+   "the user decides this finding" (the docs entry among inter-phase triage step
+   5's six kinds). A finding on approved copy, a `Cuts:` piece or a
    `Decided:` entry never reaches triage: the reviewer clears it, and a reviewer
    that still reports one is overruled by the record. A docs finding is a defect
    in the text or a decision for the user, never "new handling": the
@@ -1825,17 +1827,19 @@ verdict) until the user accepts the missing coverage in words when the step:
   retry, or a spawn was refused while none of this step's dispatches was running;
 - stayed `partial` after its continuation;
 - could not be dispatched because the runtime has no reviewer agent; or
-- read the guide as `guide unreadable` (step 3), since the review ran without
-  the project's readers.
+- read the guide as `guide unreadable` (step 3), or returned a report whose
+  `Guide:` header says `unreadable`, since the review ran without the project's
+  readers.
 
 Deferred findings already hold the verdict, a `Pending` one included (inter-phase
 triage step 5).
 
 ### Security audit (conditional)
 
-Run this checkpoint after Phase 5 triage, the first design pass and tool-definition
-triage, before "Push the fixes". In standalone pr-monitor, resolve REVIEW_BASE
-with "Before starting" step 2 and controls with Execution before this procedure.
+Run this checkpoint after Phase 5 triage, the first design pass, tool-definition
+triage and docs review triage, before "Push the fixes". In standalone
+pr-monitor, resolve REVIEW_BASE with "Before starting" step 2 and controls with
+Execution before this procedure.
 Comment and local/report runs use the same position without pushing. Ordinary pr-review retains its security dimension.
 
 #### Select profiles from changed behavior
@@ -2231,7 +2235,7 @@ functions; it decides nothing: the design pass judges each one as code
 
 Do not run `triage-finding` again here: inter-phase triage step 5 ran it on each
 flagged finding, from a phase, a delta review, a design pass or the
-tool-definition or security review, as the finding occurred. Before declaring the verdict,
+tool-definition, docs or security review, as the finding occurred. Before declaring the verdict,
 re-list each finding still deferred with its flag category. Ask for a decision on each one the user has not yet
 decided, except:
 
