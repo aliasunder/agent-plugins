@@ -68,15 +68,17 @@ folders):
    section in the project's `CLAUDE.local.md` naming the vault note that maps each
    document to its readers), and dispatches the reviewer in batches of at most
    eight documents. The reviewer reads each document whole at the head commit as
-   each of its readers and reports; the orchestrator fixes claims, homes, order and
-   format through triage, and every trim, cut or merge goes to the user unless the
+   each of its readers and reports; the orchestrator fixes contradicted claims,
+   facts stated in two places, order and format through triage, and every trim,
+   cut or merge goes to the user unless the
    project's guide section opts in to automatic trims.
 2. Before each merge-ready verdict, it reviews again any document changed since the
    last docs review, on the passages that changed; typo fixes and in-width rewraps
    are exempt, and a reorder is not. Re-review findings go to the user.
 
 Without a docs guide the reviewer names each document's readers from the
-repository's `AGENTS.md` docs section, and triage never applies a trim.
+repository's `AGENTS.md` docs section, or from the document's content when
+`AGENTS.md` has none, and triage never applies a trim.
 
 The `ship-check` skill's verification step runs the project's live test last in
 Phase 6, before the first merge-ready verdict. It runs only when the project's
@@ -109,7 +111,8 @@ What each report-only agent loads beyond its own skill:
 - `fresh-eyes`: nothing, and no MCP tools.
 - `tool-definition-reviewer`: fable-mode; its only MCP tool is `sequentialthinking`.
 - `docs-reviewer`: fable-mode; it reads the project's docs guide and the docs
-  standard through the vault-cortex tools.
+  standard (the vault note `Reference/code-standards-docs.md`) through the
+  vault-cortex tools.
 
 The `tool-definition-review` skill bundles one script, `scripts/surface-diff.ts`.
 It has no dependencies and runs with [Bun](https://bun.sh). Without Bun the agent
@@ -229,6 +232,8 @@ one:
 Agent({ subagent_type: "ship-check:docs-reviewer", model: "fable", effort: "high", description: "Docs review — fable / high", prompt: "Base: <merge base SHA>\nHead: <head SHA>\nRepository root: /path/to/repo\nDocs guide: Code Projects/<repo>/reference/docs-guide.md\nDocuments:\nREADME.md (changed)\nSECURITY.md (changed)" })
 ```
 
-`Docs guide: none` makes the agent name each document's readers from the
-repository's `AGENTS.md` docs section. It reads each document at the head commit
-with `git show`, never from the working tree, and edits nothing.
+`Docs guide` is a vault path, which the agent reads through the vault-cortex
+tools. `Docs guide: none` makes the agent name each document's readers from the
+repository's `AGENTS.md` docs section, or from the document's content when
+`AGENTS.md` has none. It reads each document at the head commit with `git show`,
+never from the working tree, and edits nothing.

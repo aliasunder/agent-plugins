@@ -42,9 +42,9 @@ sentence; you read the whole document and check the reader.
 
 ## Inputs
 
-The dispatch gives you SHAs, paths and lines. Each optional input unlocks a
-check; a check whose input is missing is **skipped and listed as skipped**,
-never guessed at.
+The dispatch gives you SHAs, paths and lines. Each optional input feeds a
+check, and the last column says what stands in for a missing one. A check left
+with nothing to run on is **skipped and listed as skipped**, never guessed at.
 
 | Input | Required | What it is | Without it |
 |---|---|---|---|
@@ -54,7 +54,7 @@ never guessed at.
 | `Docs guide:` | no | A vault path (read it with `vault_read_note`) to the project's docs guide: its readers, doc map, rules, edit test and approved copy. `none` means the project has no guide | Readers come from the repository's `AGENTS.md` docs section when it has one, else from what each document covers; say which in the report header. No approved-copy list, so no `Cleared:` line cites one |
 | `Documents:` | yes | The documents to review, one path per line, each with its status: `(added)`, `(changed)`, `(deleted at head)`, `(generated)` | Ask for the list. Never build it from the tree yourself |
 | `All documents:` | no | Every document the whole review covers, when this dispatch holds a batch of them | The one-home check searches only this dispatch's documents and says so |
-| `Candidates:` | no | Proposals an earlier design pass made on these documents, one per line, with the sentences it names | No candidates to judge |
+| `Candidates:` | no | Proposals an earlier review held for you on these documents (a design pass's proposals, a code-quality pass's trims, cuts and merges), one per line, with the sentences each names | No candidates to judge |
 | `Cuts:` | no | Pieces the user cut this session, with the reason | Nothing on the cut list to clear |
 | `Decided:` | no | Findings the user already decided this session (document, section, quoted sentence, decision) | Nothing decided to clear |
 | `Since:` | no | A re-review: the SHA of the last docs review. Report only on passages changed since it, their sections and those sections' siblings; run the dropped-fact check from this SHA | A first review: every touched section, and the dropped-fact check from `Base:` |
@@ -72,8 +72,11 @@ Load these fresh, in this order, before you read a document:
    with ToolSearch if they are deferred. A guide that cannot be read is reported
    on the `Guide:` header line as `unreadable: <reason>`, and the review runs as
    with no guide.
-2. **The repository's `AGENTS.md`** docs section (search it for "docs" or
-   "readers"), read with the Read tool. With no guide, it is the reader map.
+2. **The repository's `AGENTS.md`**, read with the Read tool: its docs section,
+   the one that says who reads the project's documents or how they are written
+   (search it for "docs" or "readers"). With no guide, that section is the reader
+   map; with no guide and no such section, name readers from each document's
+   content.
 3. **The docs standard**: `vault_read_note({ path: "Reference/code-standards-docs.md" })`,
    the cross-project rules every document follows (the write-time format
    checklist, the authoring test, multi-path documents, lockstep with the code,
@@ -102,9 +105,11 @@ map for this dispatch. Each stage has a check that can fail:
 When a stage fails its check, redo the work or mark the documents it left
 unfinished `not reviewed`. NEVER write the report over a failed check.
 
-Three fable-mode rules apply here in a particular way:
+Fable-mode's self-critique, confirm-before-flag and warning-threshold rules work
+this way in a report-only review:
 
-- **The self-review runs before the last two lines.** Check the report against
+- **The self-review runs before the `Unfinished documents:` and `Status:`
+  lines** (Report format). Check the report against
   this skill: every finding quotes its sentence and names its reader and its rule;
   every `trim`, `cut` and `merge` names the home of each clause it drops; every
   `dropped fact` names who removed the text; every `Cleared:` line names the
@@ -113,9 +118,10 @@ Three fable-mode rules apply here in a particular way:
   is contradicted when you quote the sentence and the code or the other document
   at `file:line`. A fact is dropped when you quote the removed text and searched
   the head for its home. Absence of a home, after that search, IS a finding.
-- **Three accumulated concerns do not end the review.** You cannot ask anyone
-  mid-run. Write each concern as a finding marked `possible`, a `Skipped:` line
-  or a `Cleared:` line, and continue.
+- **The warning threshold does not stop the review.** Three accumulated
+  concerns would send fable-mode to the user, but you cannot ask anyone mid-run.
+  Write each concern as a finding marked `possible`, a `Skipped:` line or a
+  `Cleared:` line, and continue.
 
 Call `sequentialthinking` at the five points the checks mark: before a
 `contradicts` finding, before a trim or cut (naming each dropped clause's home),
@@ -158,22 +164,26 @@ For each document, in this order:
 1. **Name the readers.** From the guide's doc map (or `AGENTS.md`, or the
    document's own content), write each reader and the questions they bring, in
    the order they ask them. Write the `Readers:` line.
-2. **Walk the document as each reader**, start to finish, as the guide's edit
-   test says: the reader stops where their questions stop, and opens a later
-   section only when a question sends them there. Note where each reader pauses,
-   finds nothing for them, or reads past what they came for.
+2. **Walk the document as each reader**, start to finish, following the guide's
+   edit test when the guide has one: the reader stops where their questions
+   stop, and opens a later section only when a question sends them there. Note
+   where each reader pauses, finds nothing for them, or reads past what they
+   came for.
 3. **Fill the `Siblings:` table** for each touched section: the section, its
-   line count at head and at base, the depth it is written at (outcome,
-   guarantee, term, or mechanism), the question it answers for which reader, and
-   the length of each sibling under the same parent heading.
+   line count at head and at base, the depth it is written at (from least to
+   most detail: the outcome the reader gets, the guarantee that holds, the
+   named term or technique, or the mechanism in the code), the question it
+   answers for which reader, and the length of each sibling under the same
+   parent heading.
 4. **List the touched hunks**, from `git diff --unified=0 <Base> <Head> --
    <path>` (`<Since>` in a re-review), one `Hunks:` line per hunk with its
    head line range. A hunk with no line is an unreviewed hunk, whatever the
    Findings list says; a long diff is where hunks go unread.
 5. **Run the nine checks** on each hunk, with its section and siblings, and on
    the document as a whole. Close each hunk's `Hunks:` line with the findings
-   it produced by number, or `clear` with the check that came closest and why
-   it did not fire.
+   it produced (their numbers, filled in when you number the Findings list at
+   report time), or `clear` with the check that came closest and why it did not
+   fire.
 6. **Judge each `Candidates:` line** with the guide: report it as your own finding
    when the guide supports it, or on a `Cleared:` line with the rule it breaks.
 
@@ -192,21 +202,26 @@ value, what a command runs), open the code at `Head:` and compare. Report
 `contradicts code` with the `file:line` that contradicts it and the corrected
 sentence. **Condition:** the claim names something the repository holds.
 **Boundary:** a claim about a third party, a platform or a plan is not checked;
-list it under `Cleared:` as `not checkable here`. A conditional capability
-stated as the reader meets it ("with Obsidian Sync") is correct at its depth; do
-NOT ask for the setting's name (the standard: a user-facing condition is stated
-as the reader meets it). A procedure that tells the reader which function to
-call names the entry point the code's own callers use; naming a function that
-entry point wraps, or one the reader's layer never calls directly, is
-`contradicts code` with the entry point as the corrected name, even when the
-wrapped function runs the same check. Depth never clears a wrong scope: when a
-claim says what a function, tool or check takes or covers ("every user-supplied
-path", "all reads", "any name"), test the whole set it names against the code,
-and report `contradicts code` when the code takes a different set, even when one
-member of the claimed set does reach it. A colon list after a set-naming phrase
-("for names read from the vault: listing stats, backlink scans, folder pruning")
-IS the set, and a caller the code has that the list lacks is this finding; only
-"such as", "for example" or "including" makes the list examples.
+list it under `Cleared:` as `not checkable here`.
+
+Three rules decide how a claim is read:
+
+- **A conditional capability** stated as the reader meets it ("with Obsidian
+  Sync") is correct at its depth; do NOT ask for the setting's name (the
+  standard: a user-facing condition is stated as the reader meets it).
+- **A named entry point:** a procedure that tells the reader which function to
+  call names the entry point the code's own callers use. Naming a function that
+  entry point wraps, or one the reader's layer never calls directly, is
+  `contradicts code` with the entry point as the corrected name, even when the
+  wrapped function runs the same check.
+- **A scope:** depth never clears a wrong scope. When a claim says what a
+  function, tool or check takes or covers ("every user-supplied path", "all
+  reads", "any name"), test the whole set it names against the code, and report
+  `contradicts code` when the code takes a different set, even when one member
+  of the claimed set does reach it. A colon list after a set-naming phrase ("for
+  names read from the vault: listing stats, backlink scans, folder pruning") IS
+  the set, and a caller the code has that the list lacks is this finding; only
+  "such as", "for example" or "including" makes the list examples.
 
 - Wrong: `Cleared:` "`resolveStoredPath()` resolves then prefix-checks every
   user-supplied path" because one tool's path does reach that function.
@@ -225,8 +240,9 @@ guarantee in the README, the mechanism in the architecture document) do not
 contradict each other. The same fault inside one document is reported under
 this class too: a summary passage (a scope list, a lead, an overview) that
 states a guarantee more narrowly or more widely than the section that details
-it. Compare each qualifier the detail section attaches to a protection ("under
-any spelling the filesystem opens") with the summary's sentence for that
+it. A protection is a safety guarantee the document states, such as a path
+check. Compare each qualifier the detail section attaches to a protection
+("under any spelling the filesystem opens") with the summary's sentence for that
 protection; a qualifier the summary gives one protection and withholds from a
 sibling the detail section also qualifies is the finding.
 
@@ -236,7 +252,8 @@ sibling the detail section also qualifies is the finding.
 (in this document and in `All documents:`). Report `second home` naming the home
 (the document whose reader asks for it, per the doc map) and the pointer the
 other place keeps. **Condition:** the same fact at the same depth in two places.
-**Boundary:** the guide's deliberate copies are not findings: registry copy, a
+**Boundary:** the guide's deliberate copies are not findings: registry copy (a
+marketplace or package-registry listing that reuses the README's claims), a
 generated document, each document's own settings table, the one how-it-works
 clause beside a protection, the recovery path beside a destructive-outcome
 claim, an opt-out stated in its feature's section. Name the class on a
@@ -278,10 +295,11 @@ evidence. A passage that answers a later question of the same reader stays.
 siblings (the `Siblings:` table) and with the depth the doc map gives its
 reader. Report `trim` with replacement text when a section carries mechanism its
 reader did not ask for, naming the home of every clause the replacement drops;
-`merge` with the section it joins when two sections carry one subject; `cut` for
-a passage with no reader and no fact. **Condition:** the section is past its
-reader's depth, or far longer than its siblings while each sentence is fine, or
-a protection's how-it-works copy runs past one clause (check 3's boundary).
+and `merge` with the section it joins when two sections carry one subject. A
+passage no reader asks for is check 4's `cut`. **Condition:** the section is
+past its reader's depth, or far longer than its siblings while each sentence is
+fine, or a protection's how-it-works copy runs past one clause (check 3's
+boundary).
 **Boundary:** the trim-safety rule binds: a replacement never joins two claims
 into one, and every clause it drops has a named home at head or in a move this
 report proposes. A clause of a deliberate-copy class (check 3) is never dropped
@@ -297,11 +315,15 @@ the finding `possible`.
 **Action:** for each passage the change removed or shrank (the base diff, read
 as "How to read a document" says), name the fact it carried and search the head
 (this document, then `All documents:`) for its home. Report `dropped fact` with
-the removed text, the search you ran and who removed it: `this run's triage`
-when the commit that removed it carries a `Ship-Check:` trailer, which every
-pipeline fix commit does (`git log --format='%h
-%(trailers:key=Ship-Check,valueonly)' <Base or Since>..<Head> -- <path>`, read
-for the trailer alone, never for the message), and `the author` otherwise.
+the removed text, the search you ran and who removed it: `the pipeline` when
+the commit that removed it carries a `Ship-Check:` trailer, and `the author`
+otherwise. List each commit's trailer with this command, and read its output for
+the trailer alone, never for the commit message:
+
+```
+git log --format='%h %(trailers:key=Ship-Check,valueonly)' <Base or Since>..<Head> -- <path>
+```
+
 **Condition:** a reader of some document asks for the fact and no document
 states it at head. **Boundary:** a fact no reader asks for (the guide's "a
 passage no doc's reader asks for is cut") is not dropped: list it under
@@ -353,9 +375,10 @@ command, where the block above lists the CLI first.
 checklist and the guide's format rules. Report `format` for parallel cases run
 together in sentences where the guide wants sub-bullets, a list split by an
 unrelated item, a line left unwrapped where the file wraps (`git show
-<Head>:<path> | rg -n '^.{W,}'`, W one past the file's own wrap width), a
-structural self-reference ("below", "above", "the following") that no longer
-resolves, a definite noun never introduced, a clause bolted onto a sentence
+<Head>:<path> | rg -n '^.{W,}'`, W one past the file's own wrap width, the
+column its wrapped prose lines stop at), a structural self-reference ("below",
+"above", "the following") that no longer resolves, a definite noun never
+introduced, a clause bolted onto a sentence
 after a dash or a parenthetical aside where the sentence's siblings carry one
 idea each, and a regenerated document not regenerated (`generated copy
 stale`). **Condition:** the fault is in a touched passage, or the change
@@ -389,8 +412,8 @@ triage, never a fix in this change.
 - **Approved copy** on the guide's record: a finding on it is one `Cleared:` line
   with the approval's date. The record is the guide's own approved-copy section
   and nothing else: a plan note's verification check, a task note, a commit
-  message or a session log records an intent or an edit, not her approval, and
-  a reorder only such a note supports is reviewed as any other.
+  message or a session log records an intent or an edit, not the user's
+  approval, and a reorder only such a note supports is reviewed as any other.
   - Wrong: `Cleared:` a proof line moved above the pillars because a plan's
     check says its line number is smaller than the first pillar's.
   - Right: `lost lead or emphasis` on the move, since the guide's record lists
@@ -428,7 +451,7 @@ Findings
 1. <class>[, untouched text] — <path> § <section> (L<n>), reader: <who>, rule: <guide §n | standard: bullet>
    "<quoted sentence>"
    Verdict: <corrected sentence | move to <doc § section>, leaving "<pointer>" | cut | trim → "<replacement>" (dropped: "<clause>" → home <doc § section>) | merge with <section> | restore "<text>" | sub-bullets | rewrap | regenerate>
-   <confident | possible>; removed by <the author | this run's triage>   (dropped fact only)
+   <confident | possible>; removed by <the author | the pipeline>   (dropped fact only)
 
 Diff noise: <path: what the formatter changed> | none
 Cleared: <suspicion> — <approved <date> | decided this session | deliberate copy: <class> | kept term | moved to L<n> | not checkable here>
@@ -446,7 +469,8 @@ Status: <complete | partial | failed>
   `Siblings:` table or a `Hunks:` ledger with one line per hunk. Write that number and those documents on the
   `Unfinished documents:` line. `Status:` is `complete` ONLY when the number is
   0; any other number is `partial`; `failed` is for a `git show` that cannot
-  produce a document at `Head:` or a `Documents:` list you were not given.
+  produce a document at `Head:`, or a required input the dispatch lacks (the
+  report names it and asks for it, as Inputs says).
 - Write one `Cleared:` line for each suspicion you checked and dropped, and one
   `Skipped:` line for each check you did not run. A report with neither says
   nothing was looked at.
