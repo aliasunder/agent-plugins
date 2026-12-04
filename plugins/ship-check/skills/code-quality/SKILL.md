@@ -93,7 +93,8 @@ Load these sources fresh — do not rely on what is already in context:
    pause on a markdown document: a term the guide keeps is never glossed, approved
    copy is never reworded, and a passage is judged by the reader the guide maps to
    its document. With the line present, report each trim, cut or merge you would
-   make on a markdown document as a proposal (the sentences, the replacement text
+   make on a document the line covers (a markdown file outside the skill, agent,
+   test, fixture and template folders) as a proposal (the sentences, the replacement text
    and the home of every dropped clause) instead of applying it; the docs review
    judges those with the guide. Claims, format and order fixes stay yours.
 

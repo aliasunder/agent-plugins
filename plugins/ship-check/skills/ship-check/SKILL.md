@@ -117,8 +117,9 @@ Add this instruction to each phase dispatch prompt (phases 1, 3-5 — Phase 2 do
 commit):
 
 ```
-When committing, add this trailer to every commit message (after the body, before
-any trailers the harness adds):
+When committing, add this trailer to every commit message, after the body and on
+the line directly above any trailers the harness adds, with no blank line between
+them, so git reads it as a trailer:
 Ship-Check: PHASE_NAME · YOUR_MODEL_ID
 Use the runtime-specific model label from the Attribution section for YOUR_MODEL_ID.
 ```
@@ -986,7 +987,7 @@ Agent({
   model: "<resolved model>",
   effort: "<resolved phase effort>",
   description: "Code quality — <resolved model> / <resolved phase effort>",
-  prompt: "Run a code quality pass on branch <branch> (PR #<number>) against the base commit below.\nBase: <REVIEW_BASE>\n\nReview all changed files (source, CI/CD, IaC, config — everything except test files) for naming, structure, error handling, comments, simplicity, and module conventions; changed markdown docs get the docs & comment quality dimension.\n<when a document a person reads changed (the gate in 'Docs review (conditional)', step 2, run now over REVIEW_BASE and HEAD) and the project's CLAUDE.local.md names a docs guide (that section's step 3), append:>\nDocs guide: <the vault path>. Read it before dimension 7 and before judging a pause on a markdown document; report each trim, cut or merge you would make on a markdown document as a proposal instead of applying it.\n\nFix every finding, and make each fix the way this dispatch's `Mode:` line says, or, when the prompt has no `Mode:` line, the way its COMMENT MODE block says: in fix-and-commit mode a commit and no push, since the orchestrator pushes every phase's commits once after Phase 5; in report-only mode the exact change recommended, with nothing edited, committed, pushed or posted. Prior-phase context: <summarize what Phase 1 fixed and any deferred findings>.\n\n<if Phase 2 produced pauses, append:>\nStranger pauses from the fresh-eyes pass (Phase 2<if a persona was set:>, read as <persona>). Each pause is a lead: that reader lost time there. Judge each with the code-quality skill's three pause questions, then apply these rules:\n- Fix it with an edit that saves the next reader that time and follows the project's comment rules. Prefer a name or a structure change, and add a comment only for a fact the code cannot show.\n- Otherwise dismiss it, quoting the trigger's boundary or the project rule every available edit would break, or, for ordinary code under the first question, naming the standard call or idiom the reader paused on. 'Pre-existing' is not a dismissal, and 'matches local style' is not a boundary.\n- A pause with no matching trigger still gets a disposition.\n- If your dismissals outnumber your fixes, re-examine each with sequential thinking before reporting, writing each call as short notes (the dismissal, the boundary it quotes, keep or fix); never paste your reasoning into it.\n- Before committing, run step 3 of the code-quality skill's 'How to report and fix' on every comment-only edit.\nList every disposition in your report:\n<paste the per-function pause list>"
+  prompt: "Run a code quality pass on branch <branch> (PR #<number>) against the base commit below.\nBase: <REVIEW_BASE>\n\nReview all changed files (source, CI/CD, IaC, config — everything except test files) for naming, structure, error handling, comments, simplicity, and module conventions; changed markdown docs get the docs & comment quality dimension.\n<when a document a person reads changed (the gate in 'Docs review (conditional)', step 2, run now over REVIEW_BASE and HEAD) and the project's CLAUDE.local.md names a docs guide (that section's step 3), append:>\nDocs guide: <the vault path>. Read it before dimension 7 and before judging a pause on a markdown document; report each trim, cut or merge you would make on a document the gate lists (a markdown file outside the skill, agent, test, fixture and template folders) as a proposal instead of applying it.\n\nFix every finding, and make each fix the way this dispatch's `Mode:` line says, or, when the prompt has no `Mode:` line, the way its COMMENT MODE block says: in fix-and-commit mode a commit and no push, since the orchestrator pushes every phase's commits once after Phase 5; in report-only mode the exact change recommended, with nothing edited, committed, pushed or posted. Prior-phase context: <summarize what Phase 1 fixed and any deferred findings>.\n\n<if Phase 2 produced pauses, append:>\nStranger pauses from the fresh-eyes pass (Phase 2<if a persona was set:>, read as <persona>). Each pause is a lead: that reader lost time there. Judge each with the code-quality skill's three pause questions, then apply these rules:\n- Fix it with an edit that saves the next reader that time and follows the project's comment rules. Prefer a name or a structure change, and add a comment only for a fact the code cannot show.\n- Otherwise dismiss it, quoting the trigger's boundary or the project rule every available edit would break, or, for ordinary code under the first question, naming the standard call or idiom the reader paused on. 'Pre-existing' is not a dismissal, and 'matches local style' is not a boundary.\n- A pause with no matching trigger still gets a disposition.\n- If your dismissals outnumber your fixes, re-examine each with sequential thinking before reporting, writing each call as short notes (the dismissal, the boundary it quotes, keep or fix); never paste your reasoning into it.\n- Before committing, run step 3 of the code-quality skill's 'How to report and fix' on every comment-only edit.\nList every disposition in your report:\n<paste the per-function pause list>"
 })
 ```
 
@@ -1810,8 +1811,10 @@ commit as DOCS_REVIEW_SHA and its merge base as OLD_MERGE_BASE.
 2. Run main step 2's gate over the branch's edits since the last review,
    `git -c core.quotepath=off diff --name-status --no-renames DOCS_REVIEW_SHA HEAD_SHA -- …`
    with the same pathspec. When MERGE_BASE differs from OLD_MERGE_BASE, run it
-   again over `OLD_MERGE_BASE MERGE_BASE`. The gate passes when either lists a
-   document.
+   again over `OLD_MERGE_BASE MERGE_BASE` and keep only the paths the PR's own
+   gate (`MERGE_BASE HEAD_SHA`) also lists: a document the base branch moved
+   under this PR's edits is reviewed again, one only the base branch changed is
+   not the PR's. The gate passes when either lists a document.
 3. **Skip a typo-only change.** Read `git diff DOCS_REVIEW_SHA HEAD_SHA -- <each
    listed path>`. When every hunk only fixes a typo, or rewraps lines so that
    every line stays within the document's wrap width (the column its wrapped
