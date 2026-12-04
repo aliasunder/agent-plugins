@@ -1434,8 +1434,7 @@ step of the numbered list above and "re-review step N" a step of this list.
 5. **Triage and hold.** Triage as in main step 8 ("Triage the findings"),
    except that every re-review finding goes to the user, with `triage-finding`'s
    Instructions input "the user decides this finding; fix now or dismiss; no card:
-   a tool-text fix found while the PR is open lands in that PR" (the user's rule since
-   2026-11-07). NEVER fix a re-review finding through triage: each round
+   a tool-text fix found while the PR is open lands in that PR". NEVER fix a re-review finding through triage: each round
    rereads whole tools and can raise new small defects, and fixing them would
    start the loop again. The user's earlier decisions stand for text that did not
    change. Collect the user's answers. A `Fix` result here is held as an instruction,
@@ -1464,8 +1463,7 @@ step of the numbered list above and "re-review step N" a step of this list.
      earlier triage) and `Report file:`. It carries no `Intended tools:`,
      `Base surface:` or `Repository root:` line.
    - **The other planned files:** check the same class tests yourself on each
-     tool that has `proofread` lines (the user decided on 2026-10-29 that only
-     the first file gets a reviewer). Read its whole definition with
+     tool that has `proofread` lines (only the first file gets a reviewer). Read its whole definition with
      `bun <script> --current <that file's current> --show '<tool>'`, apply the
      test, and report only instances in its proofread lines.
    - **A class this round accepts again after an earlier sweep** is swept only

@@ -240,8 +240,7 @@ landed within about half a point of its earlier score. Once it landed 0.7 below,
 and its written reason named nothing that had changed.
 
 Source: the dimensions and weights are Glama's Tool Definition Quality Score. The
-corrections come from that grader's written reasons for one server's scores, read
-on 2026-09-29 and 2026-10-02. Another grader may weigh things differently; the
+corrections come from that grader's written reasons for one server's scores. Another grader may weigh things differently; the
 diff-read checks below do not depend on any grader.
 
 **Every mark below 5 needs evidence**: the quoted sentence, the quoted schema

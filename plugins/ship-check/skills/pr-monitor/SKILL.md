@@ -421,7 +421,7 @@ threads"), so each fix reply names a commit the PR already has.
    bot's batch of review comments on one pushed head (its inline and PR-level
    comments posted within a few minutes) is a round, so two bots reviewing the same
    push are two rounds. The default cap is **4** rounds. That default comes from 11
-   recent vault-cortex PRs, counted this way on 2026-11-05: the median PR's last round that changed behavior was round 3, and the
+   recent vault-cortex PRs, counted this way: the median PR's last round that changed behavior was round 3, and the
    cap adds one round to that. A test that changes what is asserted counted as a
    behavior change. Every Step 5 report states the round count and the cap in
    force. Override the default on a PR when you give the reason in that report:
@@ -988,7 +988,7 @@ keep monitoring after a blocked Step 5 snapshot — whether invoked via `/loop` 
   is steady-state narrowing: degrading to `gh pr view --json state` or CI + thread
   count because "nothing has changed." That assumption is exactly what the full check
   exists to verify — a finding sat unaddressed for 40 minutes under a narrowed check
-  that never queried the thread or comment surfaces (2026-09-15). If you are composing
+  that never queried the thread or comment surfaces. If you are composing
   a status query that does not include the `reviewThreads` GraphQL call and all three
   2d endpoints, you are narrowing. If new findings, handle via Steps 3-4.
 - **Stop the loop only when:**

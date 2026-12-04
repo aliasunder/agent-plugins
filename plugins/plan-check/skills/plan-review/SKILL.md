@@ -225,9 +225,7 @@ it, then classify it: *verified in the plan* (evidence cited), *checkable now*
   scenario and the missing evidence. A scenario outside the contract of the code,
   existing or planned (an undocumented action such as running an older image, an
   unlikely chain of events), with none of that evidence is handling nobody will
-  reach, and its code and docs are maintained for nothing (vault-cortex PR #730,
-  2026-11-03: three reviewers asked for rollback handling nobody had traced; the
-  user removed it).
+  reach, and its code and docs are maintained for nothing.
   - **Apply the same test to your own findings:** a request that the plan handle
     a scenario names that scenario's evidence, or it goes under "Proof of
     dismissal" with the missing evidence named, so the author can supply evidence
