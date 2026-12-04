@@ -131,8 +131,10 @@ The harness appends its own `Co-Authored-By` trailer automatically; the `Ship-Ch
 trailer supplements it with the phase and the agent's actual model, not the
 dispatching session's. The orchestrator uses the same trailer with component
 `design-pass` on a commit that applies only approved design-pass proposals
-("Design pass" → When it runs), and with component `docs-review` on each commit
-of the docs review's triage fixes ("Docs review (conditional)", step 7).
+("Design pass" → When it runs), with component `docs-review` on each commit
+of the docs review's triage fixes ("Docs review (conditional)", step 7), and with
+component `triage` on every other inter-phase triage fix commit, so the docs
+reviewer can tell a fact the pipeline removed from one the author removed.
 
 ## Copy and claims
 
@@ -505,7 +507,8 @@ disposition.
    | Any | Needs design decision | Always defer to user |
 
 4. **For fixes** (`triage-finding`'s `Fix` results, or the matrix's fix rows when
-   that skill is unavailable): read the relevant code, apply the edit, run tests, and commit. A
+   that skill is unavailable): read the relevant code, apply the edit, run tests, and commit
+   with the trailer `Ship-Check: triage · <model-id>` (Attribution). A
    fix for a production bug test-audit reported also adds a regression test for
    that bug, in the same commit. Do not push: "Push the fixes" pushes after Phase 5,
    and in Phase 6 the delta review's push ("Pre-merge delta review", step 5) or
@@ -1679,7 +1682,9 @@ you triage.
    map (a sibling set such as the deploy guides stays together; with no guide,
    by folder). The two caps bind and the grouping yields to them: a group
    larger than a cap is split at document boundaries, and a document larger
-   than the byte cap alone is its own dispatch.
+   than the byte cap alone is its own dispatch. The caps keep one reviewer's
+   reading, the documents plus the code it opens to check them, inside its
+   context; the grouping keeps the documents one reader compares in one read.
    A document is never split across dispatches; the reviewer reads every document
    whole. Send every dispatch in one message, with the tool-definition
    dispatches when that step dispatches too; the reviewers write nothing but
@@ -1784,7 +1789,8 @@ you triage.
    so its documents are reviewed again next time. Write every finding the user
    decided this round (document, section, quoted sentence, decision) into the
    session log through the `checkpoint` skill (outside this plugin; it writes
-   the session's log) at the time of the decision, and put the count and the
+   the session's log; without it, write them into the session's own notes file
+   and name that file instead) at the time of the decision, and put the count and the
    log's path in the same line as `decided: <N> in <path>`, so a later pass in
    this session or another reads the decisions from the log that field names
    and never from memory.
@@ -2252,7 +2258,8 @@ moves:
    listed path exists at one side.
 3. For each file, take the head line count with `git show <head>:<path> | wc -l`
    (0 when the PR deletes it) and the base count as head − added + removed. Mark a
-   file whose first ten lines say it is generated with `(generated)` after its path.
+   file whose first ten lines say it is generated (a marker such as `@generated`
+   or `DO NOT EDIT`) with `(generated)` after its path.
 
 The line reports numbers only; whether an addition serves its reader is the fixer's
 and the user's judgment ("Copy and claims").

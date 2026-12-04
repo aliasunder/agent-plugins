@@ -139,7 +139,8 @@ repository root; never from the working tree.
 
 - **Every document is read whole at head**, whatever its size: the reader walk
   covers every section.
-- **A document over 60 KB** is read in windows: its heading outline first
+- **A document over 60 KB** is read in windows, because one shell read past
+  that size comes back cut: its heading outline first
   (`rg -n '^#'` on the `git show` output), then one top-level section with its
   children per read, until every section is read. A window you could not read
   makes the document `not reviewed`. Say in the document's entry that it was read

@@ -26,7 +26,7 @@ CodeRabbit) as part of the authorized workflow. When ship-check carries `--repor
 or its orchestrator's own model is outside Anthropic and OpenAI, evaluate and report
 only: do not edit, commit, push, reply, resolve, or post PR comments. Preserve that
 restriction in every wake prompt. Keep unfixed security findings and attack
-details in private session/Vault records in every mode. This overrides this
+details in private session records (session logs or private notes) in every mode. This overrides this
 skill's public replies and non-thread finding instructions; public output carries
 only coverage and safe change/test descriptions.
 
@@ -420,8 +420,8 @@ threads"), so each fix reply names a commit the PR already has.
    no-impact small fixes are reported, not made. Count a PR's bot review rounds: one
    bot's batch of review comments on one pushed head (its inline and PR-level
    comments posted within a few minutes) is a round, so two bots reviewing the same
-   push are two rounds. The default cap is **4** rounds. That default comes from 11
-   recent vault-cortex PRs, counted this way: the median PR's last round that changed behavior was round 3, and the
+   push are two rounds. The default cap is **4** rounds. That default comes from a
+   sample of 11 PRs, counted this way: the median PR's last round that changed behavior was round 3, and the
    cap adds one round to that. A test that changes what is asserted counted as a
    behavior change. Every Step 5 report states the round count and the cap in
    force. Override the default on a PR when you give the reason in that report:
