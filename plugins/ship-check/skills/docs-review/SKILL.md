@@ -2,19 +2,19 @@
 name: docs-review
 description: >
   Review the documents a change touches as the people who read them: load the
-  project's docs guide (its reader map, doc map, rules and approved copy) and the
-  docs standard, read each changed document whole as each of its readers, and
-  report claims that contradict the code or another document, facts stated in two
-  homes, passages written for another document's reader, text past the reader's
-  depth with the replacement that keeps every fact, facts the change dropped, a
-  lead or emphasis the change lost, a section its cuts left without a purpose,
-  orders that disagree, and format faults. Report only: it writes no file except
-  its own report. Use when asked to "review the docs as their readers", "check
-  these docs against the docs guide", "did this PR's docs drop anything", or as
+  project's docs guide (readers, doc map, rules, approved copy) and the docs
+  standard, read each changed document whole as each reader, and report claims
+  that contradict the code or another document, facts stated in two homes,
+  passages written for another document's reader, text past the reader's depth
+  with a replacement that keeps every fact, dropped facts, a lost lead or
+  emphasis, a section left without a purpose, a dropped contents entry, orders
+  that disagree, and format faults. Report only: it writes only its own report.
+  Use when asked to "review the docs as their readers", "check these
+  docs against the docs guide", "did this PR's docs drop anything", or as
   ship-check's docs review step after Phase 5 and before each merge-ready verdict.
-  NOT for: code comments and doc comments (code-quality's dimension 7), a stranger
-  read with no conventions (fresh-eyes), MCP tool descriptions
-  (tool-definition-review), or whether code matches its own description (bug-check).
+  NOT for: code comments (code-quality's dimension 7), a stranger read with no
+  conventions (fresh-eyes), MCP tool descriptions (tool-definition-review), or
+  whether code matches its own description (bug-check).
 skills:
   - fable-mode
 allowed-tools:
@@ -207,7 +207,15 @@ value, what a command runs), open the code at `Head:` and compare. Report
 `contradicts code` with the `file:line` that contradicts it and the corrected
 sentence. **Condition:** the claim names something the repository holds.
 **Boundary:** a claim about a third party, a platform or a plan is not checked;
-list it under `Cleared:` as `not checkable here`.
+list it under `Cleared:` as `not checkable here`. A credit line's idiom
+("powered by", "inspired by", "built on") in an Acknowledgments or credits
+section is not a mechanism claim: do NOT report it, and do NOT propose a rewrite
+that says which image or process runs the credited project.
+
+- Wrong: `contradicts code` on "Obsidian sync is powered by obsidian-headless"
+  with the replacement "The `:remote` image syncs through obsidian-headless".
+- Right: the credit stands; a mechanism claim is a sentence in a feature or
+  guarantee section ("caches", "batches", "switches automatically").
 
 Three rules decide how a claim is read:
 
@@ -261,8 +269,10 @@ other place keeps. **Condition:** the same fact at the same depth in two places.
 marketplace or package-registry listing that reuses the README's claims), a
 generated document, each document's own settings table, the one how-it-works
 clause beside a protection, the recovery path beside a destructive-outcome
-claim, an opt-out stated in its feature's section. Name the class on a
-`Cleared:` line when you considered one. The how-it-works copy is ONE clause
+claim, an opt-out stated in its feature's section, and a README development
+section's quick path (the commands to run the thing and try one tool) beside
+the contributor guide's full setup. Name the class on a `Cleared:` line when
+you considered one. The how-it-works copy is ONE clause
 ("stages to a temp file, then renames"); a second sentence that explains the
 mechanism further, or says why it is built that way, is past the copy and
 goes to check 5 as a `trim` that keeps the one clause.
@@ -353,16 +363,26 @@ lead or emphasis` when the change removed or demoted a lead sentence that
 oriented the reader, a bold or a confident claim the guide's register keeps, or
 moved a line above content the reader came for; report `orphaned section` when
 the cuts left a section whose remaining content no longer answers its reader's
-question (a heading over one command, a lead-in with nothing under it). The
-verdict restores first: name the lines the reader came for, and propose a
-retitle or a cut only when the doc map gives those lines another document,
-naming it. **Condition:** the base served the reader at that point and the head
-does not. **Boundary:** a cut whose content moved to the section the reader
-reaches next left no orphan: cite the move. A reorder the guide records as
-approved is not a finding. Examples from one README pass: a Development section
-cut to `npm test` alone, which left the heading with no purpose; a Deployment
-Options lead sentence cut, which had set the stage; a proof line moved above the
-pillars, which put old news before the thing the reader came for.
+question (a heading over one command, a lead-in with nothing under it, a
+feature section cut to one sentence and a link to a settings reference); report
+`lost entry point` when a table of contents, a contents line or an index lost an
+entry whose section, or the reader's question it answered, still exists at head
+(a section folded into another keeps its entry, pointing at the heading that
+now holds it). The verdict restores first: name the lines the reader came for,
+and propose a retitle or a cut only when the doc map gives those lines another
+document, naming it. **Condition:** the base served the reader at that point
+and the head does not. **Boundary:** a cut whose content moved to the section
+the reader reaches next left no orphan: cite the move. A reorder the guide
+records as approved is not a finding. A contents entry whose section was
+deleted at head with its content moved to another document is not a lost entry
+point: cite the move. Examples from one README pass: a Development section cut
+to `npm test` alone, which left the heading with no purpose; a Deployment
+Options lead sentence cut, which had set the stage; a proof line moved above
+the pillars, which put old news before the thing the reader came for; a Daily
+notes section cut to one sentence and a link after its settings moved to the
+deploy guides, which left the reader nothing on what the agent does with daily
+notes; a contents line that lost "Daily Notes" and "One-click Deploy" while
+both sections' readers still had their questions.
 
 ### 8. Order
 
@@ -471,8 +491,9 @@ Status: <complete | partial | failed>
 ```
 
 - Group the Findings by class in this order: contradicts code, contradicts
-  another document, dropped fact, lost lead or emphasis, orphaned section, order,
-  second home, wrong reader, trim, merge, cut, format, generated copy stale.
+  another document, dropped fact, lost lead or emphasis, orphaned section, lost
+  entry point, order, second home, wrong reader, trim, merge, cut, format,
+  generated copy stale.
   Number them across the whole report.
 - **The last two lines are written last, by counting.** Count every document
   that says `not reviewed`, or whose entry lacks a `Readers:` line, a
