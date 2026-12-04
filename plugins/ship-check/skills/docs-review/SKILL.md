@@ -297,12 +297,15 @@ the finding `possible`.
 **Action:** for each passage the change removed or shrank (the base diff, read
 as "How to read a document" says), name the fact it carried and search the head
 (this document, then `All documents:`) for its home. Report `dropped fact` with
-the removed text, the search you ran and who removed it: `the author` (a commit
-in `Base:..Head:`, or `Since:..Head:` in a re-review) or `this run's triage`
-(the dispatch says so). **Condition:** a reader of some document asks for the
-fact and no document states it at head. **Boundary:** a fact no reader asks for
-(the guide's "a passage no doc's reader asks for is cut") is not dropped: list
-it under `Cleared:`. A fact that moved is not dropped: cite its new line.
+the removed text, the search you ran and who removed it: `this run's triage`
+when the commit that removed it carries a `Ship-Check:` trailer, which every
+pipeline fix commit does (`git log --format='%h
+%(trailers:key=Ship-Check,valueonly)' <Base or Since>..<Head> -- <path>`, read
+for the trailer alone, never for the message), and `the author` otherwise.
+**Condition:** a reader of some document asks for the fact and no document
+states it at head. **Boundary:** a fact no reader asks for (the guide's "a
+passage no doc's reader asks for is cut") is not dropped: list it under
+`Cleared:`. A fact that moved is not dropped: cite its new line.
 
 - Wrong: `dropped fact` because the README lost "resolveSafePath()" from a
   guarantee, when the guarantee and its how-it-works clause remain.

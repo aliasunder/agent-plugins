@@ -1710,7 +1710,7 @@ you triage.
    | Finding class | Category | Rule |
    |---|---|---|
    | `contradicts code`, `contradicts another document` | A defect | `Fix` when small: at the fact's home and in every copy |
-   | `dropped fact`, removed by this run's triage | A defect | `Fix`: restore it at its home |
+   | `dropped fact`, removed by this run's triage (the reviewer attributes a removal to the pipeline when its commit carries a `Ship-Check:` trailer, so commit every docs fix of this step with `Ship-Check: docs-review · <model-id>`) | A defect | `Fix`: restore it at its home |
    | `dropped fact`, removed by the author | The user decides | Only the author knows whether it was meant, as an unintended tool-text change (the tool-definition step, step 8) |
    | `lost lead or emphasis`, `orphaned section` | The user decides | Restoring a cut or a lead is a design choice on the document |
    | `order`, `second home`, `wrong reader`, `format`, `generated copy stale` | `complex fix` | The matrix's rows apply; a `wrong reader` move lands in the destination document with a pointer left behind |
@@ -1721,7 +1721,11 @@ you triage.
    "the user decides this finding" (the docs entry among inter-phase triage step
    5's six kinds). A finding on approved copy, a `Cuts:` piece or a
    `Decided:` entry never reaches triage: the reviewer clears it, and a reviewer
-   that still reports one is overruled by the record. A docs finding is a defect
+   that still reports one is overruled by the record. The record is the guide's
+   approved-copy section and the user's decisions this session, nothing else: a
+   plan note's check, a task note, a commit message or a session log says what
+   an edit intended, not that she approved the copy, so triage never leaves a
+   finding on that ground. A docs finding is a defect
    in the text or a decision for the user, never "new handling": the
    not-worth-doing rows do not apply to it, and a `false positive` log needs the
    quoted sentence to be true at head, with the code line or the other
