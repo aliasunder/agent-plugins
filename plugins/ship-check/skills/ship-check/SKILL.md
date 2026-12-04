@@ -1713,13 +1713,24 @@ you triage.
    | `lost lead or emphasis`, `orphaned section` | The user decides | Restoring a cut or a lead is a design choice on the document |
    | `order`, `second home`, `wrong reader`, `format`, `generated copy stale` | `complex fix` | The matrix's rows apply; a `wrong reader` move lands in the destination document with a pointer left behind |
    | `trim`, `cut`, `merge` | The user decides, unless the project's `## Docs guide` section carries `- Trims: apply` | With that opt-in, triage may apply a `confident` one whose every dropped clause has a home, except a clause of a deliberate-copy class (the guide's list), which always goes to the user. NEVER applied by triage when `Docs guide:` is `none`. The session that runs a real review which proposed a trim, cut or merge records the PR and its outcomes (proposed, approved, applied, kept after merge) on the project's trial card, when the board keeps one for this count |
-   | Any class marked `untouched text` (a fault already wrong at the base; a passage this change's code made stale is `contradicts code`, not this) | `pre-existing gap` | Never an edit in this change; `triage-finding` can propose a card |
+   | Any class marked `untouched text` (a fault in a section no hunk touches; a fault anywhere in a touched section carries no marker and takes its class's row, and a passage this change's code made stale is `contradicts code`, not this) | `pre-existing gap` | Never an edit in this change; `triage-finding` can propose a card |
 
    Pass each "the user decides" row to `triage-finding` with the instruction
    "the user decides this finding" (inter-phase triage step 5's five kinds, which
    this table extends). A finding on approved copy, a `Cuts:` piece or a
    `Decided:` entry never reaches triage: the reviewer clears it, and a reviewer
-   that still reports one is overruled by the record.
+   that still reports one is overruled by the record. A docs finding is a defect
+   in the text or a decision for the user, never "new handling": the
+   not-worth-doing rows do not apply to it, and a `false positive` log needs the
+   quoted sentence to be true at head, with the code line or the other
+   document's line that makes it so. "The guarantee still holds", "the reader
+   can find it in the detail section" and "the two functions together cover it"
+   are not that evidence: a sentence that names the wrong function, or gives one
+   sibling a qualifier the detail section gives both, is wrong as written.
+   - Wrong: logging "`resolveSafePath()` checks every path a client sends" as a
+     false positive because the function it wraps runs the same check on the
+     one tool's path that skips it.
+   - Right: `Fix` at the sentence, naming the set the code takes.
 8. **The post-fix check.** After every commit that applies docs findings (step
    7's fixes here; each re-review round's held fixes; an `accepted unreviewed`
    round's fixes) and before its push, for each document the commit edited, run

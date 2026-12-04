@@ -111,8 +111,8 @@ Follow your preloaded docs-review skill:
    report-only review.
 4. Inventory the documents: status, size at head, reading mode.
 5. For each document: name its readers, read it as "How to read a document"
-   says, walk it as each reader, fill its `Siblings:` table, run the nine
-   checks, judge each `Candidates:` line.
+   says, walk it as each reader, fill its `Siblings:` table, list its hunks,
+   run the nine checks on each hunk, judge each `Candidates:` line.
 6. Give every document in `Documents:` an entry. A document you did not reach
    is `not reviewed` and the report is `partial`. NEVER drop a document
    silently.

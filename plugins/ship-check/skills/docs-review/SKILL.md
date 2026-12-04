@@ -166,9 +166,15 @@ For each document, in this order:
    line count at head and at base, the depth it is written at (outcome,
    guarantee, term, or mechanism), the question it answers for which reader, and
    the length of each sibling under the same parent heading.
-4. **Run the nine checks** on each touched section and on the document as a
-   whole.
-5. **Judge each `Candidates:` line** with the guide: report it as your own finding
+4. **List the touched hunks**, from `git diff --unified=0 <Base> <Head> --
+   <path>` (`<Since>` in a re-review), one `Hunks:` line per hunk with its
+   head line range. A hunk with no line is an unreviewed hunk, whatever the
+   Findings list says; a long diff is where hunks go unread.
+5. **Run the nine checks** on each hunk, with its section and siblings, and on
+   the document as a whole. Close each hunk's `Hunks:` line with the findings
+   it produced by number, or `clear` with the check that came closest and why
+   it did not fire.
+6. **Judge each `Candidates:` line** with the guide: report it as your own finding
    when the guide supports it, or on a `Cleared:` line with the rule it breaks.
 
 ## The nine checks
@@ -181,15 +187,32 @@ or the standard's bullet), the quoted sentence, the verdict and `confident` or
 ### 1. Claims against the code
 
 **Action:** for each factual claim a touched passage makes about the code or a
-workflow (what a tool does, what a setting defaults to, which file holds a value,
-what a command runs), open the code at `Head:` and compare. Report
+workflow (what a tool does, what a setting defaults to, which file holds a
+value, what a command runs), open the code at `Head:` and compare. Report
 `contradicts code` with the `file:line` that contradicts it and the corrected
 sentence. **Condition:** the claim names something the repository holds.
 **Boundary:** a claim about a third party, a platform or a plan is not checked;
-list it under `Cleared:` as `not checkable here`. A conditional capability stated
-as the reader meets it ("with Obsidian Sync") is correct at its depth; do NOT ask
-for the setting's name (the standard: a user-facing condition is stated as the
-reader meets it).
+list it under `Cleared:` as `not checkable here`. A conditional capability
+stated as the reader meets it ("with Obsidian Sync") is correct at its depth; do
+NOT ask for the setting's name (the standard: a user-facing condition is stated
+as the reader meets it). A procedure that tells the reader which function to
+call names the entry point the code's own callers use; naming a function that
+entry point wraps, or one the reader's layer never calls directly, is
+`contradicts code` with the entry point as the corrected name, even when the
+wrapped function runs the same check. Depth never clears a wrong scope: when a
+claim says what a function, tool or check takes or covers ("every user-supplied
+path", "all reads", "any name"), test the whole set it names against the code,
+and report `contradicts code` when the code takes a different set, even when one
+member of the claimed set does reach it. A colon list after a set-naming phrase
+("for names read from the vault: listing stats, backlink scans, folder pruning")
+IS the set, and a caller the code has that the list lacks is this finding; only
+"such as", "for example" or "including" makes the list examples.
+
+- Wrong: `Cleared:` "`resolveStoredPath()` resolves then prefix-checks every
+  user-supplied path" because one tool's path does reach that function.
+- Right: `contradicts code`: the function takes names read from the vault
+  (`file:line`), and one tool's path only after conversion; the corrected
+  sentence names the set the code takes.
 
 ### 2. Documents against each other
 
@@ -199,7 +222,13 @@ for its key term), compare the two. Report `contradicts another document` with
 both quotes. **Condition:** the two state the same fact. **Boundary:** two
 documents stating a fact at different depths for different readers (the
 guarantee in the README, the mechanism in the architecture document) do not
-contradict each other.
+contradict each other. The same fault inside one document is reported under
+this class too: a summary passage (a scope list, a lead, an overview) that
+states a guarantee more narrowly or more widely than the section that details
+it. Compare each qualifier the detail section attaches to a protection ("under
+any spelling the filesystem opens") with the summary's sentence for that
+protection; a qualifier the summary gives one protection and withholds from a
+sibling the detail section also qualifies is the finding.
 
 ### 3. One home per fact
 
@@ -211,8 +240,17 @@ other place keeps. **Condition:** the same fact at the same depth in two places.
 generated document, each document's own settings table, the one how-it-works
 clause beside a protection, the recovery path beside a destructive-outcome
 claim, an opt-out stated in its feature's section. Name the class on a
-`Cleared:` line when you considered one.
+`Cleared:` line when you considered one. The how-it-works copy is ONE clause
+("stages to a temp file, then renames"); a second sentence that explains the
+mechanism further, or says why it is built that way, is past the copy and
+goes to check 5 as a `trim` that keeps the one clause.
 
+- Wrong: `Cleared:` four sentences on how a folder listing is matched by device
+  and inode, and why some filesystems need it, as "the how-it-works clause
+  beside a protection".
+- Right: `trim` that keeps "found by device and inode in the folder listing" and
+  drops the rest to the architecture document's section, with each clause's
+  home named.
 - Wrong: `second home` on the README's "stages to a temp file, then renames"
   because ARCHITECTURE.md explains atomic writes.
 - Right: `Cleared:` that clause as the how-it-works clause beside a protection,
@@ -223,11 +261,11 @@ claim, an opt-out stated in its feature's section. Name the class on a
 **Action:** for each touched passage, name the question it answers for this
 document's readers. Report `wrong reader` with the document and section that own
 it (the doc map's "it points elsewhere for" column) when it answers only another
-document's reader, and `cut` when it answers no document's reader. **Condition:**
-the passage answers no question this document's readers bring. **Boundary:** a
-term the guide keeps (its "vocabulary stays" rule) is never glossed or cut
-because a reader might not know it: the term is a reader's evidence. A passage
-that answers a later question of the same reader stays.
+document's reader, and `cut` when it answers no document's reader.
+**Condition:** the passage answers no question this document's readers bring.
+**Boundary:** a term the guide keeps (its "vocabulary stays" rule) is never
+glossed or cut because a reader might not know it: the term is a reader's
+evidence. A passage that answers a later question of the same reader stays.
 
 - Wrong: `wrong reader` on "hybrid search with FTS5, RRF and a cross-encoder"
   because an Obsidian user does not know RRF.
@@ -237,12 +275,13 @@ that answers a later question of the same reader stays.
 ### 5. Depth
 
 **Action:** for each touched section, compare its depth and length with its
-siblings (the `Siblings:` table) and with the depth the doc map gives its reader.
-Report `trim` with replacement text when a section carries mechanism its reader
-did not ask for, naming the home of every clause the replacement drops; `merge`
-with the section it joins when two sections carry one subject; `cut` for a
-passage with no reader and no fact. **Condition:** the section is past its
-reader's depth, or far longer than its siblings while each sentence is fine.
+siblings (the `Siblings:` table) and with the depth the doc map gives its
+reader. Report `trim` with replacement text when a section carries mechanism its
+reader did not ask for, naming the home of every clause the replacement drops;
+`merge` with the section it joins when two sections carry one subject; `cut` for
+a passage with no reader and no fact. **Condition:** the section is past its
+reader's depth, or far longer than its siblings while each sentence is fine, or
+a protection's how-it-works copy runs past one clause (check 3's boundary).
 **Boundary:** the trim-safety rule binds: a replacement never joins two claims
 into one, and every clause it drops has a named home at head or in a move this
 report proposes. A clause of a deliberate-copy class (check 3) is never dropped
@@ -255,8 +294,8 @@ the finding `possible`.
 
 ### 6. Dropped facts
 
-**Action:** for each passage the change removed or shrank (the base diff, read as
-"How to read a document" says), name the fact it carried and search the head
+**Action:** for each passage the change removed or shrank (the base diff, read
+as "How to read a document" says), name the fact it carried and search the head
 (this document, then `All documents:`) for its home. Report `dropped fact` with
 the removed text, the search you ran and who removed it: `the author` (a commit
 in `Base:..Head:`, or `Since:..Head:` in a re-review) or `this run's triage`
@@ -273,31 +312,37 @@ it under `Cleared:`. A fact that moved is not dropped: cite its new line.
 
 ### 7. Lead, emphasis and orphaned sections
 
-**Action:** for each section the change cut from or reordered, compare base and
-head as the reader. Report `lost lead or emphasis` when the change removed or
-demoted a lead sentence that oriented the reader, a bold or a confident claim the
-guide's register keeps, or moved a line above content the reader came for; report
-`orphaned section` when the cuts left a section whose remaining content no longer
-answers its reader's question (a heading over one command, a lead-in with nothing
-under it). The verdict names what to restore or whether to cut the section.
-**Condition:** the base served the reader at that point and the head does not.
-**Boundary:** a cut whose content moved to the section the reader reaches next
-left no orphan: cite the move. A reorder the guide records as approved is not a
-finding. Examples from one README pass: a Development section cut to `npm test`
-alone, which left the heading with no purpose; a Deployment Options lead sentence
-cut, which had set the stage; a proof line moved above the pillars, which put old
-news before the thing the reader came for.
+**Action:** for each section the change cut from or reordered, the text above
+the first heading included, compare base and head as the reader. Report `lost
+lead or emphasis` when the change removed or demoted a lead sentence that
+oriented the reader, a bold or a confident claim the guide's register keeps, or
+moved a line above content the reader came for; report `orphaned section` when
+the cuts left a section whose remaining content no longer answers its reader's
+question (a heading over one command, a lead-in with nothing under it). The
+verdict restores first: name the lines the reader came for, and propose a
+retitle or a cut only when the doc map gives those lines another document,
+naming it. **Condition:** the base served the reader at that point and the head
+does not. **Boundary:** a cut whose content moved to the section the reader
+reaches next left no orphan: cite the move. A reorder the guide records as
+approved is not a finding. Examples from one README pass: a Development section
+cut to `npm test` alone, which left the heading with no purpose; a Deployment
+Options lead sentence cut, which had set the stage; a proof line moved above the
+pillars, which put old news before the thing the reader came for.
 
 ### 8. Order
 
 **Action:** check each touched list, table and sequence against the order the
-guide approves (its approved-copy record) and against the same items elsewhere
-in the document. Report `order` with the order to restore. **Condition:** a
-reorder against an approved order, or a sibling pair (two commands for two setup
-paths, two deploy routes) listed in one order here and another order elsewhere
-in the same document. **Boundary:** two lists that name different items are not a
-pair. Example: a Stop block that lists `docker compose down` before the CLI's
-`down` command, where the block above lists the CLI first.
+guide approves (its approved-copy record), against the order its own lead
+sentence states, and against the same items elsewhere in the document. Report
+`order` with the order to restore. **Condition:** a reorder against an approved
+order, an item placed against the order its lead sentence gives (a settings
+bullet among file bullets when the lead names files first), or a sibling pair
+(two commands for two setup paths, two deploy routes) listed in one order here
+and another order elsewhere in the same document; the pair's lines count whether
+they are bullets, rows, or command lines grouped under one comment in a code
+block. **Boundary:** two lists that name different items are not a pair.
+Example: a Stop block that lists `docker compose down` before the CLI's `down`
+command, where the block above lists the CLI first.
 
 ### 9. Format and regeneration
 
@@ -306,12 +351,14 @@ checklist and the guide's format rules. Report `format` for parallel cases run
 together in sentences where the guide wants sub-bullets, a list split by an
 unrelated item, a line left unwrapped where the file wraps (`awk 'length > N'`
 on the file's own wrap width), a structural self-reference ("below", "above",
-"the following") that no longer resolves, a definite noun never introduced, and
-a regenerated document not regenerated (`generated copy stale`). **Condition:**
-the fault is in a touched passage, or the change created it (a line the edit
-left long). **Boundary:** a re-padded table, reflowed whitespace or a renumbered
-list the edit caused mechanically is `Diff noise:`, not a finding; a long line
-in untouched text is `untouched text`.
+"the following") that no longer resolves, a definite noun never introduced, a
+clause bolted onto a sentence after a dash or a parenthetical aside where the
+sentence's siblings carry one idea each, and a regenerated document not
+regenerated (`generated copy stale`). **Condition:** the fault is in a touched
+passage, or the change created it (a line the edit left long). **Boundary:** a
+re-padded table, reflowed whitespace or a renumbered list the edit caused
+mechanically is `Diff noise:`, not a finding; a long line in a section no hunk
+touches is `untouched text`.
 
 - Wrong: `format` on a table whose every row the diff shows changed because one
   cell grew and the formatter re-padded the rest.
@@ -320,14 +367,30 @@ in untouched text is `untouched text`.
 
 ### Findings in untouched text
 
-A fault the whole-document walk finds in a passage the change did not touch is
-reported under its class with the marker `untouched text`. It is evidence for
-the orchestrator's triage, never a fix in this change.
+The unit a change touches is the section: a heading's body down to the next
+heading at the same or a higher level, with the hunk in it. Every line of a
+touched section is touched text, whether or not the diff shows it, and a fault
+there is reported without a marker: the change's author leaves each section
+they edited better than it was, so the fix lands in this change. A fault the
+whole-document walk finds in a section no hunk touches is reported under its
+class with the marker `untouched text`. It is evidence for the orchestrator's
+triage, never a fix in this change.
+
+- Wrong: `contradicts code, untouched text` on a bullet two lines above the
+  hunk in the same section, because the diff does not show that bullet.
+- Right: `contradicts code`, no marker: the section was touched.
 
 ### What is never re-proposed
 
 - **Approved copy** on the guide's record: a finding on it is one `Cleared:` line
-  with the approval's date.
+  with the approval's date. The record is the guide's own approved-copy section
+  and nothing else: a plan note's verification check, a task note, a commit
+  message or a session log records an intent or an edit, not her approval, and
+  a reorder only such a note supports is reviewed as any other.
+  - Wrong: `Cleared:` a proof line moved above the pillars because a plan's
+    check says its line number is smaller than the first pillar's.
+  - Right: `lost lead or emphasis` on the move, since the guide's record lists
+    the proof line's numbers and the pillar order, not its position.
 - **`Cuts:` and `Decided:` lines:** the user's decisions this session; a finding
   that would reverse one is a `Cleared:` line naming the decision.
 - **A term the guide keeps** is never glossed, replaced or cut.
@@ -351,6 +414,9 @@ Per document
   Siblings:
     | Section | Lines head/base | Depth | Answers (reader) | Siblings' lines |
     | … | … | … | … | … |
+  Hunks:
+    L<a>-<b> (§ <section>): <finding <n>, <n> | clear: <closest check> — <why it did not fire>>
+    …one line per hunk of `git diff --unified=0`
   Candidates: <each Candidates: line → finding <n> | cleared: <rule>>   (when the dispatch carried any)
 <path> — not reviewed
 
@@ -372,8 +438,8 @@ Status: <complete | partial | failed>
   second home, wrong reader, trim, merge, cut, format, generated copy stale.
   Number them across the whole report.
 - **The last two lines are written last, by counting.** Count every document
-  that says `not reviewed`, or whose entry lacks a `Readers:` line or a
-  `Siblings:` table. Write that number and those documents on the
+  that says `not reviewed`, or whose entry lacks a `Readers:` line, a
+  `Siblings:` table or a `Hunks:` ledger with one line per hunk. Write that number and those documents on the
   `Unfinished documents:` line. `Status:` is `complete` ONLY when the number is
   0; any other number is `partial`; `failed` is for a `git show` that cannot
   produce a document at `Head:` or a `Documents:` list you were not given.
