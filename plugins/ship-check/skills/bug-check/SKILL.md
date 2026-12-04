@@ -503,9 +503,11 @@ yours. Convention violations in your fixes ship unchecked.
      workflow. Without that evidence, or when the scenario costs little when hit (a
      retried call, a temporary state, a cosmetic difference), flag it
      `unevidenced or low-cost` however
-     small the fix, and never write the handling; say in the flag whether the cost
-     when hit is small or noticeable (lost data, silently wrong results, a blocked
-     workflow). A security finding's scenario is the attacker's cheapest path,
+     small the fix, and never write the handling; say in the flag whether the
+     failure when hit fails safe (an error, a refusal, a wrong or empty read, a
+     manual fix, with nothing lost, corrupted, let through or exposed) or fails
+     unsafe (lost or corrupted data, a guard or check that passes what it should
+     stop, something private exposed). A security finding's scenario is the attacker's cheapest path,
      which counts as evidence. A flag for missing evidence is not an
      environment-specific dismissal: the finding is still reported, and ship-check's
      triage (the user, in a standalone run) decides it.
@@ -526,8 +528,8 @@ yours. Convention violations in your fixes ship unchecked.
    - `needs design decision` — more than one valid approach; the user chooses.
    - `pre-existing gap` — the issue predates the change but the change revealed it.
    - `unevidenced or low-cost` — new handling for a scenario with no evidence that
-     it is realistic (step 3's first bullet); note whether its cost when hit is
-     small or noticeable. Never an edit, whatever the fix size.
+     it is realistic (step 3's first bullet); note whether the failure when hit
+     fails safe or fails unsafe. Never an edit, whatever the fix size.
 4. In a `Mode: report-only` dispatch, or when the model ID you resolve for
    attribution is not an Anthropic or OpenAI model, edit nothing, commit nothing and
    report each fix as a recommendation with the exact change, labelling its

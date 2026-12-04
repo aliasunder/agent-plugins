@@ -255,8 +255,11 @@ with the exact change, labelling its one-liner `→ would fix` instead of `→ f
      Without that evidence, or when the scenario costs little when hit (a retried
      call, a temporary state, a cosmetic difference), flag it `unevidenced or
      low-cost` however small the fix,
-     and never write the handling; say in the flag whether the cost when hit is
-     small or noticeable (lost data, silently wrong results, a blocked workflow).
+     and never write the handling; say in the flag whether the failure when hit
+     fails safe (an error, a refusal, a wrong or empty read, a manual fix, with
+     nothing lost, corrupted, let through or exposed) or fails unsafe (lost or
+     corrupted data, a guard or check that passes what it should stop, something
+     private exposed).
      A security finding's scenario is the attacker's cheapest path, which counts as
      evidence. A flag for missing evidence is not an environment-specific dismissal:
      the finding is still reported, and ship-check's triage (the user, in a
@@ -280,8 +283,8 @@ with the exact change, labelling its one-liner `→ would fix` instead of `→ f
    - `needs design decision` — multiple valid approaches, user must choose
    - `pre-existing gap` — issue predates the PR but was revealed by it
    - `unevidenced or low-cost` — new handling for a scenario with no evidence that
-     it is realistic (step 2's first bullet); note whether its cost when hit is small
-     or noticeable. Never an edit, whatever the fix size.
+     it is realistic (step 2's first bullet); note whether the failure when hit
+     fails safe or fails unsafe. Never an edit, whatever the fix size.
 4. **Run tests** after all fixes to confirm they change nothing beyond the findings
    they fix.
 5. **Summarize**: count by dimension, test status, verdict
