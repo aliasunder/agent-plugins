@@ -22,7 +22,7 @@ codebase without prior context and returns structured findings:
 | `test-auditor` | 4 | yellow | Test quality audit + coverage gap analysis (writes missing tests); a stand-in audit of stubbed dependencies when the project has a verification profile |
 | `bug-checker` | 5 | red | 7-dimension systematic bug hunt (description-vs-code, SQL, type safety, etc.) |
 | `tool-definition-reviewer` | after 5, when a tool list changed; or on demand | orange | MCP tool definitions read as the client receives them: rubric marks from Glama's Tool Definition Quality Score (TDQS), a bullet filed under the wrong lead-in or a phrase with no named referent, text changed in tools nobody meant to touch, dropped facts, added sentences that give the calling agent nothing to act on, description text that repeats the schema, and failures the description never lists. Report only. |
-| `docs-reviewer` | after 5, when a document a person reads changed; again before each merge-ready verdict; or on demand | blue | Each changed document read whole as the people who read it, with the project's docs guide: claims against the code, one home per fact, the reader's depth with replacement text for every trim, facts the change dropped, a lead or emphasis it lost, a section its cuts left pointless, order, and format. Report only. |
+| `docs-reviewer` | after 5, when a document a person reads changed; again before each merge-ready verdict; or on demand | blue | Each changed document read whole as the people who read it, with the project's docs guide: claims against the code and other documents, one home per fact, passages written for another document's reader, the reader's depth with replacement text for every trim, facts the change dropped, a lead or emphasis it lost, a section its cuts left pointless, order, and format. Report only. |
 | `security-auditor` | after design/tool-definition/docs triage when security boundaries change; or standalone | red | Complete-surface security audit, local-only reproduction and private findings. Report only. |
 
 Phase 6 (pr-monitor) runs inline in the orchestrator — it needs user interaction
@@ -110,9 +110,9 @@ What each report-only agent loads beyond its own skill:
 
 - `fresh-eyes`: nothing, and no MCP tools.
 - `tool-definition-reviewer`: fable-mode; its only MCP tool is `sequentialthinking`.
-- `docs-reviewer`: fable-mode; it reads the project's docs guide and the docs
-  standard (the vault note `Reference/code-standards-docs.md`) through the
-  vault-cortex tools.
+- `docs-reviewer`: fable-mode and `sequentialthinking`; it reads the project's
+  docs guide and the vault notes `Reference/code-standards-docs.md` and
+  `Reference/style-core.md` through the vault-cortex tools.
 
 The `tool-definition-review` skill bundles one script, `scripts/surface-diff.ts`.
 It has no dependencies and runs with [Bun](https://bun.sh). Without Bun the agent

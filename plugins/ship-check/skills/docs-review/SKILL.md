@@ -96,11 +96,15 @@ map for this dispatch. Each stage has a check that can fail:
 
 | Stage | Passes when |
 |---|---|
-| Inventory | Every document in `Documents:` has its status, its head size in bytes (`git show <Head>:<path> \| wc -c`) and its reading mode (whole in one read, or whole in windows) written down |
+| Inventory | Every document in `Documents:` has its status, its head size in bytes (`git show <Head>:<path> \| wc -c`; 0 when deleted at head) and its reading mode (whole in one read, or whole in windows) written down |
 | Readers | Every document has a `Readers:` line naming each reader and the question each brings, with the guide section or `AGENTS.md` line it came from |
 | Reader walk | Every touched section has a row in the document's `Siblings:` table (section, lines, depth, question answered) and was walked as every reader |
 | The nine checks | Every check either ran on every touched section or is on a `Skipped:` line with the input it lacked |
 | Count | The `Unfinished documents:` number equals the documents you counted, and the `Status:` line follows from that number |
+
+A `(generated)` or `(deleted at head)` document needs no `Readers:` line,
+`Siblings:` table or `Hunks:` ledger: its entry carries the result of the one
+check "How to read a document" gives it, and that result passes every stage.
 
 When a stage fails its check, redo the work or mark the documents it left
 unfinished `not reviewed`. NEVER write the report over a failed check.
@@ -139,7 +143,7 @@ repository root; never from the working tree.
 
 - **Every document is read whole at head**, whatever its size: the reader walk
   covers every section.
-- **A document over 60 KB** is read in windows, because one shell read past
+- **A document over 30 KB** is read in windows, because one shell read past
   that size comes back cut: its heading outline first
   (`rg -n '^#'` on the `git show` output), then one top-level section with its
   children per read, until every section is read. A window you could not read
@@ -318,11 +322,16 @@ as "How to read a document" says), name the fact it carried and search the head
 (this document, then `All documents:`) for its home. Report `dropped fact` with
 the removed text, the search you ran and who removed it: `the pipeline` when
 the commit that removed it carries a `Ship-Check:` trailer, and `the author`
-otherwise. List each commit's trailer with this command, and read its output for
-the trailer alone, never for the commit message:
+otherwise. Run both commands below with a phrase from one line of the removed
+text. The first lists the commits that changed how often the phrase appears,
+newest first: its first hash is the commit that removed it. The second lists
+the ones whose message has a `Ship-Check:` line, matched as a line because
+git's trailer parser misses it after a blank line. Both print hashes only;
+never read a commit message:
 
 ```
-git log --format='%h %(trailers:key=Ship-Check,valueonly)' <Base or Since>..<Head> -- <path>
+git log --format=%h -S'<phrase>' <Base or Since>..<Head> -- <path>
+git log --format=%h -S'<phrase>' --grep='^Ship-Check: ' <Base or Since>..<Head> -- <path>
 ```
 
 **Condition:** a reader of some document asks for the fact and no document
@@ -457,7 +466,7 @@ Findings
 Diff noise: <path: what the formatter changed> | none
 Cleared: <suspicion> — <approved <date> | decided this session | deliberate copy: <class> | kept term | moved to L<n> | not checkable here>
 Skipped: <check> — <the input that was missing>
-Unfinished documents: <N> — <the documents marked not reviewed, or "none">
+Unfinished documents: <N> — <the documents counted, or "none">
 Status: <complete | partial | failed>
 ```
 
@@ -467,11 +476,13 @@ Status: <complete | partial | failed>
   Number them across the whole report.
 - **The last two lines are written last, by counting.** Count every document
   that says `not reviewed`, or whose entry lacks a `Readers:` line, a
-  `Siblings:` table or a `Hunks:` ledger with one line per hunk. Write that number and those documents on the
-  `Unfinished documents:` line. `Status:` is `complete` ONLY when the number is
-  0; any other number is `partial`; `failed` is for a `git show` that cannot
-  produce a document at `Head:`, or a required input the dispatch lacks (the
-  report names it and asks for it, as Inputs says).
+  `Siblings:` table or a `Hunks:` ledger with one line per hunk (for a
+  `(generated)` or `(deleted at head)` document, the result of its one check).
+  Write that number and those documents on the `Unfinished documents:` line.
+  `Status:` is `complete` ONLY when the number is 0; any other number is
+  `partial`; `failed` is for a `git show` that cannot produce at `Head:` a
+  document not marked `(deleted at head)`, or a required input the dispatch
+  lacks (the report names it and asks for it, as Inputs says).
 - Write one `Cleared:` line for each suspicion you checked and dropped, and one
   `Skipped:` line for each check you did not run. A report with neither says
   nothing was looked at.

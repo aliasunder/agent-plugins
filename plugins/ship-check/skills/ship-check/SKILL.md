@@ -996,7 +996,9 @@ touch when the fix is small": the code-quality skill's pause questions decide
 that, and a widened instruction once produced comments that restated the code.
 
 Wait for the agent to complete. Read its findings. **Run inter-phase triage** on any
-flagged findings. Then compose the Phase 4 dispatch prompt with prior-phase context.
+flagged findings, except its trim, cut and merge proposals on a document the docs
+review's gate lists: hold those for that review, as "Design pass", step 5, says.
+Then compose the Phase 4 dispatch prompt with prior-phase context.
 
 ### Phase 4: Test Audit
 
@@ -1653,10 +1655,11 @@ you triage.
    ```
    git -c core.quotepath=off diff --name-status --no-renames MERGE_BASE HEAD_SHA -- '*.md' ':(exclude,glob)**/skills/**' ':(exclude,glob)**/agents/**' ':(exclude,glob)**/__tests__/**' ':(exclude,glob)**/fixtures/**' ':(exclude,glob)**/templates/**'
    ```
-   The exclusions are the `Docs:` line's (Reporting): agent instructions, test
-   fixtures and templates are not documents a person reads. `--name-status`
-   gives each path its status; `--no-renames` lists a renamed document as a
-   deletion and an addition, so each path exists at one side.
+   The exclusions are the `Docs:` line's (Reporting): agent instructions in
+   skill and agent folders, test fixtures and templates are not documents a
+   person reads. `--name-status` gives each path its status; `--no-renames`
+   lists a renamed document as a deletion and an addition, so each path exists
+   at one side.
    - No path listed → the step is `not dispatched: no document changed`.
    - Mark each path: `A` → `(added)`, `M` → `(changed)`, `D` → `(deleted at
      head)`. An `A` or `M` path whose first ten lines at HEAD_SHA say it is
@@ -1694,8 +1697,9 @@ you triage.
    scratchpad, `/tmp`). Use the Docs review task class (Execution). In local
    mode, change `branch <branch>` and `PR #<number>` the way "Dispatch prompt
    changes" under Local review mode says. The parenthesized `(only when …)`
-   notes are instructions to you: keep the line, without the note, when its
-   condition holds, and drop the whole line otherwise.
+   notes are instructions to you: keep the field, without the note, when its
+   condition holds, and drop the whole field, its label line included,
+   otherwise.
 
    ```
    Agent({
