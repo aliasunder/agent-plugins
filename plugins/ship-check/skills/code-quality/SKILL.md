@@ -86,6 +86,17 @@ Load these sources fresh — do not rely on what is already in context:
    Then recall the dated memory entries for the change's domain, which hold
    preferences newer than the notes: `vault_memory_recall({ query: "<change domain>" })`
 
+4. **The project's docs guide**, when the dispatch carries a `Docs guide:` line:
+   `vault_read_note({ path: "<the vault path>" })`. It names each document's
+   readers, what each document carries, the rules that follow and the approved
+   copy on record. Read it before dimension 7 and before judging a fresh-eyes
+   pause on a markdown document: a term the guide keeps is never glossed, approved
+   copy is never reworded, and a passage is judged by the reader the guide maps to
+   its document. With the line present, report each trim, cut or merge you would
+   make on a markdown document as a proposal (the sentences, the replacement text
+   and the home of every dropped clause) instead of applying it; the docs review
+   judges those with the guide. Claims, format and order fixes stay yours.
+
 ## Scope
 
 - **Default**: sweep all files changed in the range the dispatch names:

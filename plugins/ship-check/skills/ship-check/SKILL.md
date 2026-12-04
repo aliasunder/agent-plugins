@@ -8,8 +8,10 @@ description: >
   interaction. A report-only design pass reads the whole PR after Phase 5, and
   again in Phase 6 when code changed since. When a change touches a committed MCP
   tool list, the tool-definition reviewer runs after Phase 5 and again before
-  each merge-ready verdict. A dedicated security auditor checks complete affected
-  security surfaces after design/tool-definition triage and before pushing.
+  each merge-ready verdict. When a change touches a document a person reads, the
+  docs reviewer reads it as its readers at the same two points. A dedicated
+  security auditor checks complete affected security surfaces after
+  design/tool-definition/docs triage and before pushing.
   Use when asked to "ship check", "review pipeline", "full review", "run all
   reviews", or after implementation is complete and ready for review.
   NOT for: single-dimension review (use the individual skill), quick CI check
@@ -40,6 +42,8 @@ Phase 5: ship-check:bug-checker           -> description-vs-code, SQL, type coer
 Design pass: ship-check:code-quality-reviewer -> whole-PR design (report only); again in Phase 6 when its trigger fires; once more per PR on offer when a later delta adds a function or branch
 Tool-definition review (conditional): ship-check:tool-definition-reviewer
                                           -> MCP tool definitions, only when a tool-list file changed (the reviewer reports; triage fixes)
+Docs review (conditional): ship-check:docs-reviewer
+                                          -> each changed document read whole as its readers, with the project's docs guide, only when a document a person reads changed (the reviewer reports; triage fixes; trims go to the user); again before each merge-ready verdict
 Security audit (conditional): ship-check:security-auditor
                                           -> complete affected access/data paths, private findings, before the one push
 Push the fixes (orchestrator)             -> one push carrying every phase's commits
@@ -72,6 +76,7 @@ orchestrator triage, pr-monitor replies).
 - `<component>` is the phase or role: `pr-review`, `code-quality`, `test-audit`,
   `bug-check`, `pr-monitor`, `triage` (for orchestrator inter-phase triage posts),
   `tool-definitions` (for the orchestrator's post of tool-definition review findings),
+  `docs-review` (for the orchestrator's post of docs review findings in comment mode),
   `design-pass` (for the orchestrator's post of design-pass proposals in comment mode),
   or `ship-check` (for the orchestrator's other PR-level comments).
 - `<model-id>` identifies the poster's exact runtime model. Resolve it by runtime:
@@ -234,7 +239,8 @@ reviewing a PR it isn't responsible for.
 | Test-audit | Writes missing tests | Reports coverage gaps as comments |
 | Design pass | First pass after Phase 5, final pass before the first merge-ready verdict, at most one extra pass offered later; triage may apply small design fixes | First pass only; one PR-level comment with every proposal (see "Design pass"); nothing applied |
 | Tool-definition review | Triage, may fix; re-review before each merge-ready verdict | One PR-level comment with the reviewer reports' Defects and Unintended text changes lists (see "Tool-definition review (conditional)"); no re-review |
-| Security audit | Conditional checkpoint after design/tool-definition triage; private triage and fixes before the one push | Same checkpoint, report only; nothing about the audit is posted |
+| Docs review | Triage, may fix claims, homes, order and format; trims go to the user; re-review before each merge-ready verdict | One PR-level comment with the reviewer reports' Findings lists (see "Docs review (conditional)"); no re-review |
+| Security audit | Conditional checkpoint after design/tool-definition/docs triage; private triage and fixes before the one push | Same checkpoint, report only; nothing about the audit is posted |
 | Verification | Last in Phase 6 before the first merge-ready verdict; deploys and probes (see "Verification (conditional)") | Gate classification only, in the summary; nothing deployed, asked or written |
 | Inter-phase triage | Runs `triage-finding` on every flagged finding before any fix of its own and before the next phase; fixes what it returns as `Fix` | Evaluates flagged findings, may post additional comments; `triage-finding` asks nothing |
 
@@ -242,9 +248,9 @@ reviewing a PR it isn't responsible for.
 
 When `--comment` is active, prepend this block to the posting phases' dispatch
 prompts (Phases 1 and 3-5). Phase 2 remains report-only and never posts. The phase
-prompt's `PR #<number>` gives the skills their PR_NUMBER. The design and
-tool-definition passes keep their own report-only dispatches; the orchestrator
-posts their findings.
+prompt's `PR #<number>` gives the skills their PR_NUMBER. The design,
+tool-definition and docs passes keep their own report-only dispatches; the
+orchestrator posts their findings.
 
 ```
 COMMENT MODE: Do NOT edit any files, commit, or push. Instead, collect all findings
@@ -397,6 +403,10 @@ HEAD belong to no branch).
    (`surface-diff.ts --plan`) decide (see "Tool-definition review (conditional)").
    NEVER skip it on your own reading of the change; only `--skip tool-definitions`
    or an `--only` list without it turns it off.
+   **The docs review is conditional.** It runs only when its gate lists a
+   document a person reads among the changed files, a fact git decides (see
+   "Docs review (conditional)"). NEVER skip it on your own reading of the change;
+   only `--skip docs-review` or an `--only` list without it turns it off.
    **The design pass runs like a phase.** Its first pass runs every time; its final
    pass runs on its own trigger, and one more may be offered once per PR (see
    "Design pass"). Only `--skip design-pass` or an `--only` list without
@@ -424,8 +434,8 @@ HEAD belong to no branch).
 
 4. **Phases commit; only the orchestrator pushes.** Every phase agent, delta
    review agent and triage fix commits without pushing. The orchestrator pushes
-   the phases' commits once, in "Push the fixes" after the tool-definition and
-   security-audit triage.
+   the phases' commits once, in "Push the fixes" after the tool-definition,
+   docs-review and security-audit triage.
    In Phase 6, pr-monitor pushes the fixes it makes, and the orchestrator pushes
    each delta review's fixes ("Pre-merge delta review", step 5). Each push to a PR
    branch starts CI and every review bot (the `synchronize` event), so a push from
@@ -559,6 +569,10 @@ disposition.
      messages) does not mention (the same section, step 4);
    - every tool-definition re-review finding, class-sweep instances included
      ("The re-review", steps 5 to 7);
+   - every docs re-review finding, and every first-review docs finding whose class
+     the user decides: a trim, cut or merge without the project's opt-in, a lost
+     lead or emphasis, an orphaned section, or a fact the author's own commits
+     dropped ("Docs review (conditional)", step 7);
    - a design-pass proposal that "Design pass", step 5, reserves for the user:
      every proposal it marks `needs design decision`, or any proposal from the
      final pass.
@@ -693,10 +707,12 @@ the pipeline pushes nothing).
    you first ask the user to test the change live, or before the first merge-ready
    verdict, whichever comes first. After it, one more pass may be offered, once per
    PR, when a later delta adds a function or conditional branch (the same
-   section). Then run the re-review in "Tool-definition review (conditional)".
-   Run the re-review even when step 2 of this section found the delta trivial — its own
-   gates decide whether tool text changed. It tracks its own tool-review commit,
-   which that section's step 9 records, separate from the reviewed SHA.
+   section). Then run the re-review in "Tool-definition review (conditional)",
+   and the re-review in "Docs review (conditional)".
+   Run both re-reviews even when step 2 of this section found the delta trivial — their own
+   gates decide whether tool text or a document changed. Each tracks its own review
+   commit (the tool-review commit that section's step 9 records, the docs-review
+   commit the docs section's step 9 records), separate from the reviewed SHA.
 7. **Run the security readiness check** in "Security audit (conditional)" after
    steps 3-6 and their fixes, even when no profile previously triggered. Its
    profile evidence is separate from the general reviewed SHA.
@@ -722,6 +738,7 @@ the pipeline pushes nothing).
    | Review | Task class | Portable Codex model | Portable Claude model | Portable effort |
    |---|---|---|---|---|
    | PR review, fresh-eyes, code-quality, test-audit, tool-definition review | Ordinary review | `gpt-6.1-sol` | `opus` | `high` |
+   | Docs review, including its continuations and re-reviews | Docs review | `gpt-6.1-sol` | `fable` (Fable 5.1; `opus` when Fable is at its usage limit, noted in the `Docs review:` line) | `high` |
    | Bug-check, including delta bug-check, and security-auditor | Adversarial review | `gpt-6.1-sol` | `opus` | `xhigh` |
    | PR review explicitly scoped to security/adversarial analysis | Adversarial review | `gpt-6.1-sol` | `opus` | `xhigh` |
 
@@ -733,9 +750,11 @@ the pipeline pushes nothing).
    for phases, fresh-eyes persona reads, delta reviews, tool-definition cold/diff
    passes, continuations and re-reviews. The Astra and Fable models (other model
    tiers the guidance lists alongside Sol and Opus; Fable is unrelated to the
-   fable-mode skill) run only when the user passes them as `--model`, or when the
-   guidance's security-auditor route names one for that role; escalation advice
-   in guidance never switches this run's model.
+   fable-mode skill) run only when the user passes them as `--model`, when the
+   guidance's security-auditor route names one for that role, or for the Docs
+   review task class, whose Claude default is Fable (the user's pick for prose
+   judgment); escalation advice in guidance never switches this run's model.
+   The docs review keeps the run's model when `--model` names one.
 
    | Controls | Model | Effort |
    |---|---|---|
@@ -955,7 +974,7 @@ Agent({
   model: "<resolved model>",
   effort: "<resolved phase effort>",
   description: "Code quality — <resolved model> / <resolved phase effort>",
-  prompt: "Run a code quality pass on branch <branch> (PR #<number>) against the base commit below.\nBase: <REVIEW_BASE>\n\nReview all changed files (source, CI/CD, IaC, config — everything except test files) for naming, structure, error handling, comments, simplicity, and module conventions; changed markdown docs get the docs & comment quality dimension. Fix every finding, and make each fix the way this dispatch's `Mode:` line says, or, when the prompt has no `Mode:` line, the way its COMMENT MODE block says: in fix-and-commit mode a commit and no push, since the orchestrator pushes every phase's commits once after Phase 5; in report-only mode the exact change recommended, with nothing edited, committed, pushed or posted. Prior-phase context: <summarize what Phase 1 fixed and any deferred findings>.\n\n<if Phase 2 produced pauses, append:>\nStranger pauses from the fresh-eyes pass (Phase 2<if a persona was set:>, read as <persona>). Each pause is a lead: that reader lost time there. Judge each with the code-quality skill's three pause questions, then apply these rules:\n- Fix it with an edit that saves the next reader that time and follows the project's comment rules. Prefer a name or a structure change, and add a comment only for a fact the code cannot show.\n- Otherwise dismiss it, quoting the trigger's boundary or the project rule every available edit would break, or, for ordinary code under the first question, naming the standard call or idiom the reader paused on. 'Pre-existing' is not a dismissal, and 'matches local style' is not a boundary.\n- A pause with no matching trigger still gets a disposition.\n- If your dismissals outnumber your fixes, re-examine each with sequential thinking before reporting, writing each call as short notes (the dismissal, the boundary it quotes, keep or fix); never paste your reasoning into it.\n- Before committing, run step 3 of the code-quality skill's 'How to report and fix' on every comment-only edit.\nList every disposition in your report:\n<paste the per-function pause list>"
+  prompt: "Run a code quality pass on branch <branch> (PR #<number>) against the base commit below.\nBase: <REVIEW_BASE>\n\nReview all changed files (source, CI/CD, IaC, config — everything except test files) for naming, structure, error handling, comments, simplicity, and module conventions; changed markdown docs get the docs & comment quality dimension.\n<when a document a person reads changed (the docs review's gate, run over REVIEW_BASE..HEAD) and the project's CLAUDE.local.md names a docs guide (the docs review's step 3), append:>\nDocs guide: <the vault path>. Read it before dimension 7 and before judging a pause on a markdown document; report each trim, cut or merge you would make on a markdown document as a proposal instead of applying it.\n\nFix every finding, and make each fix the way this dispatch's `Mode:` line says, or, when the prompt has no `Mode:` line, the way its COMMENT MODE block says: in fix-and-commit mode a commit and no push, since the orchestrator pushes every phase's commits once after Phase 5; in report-only mode the exact change recommended, with nothing edited, committed, pushed or posted. Prior-phase context: <summarize what Phase 1 fixed and any deferred findings>.\n\n<if Phase 2 produced pauses, append:>\nStranger pauses from the fresh-eyes pass (Phase 2<if a persona was set:>, read as <persona>). Each pause is a lead: that reader lost time there. Judge each with the code-quality skill's three pause questions, then apply these rules:\n- Fix it with an edit that saves the next reader that time and follows the project's comment rules. Prefer a name or a structure change, and add a comment only for a fact the code cannot show.\n- Otherwise dismiss it, quoting the trigger's boundary or the project rule every available edit would break, or, for ordinary code under the first question, naming the standard call or idiom the reader paused on. 'Pre-existing' is not a dismissal, and 'matches local style' is not a boundary.\n- A pause with no matching trigger still gets a disposition.\n- If your dismissals outnumber your fixes, re-examine each with sequential thinking before reporting, writing each call as short notes (the dismissal, the boundary it quotes, keep or fix); never paste your reasoning into it.\n- Before committing, run step 3 of the code-quality skill's 'How to report and fix' on every comment-only edit.\nList every disposition in your report:\n<paste the per-function pause list>"
 })
 ```
 
@@ -1073,6 +1092,15 @@ be offered once per PR when a later delta adds a function or conditional branch
      propose a follow-up card on the project's task board, or to the user when
      that skill is missing. For the design pass this overrides the matrix's
      trivial pre-existing-gap row.
+   - A first-pass proposal on a markdown document (the document row) is not
+     triaged here when the docs review will dispatch in this run and mode: its
+     gate over DESIGN_BASE..DESIGN_HEAD lists a document, the mode runs the step
+     and the runtime has the agent ("Docs review (conditional)"). Hold it and pass
+     it in the docs dispatch holding that document as a `Candidates:` line; the
+     docs reviewer judges it with the project's docs guide. When the docs step
+     will not dispatch, or fails or stays partial, triage it here as its category
+     says. Phase 3's trim, cut and merge proposals on markdown documents are held
+     the same way.
 
    Every proposal goes to `triage-finding` in one call (inter-phase triage step 5), so
    the proposals reach the user as one question: up to four as a multi-select, five
@@ -1577,6 +1605,221 @@ Deferred findings already hold the verdict, a `Pending` one included until it se
 blockers. Reporting says which of them to put to the user for a decision before any
 verdict.
 
+### Docs review (conditional)
+
+Run this after Phase 5, its triage and the design pass's first pass, in the same
+message as the tool-definition dispatches: Phases 1, 3 and 5 and triage edit
+document text, and this review must read the text they leave. It reviews each
+**document a person reads** that the change touches, as the people who read it,
+with the project's docs guide in hand. It is not a numbered phase. It runs only
+when the gate in step 2 passes, and only `--skip docs-review` or an `--only` list
+without `docs-review` turns it off. The `ship-check:docs-reviewer` agent reports;
+you triage.
+
+1. **Resolve the base.** Call the base commit MERGE_BASE and the head commit
+   HEAD_SHA, both full SHAs (`git rev-parse <ref>`), never a symbolic ref, because
+   step 9 records them for a later re-review.
+   - **PR mode:** take a fresh merge base rather than REVIEW_BASE:
+     ```
+     git fetch origin <base-branch>
+     git merge-base origin/<base-branch> HEAD
+     ```
+   - **Local mode:** MERGE_BASE is REVIEW_BASE.
+   - **Both modes:** HEAD_SHA is the output of `git rev-parse HEAD`.
+2. **Gate (git only).** List the documents a person reads that the change
+   touches, at the repository root (inside a subfolder, git lists only that
+   folder's changes):
+   ```
+   git -c core.quotepath=off diff --name-status --no-renames MERGE_BASE HEAD_SHA -- '*.md' ':(exclude,glob)**/skills/**' ':(exclude,glob)**/agents/**' ':(exclude,glob)**/__tests__/**' ':(exclude,glob)**/fixtures/**' ':(exclude,glob)**/templates/**'
+   ```
+   The exclusions are the `Docs:` line's (Reporting): agent instructions, test
+   fixtures and templates are not documents a person reads. `--name-status`
+   gives each path its status; `--no-renames` lists a renamed document as a
+   deletion and an addition, so each path exists at one side.
+   - No path listed → the step is `not dispatched: no document changed`.
+   - Mark each path: `A` → `(added)`, `M` → `(changed)`, `D` → `(deleted at
+     head)`; a path whose first ten lines at HEAD_SHA say it is generated →
+     `(generated)`.
+3. **The docs guide.** Read the project's `CLAUDE.local.md` section
+   `## Docs guide` fresh every time, from the main checkout: in a worktree, the
+   file lives in the parent of `git rev-parse --git-common-dir`, as the four
+   phase agents read it. Choose the tool by where the file lives: a symlink
+   into an Obsidian vault is read through the vault MCP tools
+   (`vault_read_note`) at its vault path; a plain file is read with the Read
+   tool. The section holds one `- Guide: [[<vault path>|…]]` bullet. Write
+   `Docs guide: <the vault path, with .md>` for the dispatch; a missing file or
+   section → `Docs guide: none`; an unreadable section → `Docs guide: none` and
+   `guide unreadable` in the summary line. With `none`, the reviewer names
+   readers from the repository's `AGENTS.md` docs section, and triage never
+   applies a trim, cut or merge (step 7).
+4. **Batch and dispatch.** Split the gate's list into dispatches of at most eight
+   documents and at most 150 KB of head text (`git show HEAD_SHA:<path> | wc -c`,
+   whole sizes), grouped by the guide's doc map (a sibling set such as the deploy
+   guides stays together; with no guide, by folder). The two caps bind and the
+   grouping yields to them: a group larger than a cap is split at document
+   boundaries, and a document larger than the byte cap alone is its own dispatch.
+   A document is never split across dispatches; the reviewer reads every document
+   whole. Send every dispatch in one message, with the tool-definition
+   dispatches when that step dispatches too; the reviewers write nothing but
+   their reports, so they run in parallel. Number the report files with one
+   counter across the step: `docs-review-1.md`, `docs-review-2.md`, … in a fresh
+   parent folder (`mktemp -d <scratchpad>/probe-docs-review-XXXX`; with no
+   scratchpad, `/tmp`). Use the Docs review task class (Execution). In local
+   mode, change `branch <branch>` and `PR #<number>` the way "Dispatch prompt
+   changes" under Local review mode says. The parenthesized `(only when …)`
+   notes are instructions to you: keep the line, without the note, when its
+   condition holds, and drop the whole line otherwise.
+
+   ```
+   Agent({
+     subagent_type: "ship-check:docs-reviewer",
+     model: "<resolved docs-review model>",
+     effort: "<resolved docs-review effort>",
+     description: "Docs review — batch <n> — <resolved model> / <resolved effort>",
+     prompt: "How to use the sequential-thinking tool in this run: use it only for short notes. In each call, list the facts you checked and your decision, one line each. Never paste your reasoning or your thinking into it.\n\nReview the documents changed on branch <branch> (PR #<number>) as their readers.\nBase: <MERGE_BASE>\nHead: <HEAD_SHA>\nRepository root: <repository root>\nDocs guide: <vault path | none>\nDocuments:\n<this batch's paths, one per line, each with its status>\nAll documents:\n<every path the gate listed, one per line>   (only when the step has more than one batch)\nCandidates:\n<the design pass's proposals on these documents, one per line, with the sentences each names>   (only when the design pass's first pass made document proposals, see "Design pass", step 5)\nCuts: <one line per piece the user cut this session: file, what was removed, the reason>   (only when the cut list is not empty)\nDecided: <one line per docs finding the user decided this session: document, section, quoted sentence, decision>   (only in a re-review)\nSince: <DOCS_REVIEW_SHA>   (only in a re-review)\nReport file: <parent>/docs-review-<n>.md\nReport only: edit, commit, push and post nothing. Return the Findings list and the Unfinished documents and Status lines."
+   })
+   ```
+
+   - **Codex:** spawn `agent_type: "ship-check:docs-reviewer"` with the resolved
+     model and reasoning_effort, with `fork_turns: "none"`, as Execution requires;
+     a spawn refused with "agent thread limit reached" waits on `wait_agent` for
+     one of this step's own dispatches, then retries.
+   - **OpenCode:** the subagent is `ship-check--docs-reviewer`; it returns its
+     report inline.
+   - The runtime has no reviewer agent → `not dispatched: no reviewer agent in
+     this runtime`; the verdict rule below applies.
+   - A dispatch that errors (an API error, a timeout) is retried once. A second
+     error fails the step.
+   - A reviewer that cannot write its report file returns the report inline,
+     under a `Report file not written:` line. Save it to the named path yourself.
+5. **Check that the reviewer edited nothing**, right after the dispatches
+   return: `git status --porcelain` prints nothing and `git rev-parse HEAD`
+   equals HEAD_SHA. When either fails, stop and show the user the diff or the new
+   commits. Never keep them.
+6. **Unfinished documents.** A report whose `Unfinished documents:` count is
+   above 0 names them on that line. For each such report, send ONE continuation
+   dispatch: the same inputs with `Documents:` cut to its unfinished names.
+   Documents still unfinished after the continuation make the step `partial`;
+   never send a second continuation.
+7. **Triage the findings.** The reviewer reports in its own classes; map each
+   class to inter-phase triage's categories, then run inter-phase triage on
+   every report's Findings:
+
+   | Finding class | Category | Rule |
+   |---|---|---|
+   | `contradicts code`, `contradicts another document` | A defect | `Fix` when small: at the fact's home and in every copy |
+   | `dropped fact`, removed by this run's triage | A defect | `Fix`: restore it at its home |
+   | `dropped fact`, removed by the author | The user decides | Only the author knows whether it was meant, as an unintended tool-text change (the tool-definition step, step 8) |
+   | `lost lead or emphasis`, `orphaned section` | The user decides | Restoring a cut or a lead is a design choice on the document |
+   | `order`, `second home`, `wrong reader`, `format`, `generated copy stale` | `complex fix` | The matrix's rows apply; a `wrong reader` move lands in the destination document with a pointer left behind |
+   | `trim`, `cut`, `merge` | The user decides, unless the project's `## Docs guide` section carries `- Trims: apply` | With that opt-in, triage may apply a `confident` one whose every dropped clause has a home, except a clause of a deliberate-copy class (the guide's list), which always goes to the user. NEVER applied by triage when `Docs guide:` is `none`. The session that runs a real review which proposed a trim, cut or merge records the PR and its outcomes (proposed, approved, applied, kept after merge) on the project's trial card, when the board keeps one for this count |
+   | Any class marked `untouched text` (a fault already wrong at the base; a passage this change's code made stale is `contradicts code`, not this) | `pre-existing gap` | Never an edit in this change; `triage-finding` can propose a card |
+
+   Pass each "the user decides" row to `triage-finding` with the instruction
+   "the user decides this finding" (inter-phase triage step 5's five kinds, which
+   this table extends). A finding on approved copy, a `Cuts:` piece or a
+   `Decided:` entry never reaches triage: the reviewer clears it, and a reviewer
+   that still reports one is overruled by the record.
+8. **The post-fix check.** After every commit that applies docs findings (step
+   7's fixes here; each re-review round's held fixes; an `accepted unreviewed`
+   round's fixes) and before its push, for each document the commit edited, run
+   `git diff <the head the reviewer read> HEAD -- <path>` and read every removed
+   clause. Each one must have the home its finding named, at the new head: open
+   that document and section and quote the line. A clause with no home is
+   restored at its home, in one more commit, before the push, unless its removal
+   is on the session's cut list or among the decided findings (a deletion the user
+   approved is never restored) or its finding recorded that no reader asks for
+   the fact. When the step ran in several dispatches, triage every report's
+   `second home`, `wrong reader` and `trim` findings together before applying
+   any, so a move in one batch and a trim of its destination in another cannot
+   leave a fact homeless or two pointers circular. This check needs no dispatch.
+9. **Record the docs-review commit.** Write HEAD_SHA (the head the reviewer
+   read, before step 7's fixes) and MERGE_BASE into the step's `Docs review:`
+   summary line (see Reporting) on every outcome: not dispatched, complete, or
+   partial or failed once the user accepted the missing coverage. A partial or
+   failed step the user has not accepted keeps the previous docs-review commit,
+   so its documents are reviewed again next time. Write every finding the user
+   decided this round (document, section, quoted sentence, decision) into the
+   session log through the `checkpoint` skill at the time of the decision, and
+   put the count and the log's path in the same line as `decided: <N> in <path>`,
+   so a later pass in this session or another reads the decisions from the PR's
+   latest session log and never from memory.
+
+#### The re-review
+
+Run it whenever the step runs again in this session on the same branch: before
+every merge-ready verdict (see "Pre-merge delta review", step 6), and on any
+later `/ship-check`. From the step's last summary line, take the docs-review
+commit as DOCS_REVIEW_SHA and its merge base as OLD_MERGE_BASE.
+
+1. Recompute MERGE_BASE and HEAD_SHA as in main step 1.
+2. Run main step 2's gate over the branch's edits since the last review,
+   `git -c core.quotepath=off diff --name-status --no-renames DOCS_REVIEW_SHA HEAD_SHA -- …`
+   with the same pathspec. When MERGE_BASE differs from OLD_MERGE_BASE, run it
+   again over `OLD_MERGE_BASE MERGE_BASE`. The gate passes when either lists a
+   document.
+3. **Skip a typo-only change.** Read `git diff DOCS_REVIEW_SHA HEAD_SHA -- <each
+   listed path>`. When every hunk only fixes a typo, or rewraps lines so that
+   every line stays within the document's wrap width, write
+   `not dispatched: typo only (<paths>)` in the summary line, record HEAD_SHA as
+   the new docs-review commit, and stop. A reorder dispatches: in a document,
+   order is emphasis, so the tool text rule that exempts reorders does not
+   apply here. A changed word that carries a fact (a name, a number, a condition,
+   a command) dispatches too.
+4. Dispatch as in main steps 3 to 6, with `Since: DOCS_REVIEW_SHA` and the
+   `Decided:` line built from the decided findings in the PR's latest session log
+   (the last summary line names it), over the listed documents only.
+5. **Every re-review finding goes to the user**, with `triage-finding`'s
+   Instructions input "the user decides this finding; fix now or dismiss; no
+   card: a document fix found while the PR is open lands in that PR". NEVER fix
+   a re-review finding through triage: each round rereads whole documents and
+   can raise new small findings, and fixing them would start the loop again. A
+   `Fix` result is held as an instruction, not applied. The user's earlier
+   decisions stand for text that did not change.
+6. **Commit and record.** Apply every accepted fix and commit once; run main
+   step 8's post-fix check on that commit. Record HEAD_SHA (the head the
+   reviewer read) as the docs-review commit, add this round's decisions to
+   `decided:`, and write `re-review round <n>`. The round question in
+   "Tool-definition review (conditional)" → The re-review ("From the second
+   re-review, the user decides whether the round's fixes get another review")
+   applies here with "docs-review commit" in place of "tool-review commit" and
+   `accepted unreviewed: <documents> at <SHA>` in this step's summary line.
+- No recorded docs-review commit, or one git cannot find → run the step in
+  full and say so in the summary.
+- In "Pre-merge delta review" step 2, a delta that changes a document a person
+  reads is never trivial by itself; this re-review's step 3 decides.
+
+#### By mode
+
+| Mode | When it runs | What happens to findings | Round question |
+|---|---|---|---|
+| Default | After Phase 5; re-review before each merge-ready verdict | First review: step 7's triage, fixes committed and pushed by "Push the fixes" after step 8. Re-review: to the user | From round 2 |
+| `--comment` | After Phase 5; no re-review (Phase 6 is skipped) | One PR-level comment holding each report's Findings, posted under "Non-inline findings still land on the PR" with component `docs-review`; nothing edited | Not applicable |
+| `--report` | After Phase 5; re-review whenever a merge-ready verdict is checked or ship-check runs again in the session | To the user only; `--report` wins over every other mode's fixing rule | Never asked; the summary line still writes `re-review round <n>` |
+| `--local`, `--diff` on a branch | On the range; then, when triage committed a document fix, one re-review before the summary | First review: triage, fixes committed. Re-review: to the user | From round 1 |
+| `--local` on `main` or a detached head | On the range | To the user only, under the local-on-`main` rule | Never |
+| Standalone pr-monitor's docs re-review | Before a merge-ready verdict, when a document changed since the docs-review commit (pr-monitor's "Docs text" item runs this section) | As in default | As in default |
+| `--inline`, `--fork` | Invoke the `docs-review` skill in this context or a fork with the same inputs, batch by batch | As in default; labelled "not cold" | As in default |
+| `--skip docs-review` | Never, and no re-review | Summary: `skipped` | Never |
+| `--only` including `docs-review` | After the other selected phases | As in default | As in default |
+| `--only` without `docs-review` | Never | Summary: `not selected` | Never |
+| `--model`, `--effort` | Execution's resolved controls, including each continuation and re-review | — | — |
+
+#### Verdict
+
+Withhold the merge-ready verdict (in comment and local modes, the `ship`
+verdict) until the user accepts the missing coverage in words when the step:
+
+- failed: the parent folder could not be created, a dispatch failed after its
+  retry, or a spawn was refused while none of this step's dispatches was running;
+- stayed `partial` after its continuation;
+- could not be dispatched because the runtime has no reviewer agent; or
+- read the guide as `guide unreadable` (step 3), since the review ran without
+  the project's readers.
+
+Deferred findings already hold the verdict, a `Pending` one included (inter-phase
+triage step 5).
+
 ### Security audit (conditional)
 
 Run this checkpoint after Phase 5 triage, the first design pass and tool-definition
@@ -1808,9 +2051,9 @@ any mode and the step in default mode.
 
 ### Push the fixes
 
-Run this once, after Phase 5, its triage, the design pass's first pass and the
-tool-definition review's triage fixes and the security checkpoint, and before
-Phase 6. It is the pipeline's one push of the phases' commits
+Run this once, after Phase 5, its triage, the design pass's first pass, the
+tool-definition review's triage fixes, the docs review's triage fixes and
+post-fix check, and the security checkpoint, and before Phase 6. It is the pipeline's one push of the phases' commits
 (Phase discipline item 4). `--skip` and `--only` never skip this step: when they
 leave Phase 5 out, run it after the last selected phase and its triage instead
 (with `--only pr-review`, it pushes Phase 1's commits).
@@ -1842,7 +2085,7 @@ pr-monitor's run.
 
 **Skip this phase entirely in comment mode.** The pipeline is reviewing a PR it isn't
 responsible for — there are no pushed fixes to monitor, no bot comments to resolve, and
-no CI to watch. After Phase 5, design/tool-definition triage and the security
+no CI to watch. After Phase 5, design/tool-definition/docs triage and the security
 checkpoint complete, output the summary report and stop.
 
 Run /pr-monitor inline (not as an agent). This phase stays inline because timed
@@ -1893,9 +2136,9 @@ refuses the call once. Put that file in your scratchpad directory, or in
 Phase 6 also owns the **pre-merge delta review** (see the section above): before any
 merge-ready verdict, diff the current head against the reviewed SHA and
 dispatch a delta review if the difference is substantive, then run the design
-pass's final pass when its trigger fires (or offer its one extra pass) and the
-tool-definition re-review (delta review step 6), then the security readiness
-check (step 7).
+pass's final pass when its trigger fires (or offer its one extra pass), the
+tool-definition re-review and the docs re-review (delta review step 6), then the
+security readiness check (step 7).
 
 ## Reporting
 
@@ -1916,6 +2159,7 @@ Ship check complete:
 - Cuts:         <each piece the user cut this session, with file and reason, or "none">
 - Docs:         <path>[ (generated)] <base line count> → <head line count> lines (+<added>/−<removed>); … at <head SHA, full> (merge base <full SHA>) | none changed
 - Growth:       <the script JSON's `line`> at <head SHA, full> (merge base <full SHA>) | error: <message> | not computed (untrusted checkout)
+- Docs review:  <complete | partial | failed | not dispatched: reason | skipped | not selected> — N documents in M dispatches, K findings (A contradictions, B homes or moves, C depth, D dropped facts, E lead or order, F format, G untouched) at <HEAD_SHA, full> (merge base <MERGE_BASE, full>) <"not cold" for --inline/--fork; "re-review since <SHA>" for a re-review>; when present: guide unreadable; re-review round <n>; decided: <N> in <session log path>; accepted unreviewed: <documents> at <SHA>; model: <model/effort when it differs from the run's>
 - Tool Definitions: <complete | partial | failed | not dispatched: reason | skipped | not selected> — N reviews in <first file's name>, P lines proofread in M files at <HEAD_SHA, full> (merge base <MERGE_BASE, full>), K defects, J unintended changes <"not cold" for --inline/--fork; "re-review since <SHA>" for a re-review>; when present: classes: <name> (<tool>): <test>[ — swept at <HEAD_SHA read> (merge base <MERGE_BASE>)] | …; re-review round <n>; accepted unreviewed: <tools> at <SHA>
 - Security audit: <audited: profiles, per-profile SHA/base | capped: class card, profile at SHA; fixes since | not triggered: inspected scope and reason | skipped by request | not selected | blocked: reason and next action>
 - Verification: <ran at <headRefOid> (image <digest>, run <id>) | local probes at <headRefOid> | current (<headRefOid>) | stale since <Head> | no profile | profile unreadable | no artifact change | exempt (<classes>) | artifact change (<n> files) | local change (<n> files) | needs the maintainer's live test | blocked (<reason>) | skipped | not selected>
@@ -2008,6 +2252,7 @@ Ship check complete (comment mode):
 - Design pass:  <first | skipped | not selected> at <DESIGN_HEAD, full> (merge base <DESIGN_BASE, full>) — N proposals, posted as one PR comment
 - Docs:         <the default-mode Docs line, at the PR head>
 - Growth:       not computed (untrusted checkout)
+- Docs review:  <complete | partial | failed | not dispatched: reason | skipped | not selected> — N documents in M dispatches, K findings at <HEAD_SHA, full> (merge base <MERGE_BASE, full>), posted as one PR comment
 - Tool Definitions: <complete | partial | failed | not dispatched: reason | skipped | not selected> — N reviews in <first file's name>, P lines proofread in M files at <HEAD_SHA, full> (merge base <MERGE_BASE, full>), K defects, J unintended changes, posted as one PR comment
 - Security audit: <coverage state from the default template; this chat summary only, never posted; private findings withheld>
 - Verification: <the gate's classification | no profile | profile unreadable | skipped | not selected> (comment mode deploys nothing)
@@ -2042,6 +2287,10 @@ The user can customize the pipeline:
   re-review (see "Tool-definition review (conditional)" → By mode)
 - `/ship-check --only tool-definitions` — run only the tool-definition review; it
   still dispatches nothing when no tool-list file changed
+- `/ship-check --skip docs-review` — skip the docs review and its re-review (see
+  "Docs review (conditional)" → By mode)
+- `/ship-check --only docs-review` — run only the docs review; it still dispatches
+  nothing when no document a person reads changed
 - `/ship-check --skip security-audit` — waive initial/delta audits explicitly; record skipped by request, never audited
 - `/ship-check --only security-audit` — run only the conditional audit; no full-pipeline readiness claim
 - `/ship-check --skip verification` — skip the verification step; pr-monitor then
@@ -2098,5 +2347,6 @@ Fresh-eyes option interactions:
 | `--inline`, `--fork` | Skipped (inherited context defeats the persona); noted in the summary |
 
 If the user doesn't specify options, run Phases 1-5 with agents and Phase 6 inline,
-plus the design pass, the tool-definition review when its gates pass, the security
-checkpoint when behavior selects a profile, and verification when its gate passes.
+plus the design pass, the tool-definition review when its gates pass, the docs
+review when its gate lists a document, the security checkpoint when behavior
+selects a profile, and verification when its gate passes.

@@ -800,6 +800,13 @@ If `ScheduleWakeup` genuinely errors in Claude Code (tool not found, permission 
   commit that review records. Pure reorders are exempt. Read the ship-check skill's
   "Tool-definition review (conditional)" section and run it from there.
   In ship-check's Phase 6, that skill's "Pre-merge delta review", step 6, covers it.
+- **Docs text**, in a run outside ship-check: when the PR changes a document a
+  person reads (the ship-check skill's docs gate), run a docs review before the
+  first merge-ready verdict, and again only when such a document changed since
+  the docs-review commit that review records; typo fixes and in-width rewraps are
+  exempt, a reorder is not. Read the ship-check skill's "Docs review
+  (conditional)" section and run it from there. In ship-check's Phase 6, that
+  skill's "Pre-merge delta review", step 6, covers it.
 - No new unresolved threads in the most recent status pass
 - **Pipeline context only (ship-check Phase 6)**: the pre-merge delta review has run
   against the current head — the diff from the reviewed SHA was checked,
@@ -907,6 +914,7 @@ PR #<number> status:
 - Docs: <the ship-check skill's "Docs:" line, at this head>
 - Growth: <the ship-check skill's "Growth:" line, at this head>
 - Tool Definitions: <the ship-check skill's "Tool Definitions:" line, when the Tool text entry ran a review>
+- Docs review: <the ship-check skill's "Docs review:" line, when the Docs text entry ran a review>
 - Security audit: <the ship-check skill's coverage state; this chat report only, never posted>
 - Verdict: merge-ready / blocked by [specific blocker]
 ```

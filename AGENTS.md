@@ -31,6 +31,7 @@ plugins/
       fresh-eyes.md           # Phase 2 — stranger read, report only
       security-auditor.md      # Conditional complete-surface audit; standalone per-profile audits
       tool-definition-reviewer.md  # After Phase 5 when a tool list changed, or on demand — report only
+      docs-reviewer.md         # After Phase 5 when a document a person reads changed, and before each merge-ready verdict — report only
     skills/                   # Skills (SKILL.md in subdirectories)
       ship-check/             # Pipeline orchestrator
         scripts/              # artifact-gate.ts (the verification step's change classifier),
@@ -44,6 +45,7 @@ plugins/
       security-audit/         # Standalone two-profile dispatch and shared audit preparation
       repo-security-review/   # Auditor method, local-only reproduction and report format
       tool-definition-review/ # MCP tool-definition review, in the pipeline or on demand (report only)
+      docs-review/            # Each changed document read whole as its readers, with the project's docs guide (report only)
         scripts/              # surface-diff.ts (also plans the pipeline's dispatches) and its __tests__/
     README.md
   plan-check/                 # Pre-implementation plan review plugin

@@ -1,12 +1,16 @@
 # ship-check
 
 Dedicated review agents for the ship-check pipeline. Each agent approaches the
-codebase without prior context and returns structured findings. Five agents run
-Phases 1-5: four of them load conventions independently, and `fresh-eyes` (Phase 2)
-deliberately loads none. A sixth agent, `tool-definition-reviewer`, runs as a
-conditional step after Phase 5 when a change touches a committed MCP tool list, and
-can also be dispatched on demand. A seventh agent, `security-auditor`, runs
-conditionally for security-sensitive changes and serves standalone repository audits.
+codebase without prior context and returns structured findings:
+
+- Five agents run Phases 1-5: four of them load conventions independently, and
+  `fresh-eyes` (Phase 2) deliberately loads none.
+- `tool-definition-reviewer` runs as a conditional step after Phase 5 when a change
+  touches a committed MCP tool list, and can also be dispatched on demand.
+- `docs-reviewer` runs as a conditional step beside it when a change touches a
+  document a person reads, and again before each merge-ready verdict.
+- `security-auditor` runs conditionally for security-sensitive changes and serves
+  standalone repository audits.
 
 ## Agents
 
@@ -18,7 +22,8 @@ conditionally for security-sensitive changes and serves standalone repository au
 | `test-auditor` | 4 | yellow | Test quality audit + coverage gap analysis (writes missing tests); a stand-in audit of stubbed dependencies when the project has a verification profile |
 | `bug-checker` | 5 | red | 7-dimension systematic bug hunt (description-vs-code, SQL, type safety, etc.) |
 | `tool-definition-reviewer` | after 5, when a tool list changed; or on demand | orange | MCP tool definitions read as the client receives them: rubric marks from Glama's Tool Definition Quality Score (TDQS), a bullet filed under the wrong lead-in or a phrase with no named referent, text changed in tools nobody meant to touch, dropped facts, added sentences that give the calling agent nothing to act on, description text that repeats the schema, and failures the description never lists. Report only. |
-| `security-auditor` | after design/tool-definition triage when security boundaries change; or standalone | red | Complete-surface security audit, local-only reproduction and private findings. Report only. |
+| `docs-reviewer` | after 5, when a document a person reads changed; again before each merge-ready verdict; or on demand | blue | Each changed document read whole as the people who read it, with the project's docs guide: claims against the code, one home per fact, the reader's depth with replacement text for every trim, facts the change dropped, a lead or emphasis it lost, a section its cuts left pointless, order, and format. Report only. |
+| `security-auditor` | after design/tool-definition/docs triage when security boundaries change; or standalone | red | Complete-surface security audit, local-only reproduction and private findings. Report only. |
 
 Phase 6 (pr-monitor) runs inline in the orchestrator — it needs user interaction
 and timed follow-ups until the PR is merge-ready, which agents can't do. `fresh-eyes` can also be dispatched
@@ -54,6 +59,25 @@ tool-list file (a server's `tools/list` saved as JSON):
 
 Dispatch it yourself for a server that commits no tool list (see Usage).
 
+The pipeline dispatches `docs-reviewer` when a change touches a document a person
+reads (a markdown file outside the agent-instruction, test, fixture and template
+folders):
+
+1. After Phase 5, beside the tool-definition review, the `ship-check` skill lists the
+   changed documents, reads the project's docs guide pointer (a `## Docs guide`
+   section in the project's `CLAUDE.local.md` naming the vault note that maps each
+   document to its readers), and dispatches the reviewer in batches of at most
+   eight documents. The reviewer reads each document whole at the head commit as
+   each of its readers and reports; the orchestrator fixes claims, homes, order and
+   format through triage, and every trim, cut or merge goes to the user unless the
+   project's guide section opts in to automatic trims.
+2. Before each merge-ready verdict, it reviews again any document changed since the
+   last docs review, on the passages that changed; typo fixes and in-width rewraps
+   are exempt, and a reorder is not. Re-review findings go to the user.
+
+Without a docs guide the reviewer names each document's readers from the
+repository's `AGENTS.md` docs section, and triage never applies a trim.
+
 The `ship-check` skill's verification step runs the project's live test last in
 Phase 6, before the first merge-ready verdict. It runs only when the project's
 `CLAUDE.local.md` has a `## Verification profile` (the labels inline, or one
@@ -75,12 +99,17 @@ the [security checkpoint](skills/ship-check/SKILL.md#security-audit-conditional)
 
 Each agent preloads skills via `skills:` frontmatter. The `pr-review`,
 `code-quality`, `test-audit`, `bug-check`, `fresh-eyes`,
-`tool-definition-review`, `security-audit` and `repo-security-review` skills are
-bundled in this plugin;
+`tool-definition-review`, `docs-review`, `security-audit` and
+`repo-security-review` skills are bundled in this plugin;
 [fable-mode](https://github.com/mrtooher/fable-mode) is external and must be
-installed separately (e.g. in `~/.claude/skills/`). `fresh-eyes` preloads only its
-own skill and uses no MCP tools. `tool-definition-reviewer` preloads its own skill
-and fable-mode, and the only MCP tool it uses is `sequentialthinking`.
+installed separately (e.g. in `~/.claude/skills/`).
+
+What each report-only agent loads beyond its own skill:
+
+- `fresh-eyes`: nothing, and no MCP tools.
+- `tool-definition-reviewer`: fable-mode; its only MCP tool is `sequentialthinking`.
+- `docs-reviewer`: fable-mode; it reads the project's docs guide and the docs
+  standard through the vault-cortex tools.
 
 The `tool-definition-review` skill bundles one script, `scripts/surface-diff.ts`.
 It has no dependencies and runs with [Bun](https://bun.sh). Without Bun the agent
@@ -124,7 +153,10 @@ guidance cannot be read or found, it reports the fallback and uses these default
 Guidance overrides the portable defaults. The selected model stays fixed through
 the run, including fresh-eyes, delta reviews and tool-definition continuations.
 The dispatcher never escalates to the Astra or Fable models (other model tiers the
-guidance lists beside Sol and Opus) without an explicit model choice.
+guidance lists beside Sol and Opus) without an explicit model choice, with one
+exception: the docs review's Claude default is Fable (`fable`, at `high`), the
+maintainer's pick for prose judgment, with Opus when Fable is at its usage limit.
+`--model` overrides it like every other dispatch.
 
 | Option | Effect |
 |---|---|
@@ -188,3 +220,15 @@ Only `Current surface` is required. Each other line unlocks checks:
   changed tool outside this list as an unintended change.
 - `Repository root` is where the server's source lives. The agent traces each
   tool's handler there to find failures the description does not list.
+
+To dispatch `docs-reviewer` yourself, give it the base and head commits, the
+repository root and the documents to read; add the project's docs guide when it has
+one:
+
+```
+Agent({ subagent_type: "ship-check:docs-reviewer", model: "fable", effort: "high", description: "Docs review — fable / high", prompt: "Base: <merge base SHA>\nHead: <head SHA>\nRepository root: /path/to/repo\nDocs guide: Code Projects/<repo>/reference/docs-guide.md\nDocuments:\nREADME.md (changed)\nSECURITY.md (changed)" })
+```
+
+`Docs guide: none` makes the agent name each document's readers from the
+repository's `AGENTS.md` docs section. It reads each document at the head commit
+with `git show`, never from the working tree, and edits nothing.
