@@ -66,19 +66,15 @@ folders):
 1. After Phase 5, beside the tool-definition review, the `ship-check` skill lists the
    changed documents, reads the project's docs guide pointer (a `## Docs guide`
    section in the project's `CLAUDE.local.md` naming the vault note that maps each
-   document to its readers), and dispatches the reviewer in batches of at most
-   eight documents. The reviewer reads each document whole at the head commit as
-   each of its readers and reports; the orchestrator fixes contradicted claims,
-   facts stated in two places, order and format through triage, and every trim,
-   cut or merge goes to the user unless the
-   project's guide section opts in to automatic trims.
+   document to its readers), and dispatches the reviewer. The reviewer reads
+   each document whole at the head commit as each of its readers and reports;
+   the orchestrator fixes contradicted claims, facts stated in two places, order
+   and format through triage, and every trim, cut or merge goes to the user
+   unless the project's guide section opts in to automatic trims, and always
+   when the project has no guide.
 2. Before each merge-ready verdict, it reviews again any document changed since the
    last docs review, on the passages that changed; typo fixes and in-width rewraps
    are exempt, and a reorder is not. Re-review findings go to the user.
-
-Without a docs guide the reviewer names each document's readers from the
-repository's `AGENTS.md` docs section, or from the document's content when
-`AGENTS.md` has none, and triage never applies a trim.
 
 The `ship-check` skill's verification step runs the project's live test last in
 Phase 6, before the first merge-ready verdict. It runs only when the project's
@@ -152,14 +148,14 @@ guidance cannot be read or found, it reports the fallback and uses these default
 |---|---|---|---|
 | Codex | `gpt-6.1-sol` | `high` | `xhigh` |
 | Claude | `opus` | `high` | `xhigh` |
+| Claude, docs review only | `fable` (the maintainer's pick for prose judgment; `opus` when Fable is at its usage limit) | `high` | — |
 
 Guidance overrides the portable defaults. The selected model stays fixed through
 the run, including fresh-eyes, delta reviews and tool-definition continuations.
 The dispatcher never escalates to the Astra or Fable models (other model tiers the
-guidance lists beside Sol and Opus) without an explicit model choice, with one
-exception: the docs review's Claude default is Fable (`fable`, at `high`), the
-maintainer's pick for prose judgment, with Opus when Fable is at its usage limit.
-`--model` overrides it like every other dispatch.
+guidance lists beside Sol and Opus) without an explicit model choice; the docs
+review row is the one default that names Fable. `--model` overrides it like every
+other dispatch.
 
 | Option | Effect |
 |---|---|

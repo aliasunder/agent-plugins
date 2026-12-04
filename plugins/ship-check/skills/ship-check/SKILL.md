@@ -987,7 +987,7 @@ Agent({
   model: "<resolved model>",
   effort: "<resolved phase effort>",
   description: "Code quality — <resolved model> / <resolved phase effort>",
-  prompt: "Run a code quality pass on branch <branch> (PR #<number>) against the base commit below.\nBase: <REVIEW_BASE>\n\nReview all changed files (source, CI/CD, IaC, config — everything except test files) for naming, structure, error handling, comments, simplicity, and module conventions; changed markdown docs get the docs & comment quality dimension.\n<when a document a person reads changed (the gate in 'Docs review (conditional)', step 2, run now over REVIEW_BASE and HEAD) and the project's CLAUDE.local.md names a docs guide (that section's step 3), append:>\nDocs guide: <the vault path>. Read it before dimension 7 and before judging a pause on a markdown document; report each trim, cut or merge you would make on a document the gate lists (a markdown file outside the skill, agent, test, fixture and template folders) as a proposal instead of applying it.\n\nFix every finding, and make each fix the way this dispatch's `Mode:` line says, or, when the prompt has no `Mode:` line, the way its COMMENT MODE block says: in fix-and-commit mode a commit and no push, since the orchestrator pushes every phase's commits once after Phase 5; in report-only mode the exact change recommended, with nothing edited, committed, pushed or posted. Prior-phase context: <summarize what Phase 1 fixed and any deferred findings>.\n\n<if Phase 2 produced pauses, append:>\nStranger pauses from the fresh-eyes pass (Phase 2<if a persona was set:>, read as <persona>). Each pause is a lead: that reader lost time there. Judge each with the code-quality skill's three pause questions, then apply these rules:\n- Fix it with an edit that saves the next reader that time and follows the project's comment rules. Prefer a name or a structure change, and add a comment only for a fact the code cannot show.\n- Otherwise dismiss it, quoting the trigger's boundary or the project rule every available edit would break, or, for ordinary code under the first question, naming the standard call or idiom the reader paused on. 'Pre-existing' is not a dismissal, and 'matches local style' is not a boundary.\n- A pause with no matching trigger still gets a disposition.\n- If your dismissals outnumber your fixes, re-examine each with sequential thinking before reporting, writing each call as short notes (the dismissal, the boundary it quotes, keep or fix); never paste your reasoning into it.\n- Before committing, run step 3 of the code-quality skill's 'How to report and fix' on every comment-only edit.\nList every disposition in your report:\n<paste the per-function pause list>"
+  prompt: "Run a code quality pass on branch <branch> (PR #<number>) against the base commit below.\nBase: <REVIEW_BASE>\n\nReview all changed files (source, CI/CD, IaC, config — everything except test files) for naming, structure, error handling, comments, simplicity, and module conventions; changed markdown docs get the docs & comment quality dimension.\n<when a document a person reads changed (the gate in 'Docs review (conditional)', step 2, run now over REVIEW_BASE and HEAD), append, with the path the project's CLAUDE.local.md names (that section's step 3) or `none`:>\nDocs guide: <the vault path | none>. With a path, read it before dimension 7 and before judging a pause on a markdown document. Either way, report each trim, cut or merge you would make on a document the gate lists (a markdown file outside the skill, agent, test, fixture and template folders) as a proposal instead of applying it.\n\nFix every finding, and make each fix the way this dispatch's `Mode:` line says, or, when the prompt has no `Mode:` line, the way its COMMENT MODE block says: in fix-and-commit mode a commit and no push, since the orchestrator pushes every phase's commits once after Phase 5; in report-only mode the exact change recommended, with nothing edited, committed, pushed or posted. Prior-phase context: <summarize what Phase 1 fixed and any deferred findings>.\n\n<if Phase 2 produced pauses, append:>\nStranger pauses from the fresh-eyes pass (Phase 2<if a persona was set:>, read as <persona>). Each pause is a lead: that reader lost time there. Judge each with the code-quality skill's three pause questions, then apply these rules:\n- Fix it with an edit that saves the next reader that time and follows the project's comment rules. Prefer a name or a structure change, and add a comment only for a fact the code cannot show.\n- Otherwise dismiss it, quoting the trigger's boundary or the project rule every available edit would break, or, for ordinary code under the first question, naming the standard call or idiom the reader paused on. 'Pre-existing' is not a dismissal, and 'matches local style' is not a boundary.\n- A pause with no matching trigger still gets a disposition.\n- If your dismissals outnumber your fixes, re-examine each with sequential thinking before reporting, writing each call as short notes (the dismissal, the boundary it quotes, keep or fix); never paste your reasoning into it.\n- Before committing, run step 3 of the code-quality skill's 'How to report and fix' on every comment-only edit.\nList every disposition in your report:\n<paste the per-function pause list>"
 })
 ```
 
@@ -1203,7 +1203,8 @@ repository (for example, the vault-cortex MCP server commits one such file for
 each of its server configurations under `__snapshots__/tool-surface/`). It is not
 a numbered phase. It runs only when the gates in step 2 pass, and only
 `--skip tool-definitions` or an `--only` list without `tool-definitions` turns it
-off.
+off. The docs review (the next section) runs at the same point: run each of the
+two steps up to its dispatch, then send both steps' dispatches in one message.
 
 The review splits by file:
 
@@ -1725,10 +1726,11 @@ you triage.
      error fails the step.
    - A reviewer that cannot write its report file returns the report inline,
      under a `Report file not written:` line. Save it to the named path yourself.
-5. **Check that the reviewer edited nothing**, right after the dispatches
-   return: `git status --porcelain` prints nothing and `git rev-parse HEAD`
-   equals HEAD_SHA. When either fails, stop and show the user the diff or the new
-   commits. Never keep them.
+5. **Check that the reviewer edited nothing**, as "Verify the tree stays clean"
+   says for every report-only dispatch: right after the dispatches return,
+   `git status --porcelain` prints nothing and `git rev-parse HEAD` equals
+   HEAD_SHA; when either fails, stop and dispose of the edits as that section
+   says, since a dirty tree can be a concurrent session's work.
 6. **Unfinished documents.** A report whose `Unfinished documents:` count is
    above 0 names them on that line. For each such report, send ONE continuation
    dispatch: the same inputs with `Documents:` cut to its unfinished names.
@@ -2258,15 +2260,14 @@ moves:
    `git merge-base origin/<base-branch> <head>`, with `<base-branch>` the PR's base
    branch and `<head>` the PR's `headRefOid`. With no PR, take REVIEW_BASE as the
    merge base and local HEAD as the head.
-2. Run `git diff --numstat --no-renames <merge base>...<head> -- '*.md' ':(exclude,glob)**/skills/**' ':(exclude,glob)**/agents/**' ':(exclude,glob)**/__tests__/**' ':(exclude,glob)**/fixtures/**' ':(exclude,glob)**/templates/**'`.
-   The exclusions leave out agent instructions (skills and agent definitions) and
-   test fixtures and templates, which are not documents a person reads.
-   `--no-renames` lists a renamed file as one deletion and one addition, so each
-   listed path exists at one side.
+2. Run `git diff --numstat --no-renames <merge base>...<head>` with the docs
+   gate's pathspec ("Docs review (conditional)", step 2), which lists the
+   documents a person reads and leaves out agent instructions, test fixtures and
+   templates. `--no-renames` lists a renamed file as one deletion and one
+   addition, so each listed path exists at one side.
 3. For each file, take the head line count with `git show <head>:<path> | wc -l`
    (0 when the PR deletes it) and the base count as head − added + removed. Mark a
-   file whose first ten lines say it is generated (a marker such as `@generated`
-   or `DO NOT EDIT`) with `(generated)` after its path.
+   file the gate marks `(generated)` the same way, after its path.
 
 The line reports numbers only; whether an addition serves its reader is the fixer's
 and the user's judgment ("Copy and claims").
