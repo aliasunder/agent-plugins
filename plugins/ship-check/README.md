@@ -80,6 +80,9 @@ folders):
 2. Before each merge-ready verdict, it reviews again any document changed since the
    last docs review, on the passages that changed; typo fixes and in-width rewraps
    are exempt, and a reorder is not. Re-review findings go to the user.
+   A bundled script lists every changed passage over twice the length of the ones
+   beside it, measured from the merge base. A listed passage holds the merge-ready
+   verdict until it is cut or has a stated reason to stay.
 3. Once per PR, after the last review round and before the first merge-ready
    verdict, one agent reads the prose the PR added or rewrote, as its readers find
    it, and suggests replacements. Its findings go to the user.

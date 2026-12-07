@@ -35,7 +35,8 @@ plugins/
     skills/                   # Skills (SKILL.md in subdirectories)
       ship-check/             # Pipeline orchestrator
         scripts/              # artifact-gate.ts (the verification step's change classifier),
-                              # function-growth.ts (the Growth: line's complexity measurement) and their __tests__/
+                              # function-growth.ts (the Growth: line's complexity measurement),
+                              # passage-growth.ts (document passages that outgrew their siblings) and their __tests__/
       pr-review/              # Phase 1 — correctness, security, conditional checks
       fresh-eyes/             # Phase 2 — readability pauses a newcomer hits (report only)
       code-quality/           # Phase 3 — naming, structure, conventions (resolves Phase 2 pauses); dimension 8 is the design pass

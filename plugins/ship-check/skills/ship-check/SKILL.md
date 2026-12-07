@@ -1669,9 +1669,9 @@ you triage.
      head)`. An `A` or `M` path whose first ten lines at HEAD_SHA say it is
      generated (a marker such as `@generated` or `DO NOT EDIT`) takes
      `(generated)` in place of its status.
-3. **The docs guide.** Read the project's `CLAUDE.local.md` section
-   `## Docs guide` fresh every time, from the main checkout: in a worktree, the
-   file lives in the parent of `git rev-parse --git-common-dir`. Choose the tool
+3. **The docs guide, then the long passages.** Read the project's
+   `CLAUDE.local.md` section `## Docs guide` fresh every time, from the main
+   checkout: in a worktree, the file lives in the parent of `git rev-parse --git-common-dir`. Choose the tool
    by where the file lives: a symlink into an Obsidian vault is read through the
    vault MCP tools (`vault_read_note`) at its vault path, the symlink's target
    (`readlink <file>`) relative to the vault's root folder; a plain file is read
@@ -1683,6 +1683,16 @@ you triage.
    readers from the repository's `AGENTS.md` docs section, or from each
    document's content when `AGENTS.md` has none, and triage never
    applies a trim, cut or merge (step 7).
+   Then **measure the long passages** of the gate's documents that are neither
+   `(generated)` nor `(deleted at head)`, from the merge base in a re-review too:
+   ```
+   bun ${CLAUDE_SKILL_DIR}/scripts/passage-growth.ts --repo <root> --from MERGE_BASE --to HEAD_SHA <document>...
+   ```
+   When the runtime left `${CLAUDE_SKILL_DIR}` unreplaced, put the folder this
+   `SKILL.md` was read from in its place. The output is `none` or the entries,
+   separated by `; `: the changed passages that are over twice their siblings'
+   median length. On a non-zero exit, write `long passages: error: <stderr>` in the
+   summary line and tell the user.
 4. **Batch and dispatch.** Split the gate's list into dispatches of at most eight
    documents and at most 150 KB of head text (`git show HEAD_SHA:<path> | wc -c`,
    whole sizes; 0 for a document deleted at head), grouped by the guide's doc
@@ -1711,7 +1721,7 @@ you triage.
      model: "<resolved model>",
      effort: "<resolved docs-review effort>",
      description: "Docs review — batch <n> — <resolved model> / <resolved effort>",
-     prompt: "Review the documents changed on branch <branch> (PR #<number>) as their readers.\nBase: <MERGE_BASE>\nHead: <HEAD_SHA>\nRepository root: <repository root>\nDocs guide: <vault path | none>\nDocuments:\n<this batch's paths, one per line, each with its status>\nAll documents:\n<every path the gate listed, one per line>   (only when the step has more than one batch)\nCandidates:\n<the held proposals on these documents, from the design pass's first pass and Phase 3, one per line, with the sentences each names>   (only when either held a proposal on these documents, see "Design pass", step 5)\nCuts: <one line per piece the user cut this session: file, what was removed, the reason>   (only when the cut list is not empty)\nDecided: <one line per docs finding the user decided this session: document, section, quoted sentence, decision>   (only in a re-review)\nSince: <DOCS_REVIEW_SHA>   (only in a re-review)\nReport file: <parent>/docs-review-<n>.md\nReport only: edit, commit, push and post nothing. Return the Findings list and the Unfinished documents and Status lines."
+     prompt: "Review the documents changed on branch <branch> (PR #<number>) as their readers.\nBase: <MERGE_BASE>\nHead: <HEAD_SHA>\nRepository root: <repository root>\nDocs guide: <vault path | none>\nDocuments:\n<this batch's paths, one per line, each with its status>\nAll documents:\n<every path the gate listed, one per line>   (only when the step has more than one batch)\nCandidates:\n<the held proposals on these documents, from the design pass's first pass and Phase 3, one per line, with the sentences each names>   (only when either held a proposal on these documents, see "Design pass", step 5)\nCuts: <one line per piece the user cut this session: file, what was removed, the reason>   (only when the cut list is not empty)\nDecided: <one line per docs finding the user decided this session: document, section, quoted sentence, decision>   (only in a re-review)\nLong passages:\n<the script's entries for these documents, one per line>   (only when it listed any)\nSince: <DOCS_REVIEW_SHA>   (only in a re-review)\nReport file: <parent>/docs-review-<n>.md\nReport only: edit, commit, push and post nothing. Return the Findings list and the Unfinished documents and Status lines."
    })
    ```
 
@@ -1913,6 +1923,12 @@ verdict) until the user accepts the missing coverage in words when the step:
 - failed: the parent folder could not be created, a dispatch failed after its
   retry, or a spawn was refused while none of this step's dispatches was running;
 - stayed `partial` after its continuation;
+- left a passage that `passage-growth.ts` lists at the head about to be called
+  merge-ready with no disposition. Run the script on that head before EVERY
+  merge-ready verdict, when no re-review was dispatched too. A listed passage is
+  settled when it was cut until the script stops listing it, or when its
+  `Cleared:` line or the user's decision says why its reader needs the length;
+  write that reason in the summary line;
 - could not be dispatched because the runtime has no reviewer agent; or
 - read the guide as `guide unreadable` (step 3), or returned a report whose
   `Guide:` header says `unreadable`, since the review ran without the project's
@@ -2259,7 +2275,7 @@ Ship check complete:
 - Bug Check:    N findings, M fixed (by dimension)
 - Design pass:  <one line per pass that ran: first | final | extra (offered at <sha>, <decision>); or one line: skipped | not selected> at <DESIGN_HEAD, full> (merge base <DESIGN_BASE, full>) — N proposals (A needs design decision, B complex fix, C pre-existing gap), M applied by triage, missed files <list or "none"> <"not cold" for --inline/--fork>
 - Cuts:         <each piece the user cut this session, with file and reason, or "none">
-- Docs:         <path>[ (generated)] <base word count> → <head word count> words; … at <head SHA, full> (merge base <full SHA>) | none changed
+- Docs:         <path>[ (generated)] <base word count> → <head word count> words; …; long passages: <none | each entry, with the reason it stays> at <head SHA, full> (merge base <full SHA>) | none changed
 - Growth:       <the script JSON's `line`> at <head SHA, full> (merge base <full SHA>) | error: <message> | not computed (untrusted checkout)
 - Docs review:  <complete | partial | failed | not dispatched: reason | skipped | not selected> — N documents in M dispatches, K findings (A contradictions, B homes or moves, C depth, D dropped facts, E lead or order, F format, G untouched) at <HEAD_SHA, full> (merge base <MERGE_BASE, full>) <"not cold" for --inline/--fork; "re-review since <SHA>" for a re-review>; when present: guide unreadable; re-review round <n>; decided: <N> in <session log path>; accepted unreviewed: <documents> at <SHA>; final prose read: <N findings, M applied at <SHA> (model/effort) | no prose changed | failed: reason>
 - Tool Definitions: <complete | partial | failed | not dispatched: reason | skipped | not selected> — N reviews in <first file's name>, P lines proofread in M files at <HEAD_SHA, full> (merge base <MERGE_BASE, full>), K defects, J unintended changes <"not cold" for --inline/--fork; "re-review since <SHA>" for a re-review>; when present: classes: <name> (<tool>): <test>[ — swept at <HEAD_SHA read> (merge base <MERGE_BASE>)] | …; re-review round <n>; accepted unreviewed: <tools> at <SHA>
@@ -2302,8 +2318,11 @@ moves:
    base (0 at a side where the file does not exist). Count words, because a file
    that does not wrap its prose can grow by hundreds of words on the same lines.
    Mark a file the gate marks `(generated)` the same way, after its path.
+4. Add the long passages from `passage-growth.ts` ("Docs review (conditional)",
+   step 3), each with the reason it stays. An entry with no reason holds the
+   merge-ready verdict (that section's Verdict).
 
-The line reports numbers only; whether an addition serves its reader is the fixer's
+The counts report numbers only; whether an addition serves its reader is the fixer's
 and the user's judgment ("Copy and claims").
 
 The `Growth:` line names each function in the PR's changed files whose ESLint

@@ -57,6 +57,7 @@ with nothing to run on is **skipped and listed as skipped**, never guessed at.
 | `Candidates:` | no | Proposals an earlier review held for you on these documents (a design pass's proposals, a code-quality pass's trims, cuts and merges), one per line, with the sentences each names | No candidates to judge |
 | `Cuts:` | no | Pieces the user cut this session, with the reason | Nothing on the cut list to clear |
 | `Decided:` | no | Findings the user already decided this session (document, section, quoted sentence, decision) | Nothing decided to clear |
+| `Long passages:` | no | The changed passages a script measured as much longer than their siblings, one per line: path and line, heading, opening words, words at `Base:` and at head, siblings' median | Check 5 works from your own `Siblings:` table alone |
 | `Since:` | no | A re-review: the SHA of the last docs review. Report only on passages changed since it, their sections and those sections' siblings; run the dropped-fact check from this SHA. Check 5 still measures growth from `Base:` | A first review: every touched section, and the dropped-fact check from `Base:` |
 | `Report file:` | no | An absolute temp path for the report | The report goes back inline |
 
@@ -358,6 +359,11 @@ clause at a time, so no single hunk looks long. When a passage touched since
 `Since:` now runs about twice its siblings, report one `trim` on the whole
 passage with its full replacement, not a finding per clause. Splitting it into
 sub-bullets with every clause kept is not a trim.
+
+**Answer every `Long passages:` entry,** in a re-review too, whether or not its
+text changed since `Since:`. Each one gets a `trim` finding with its full
+replacement, or a `Cleared:` line that names the reader and what they would miss
+at the siblings' length. "Every clause is true" is not a reason.
 
 **Boundary:** the trim-safety rule binds: a replacement never joins two claims
 into one, and every clause it drops has a named home at head or in a move this
