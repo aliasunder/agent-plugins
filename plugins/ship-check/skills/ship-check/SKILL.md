@@ -148,20 +148,27 @@ its fixes and for bot wording suggestions:
 
 ```
 Public prose and diagrams already on the base branch are established text. Fix a
-factual error in it and report the fix. Never reword accurate established text for
+wrong fact in it and report the fix. Never reword accurate established text for
 style alone. For any other change to it, report the exact replacement and its reason
 instead of making it.
+
+A fact in a document is wrong when its reader, in a case they meet, would act on the
+sentence and get a result it did not lead them to expect. Name the reader, the case and
+what they would do differently. With all three, correct the sentence. With one missing,
+leave the sentence and say which one is missing: code that has a case the sentence does
+not cover (an internal lookup, a wrapped function, a fallback, a rare state) does not
+make the sentence wrong.
 
 In any text, before you add, qualify or cut a claim for a finding or a task, decide
 what this document's reader needs and at what detail, whether the same accuracy fits
 in fewer words, and whether the fact belongs in this document at all. Then extend
 (add the fact at this document's level of detail), generalize (state the rule the
 instances share), qualify (re-scope the claim itself), move it to the document or
-comment that owns the mechanism, or delete it, and name that choice in the fix's report. A
-wrong fact is always corrected. Never patch an over-claim by adding caveat sentences,
-and never add code-level detail (data structures, log message names, test mechanics)
-because a finding or suggestion lists it: a design or security document carries the
-design and its visible limits. A reference the reader looks up entry by entry (a
+comment that owns the mechanism, or delete it, and name that choice in the fix's report.
+Never patch an over-claim by adding caveat sentences, and never add code-level detail
+(data structures, log message names, test mechanics) because a finding or suggestion
+lists it: a design or security document carries the design and its visible limits. A
+reference the reader looks up entry by entry (a
 settings table, an option or error-code list) takes the missing entry in its format;
 a list inside a design or security document is not such a reference. When a fix carries the same
 claim to sibling documents, judge each document's reader separately.
@@ -1778,18 +1785,19 @@ you triage.
    decisions this session, nothing else: a plan note's check, a task note, a
    commit message or a session log says what an edit intended, not that the
    user approved the copy, so triage never leaves a finding on that ground. A
-   docs finding is a defect in the text or a decision for the user, never "new
-   handling": the matrix's `Unevidenced or low-cost` row does not apply to it,
-   and a `false positive` log needs the
-   quoted sentence to be true at head, with the code line or the other
-   document's line that makes it so. "The guarantee still holds", "the reader
-   can find it in the detail section" and "the two functions together cover it"
-   are not that evidence: a sentence that names the wrong function, or gives one
-   sibling a qualifier the detail section gives both, is wrong as written.
-   - Wrong: logging "`resolveSafePath()` checks every path a client sends" as a
-     false positive because the function it wraps runs the same check on the
-     one tool's path that skips it.
-   - Right: `Fix` at the sentence, naming the set the code takes.
+   docs finding is a defect in the text, a decision for the user or a sentence
+   that stays, never "new handling": the matrix's `Unevidenced or low-cost` row
+   does not apply to it. Before a `contradicts code` or `contradicts another
+   document` finding takes its `Fix` row, check its `Misleads:` line against the
+   test in "Copy and claims": the document's reader, the case they meet and what
+   they would do differently. When one of the three has no answer, leave the
+   sentence and log the finding with the missing one.
+   - Wrong: `Fix` on a security policy's "Every path a client sends is resolved
+     then prefix-checked", because one kind of name is refused for its separators
+     instead. The reporter reads that path traversal is blocked, and it is.
+   - Right: `Fix` on a settings row that says a rejected token opens the sign-in
+     page, when the container stops instead. The self-hoster waits for a page that
+     never opens.
 8. **The post-fix check.** After every commit that applies docs findings (step
    7's fixes here; each re-review round's held fixes; an `accepted unreviewed`
    round's fixes) and before its push, for each document the commit edited, run

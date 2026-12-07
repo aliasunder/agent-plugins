@@ -121,8 +121,9 @@ this way in a report-only review:
   decision or approval it rests on; no document in scope lacks an entry.
 - **"Confirm before you flag" is satisfied by the quote and the source.** A claim
   is contradicted when you quote the sentence and the code or the other document
-  at `file:line`. A fact is dropped when you quote the removed text and searched
-  the head for its home. Absence of a home, after that search, IS a finding.
+  at `file:line`, and check 1's reader test confirms it. A fact is dropped when
+  you quote the removed text and searched the head for its home. Absence of a
+  home, after that search, IS a finding.
 - **The warning threshold does not stop the review.** Three accumulated
   concerns would send fable-mode to the user, but you cannot ask anyone mid-run.
   Write each concern as a finding marked `possible`, a `Skipped:` line or a
@@ -211,9 +212,10 @@ or the standard's bullet), the quoted sentence, the verdict and `confident` or
 
 **Action:** for each factual claim a touched passage makes about the code or a
 workflow (what a tool does, what a setting defaults to, which file holds a
-value, what a command runs), open the code at `Head:` and compare. Report
-`contradicts code` with the `file:line` that contradicts it and the corrected
-sentence. **Condition:** the claim names something the repository holds.
+value, what a command runs), open the code at `Head:` and compare. When they
+differ and the reader test below confirms the finding, report `contradicts code`
+with the `file:line` that contradicts it and the corrected sentence.
+**Condition:** the claim names something the repository holds.
 **Boundary:** a claim about a third party, a platform or a plan is not checked;
 list it under `Cleared:` as `not checkable here`. A credit line's idiom
 ("powered by", "inspired by", "built on") in an Acknowledgments or credits
@@ -235,30 +237,38 @@ Four rules decide how a claim is read:
   entry point wraps, or one the reader's layer never calls directly, is
   `contradicts code` with the entry point as the corrected name, even when the
   wrapped function runs the same check.
-- **An omitted condition** is a contradiction only when the sentence as written
-  is false in a case this document's reader meets. NEVER correct a sentence by
-  appending the code branch it leaves out: reword it so it is true at its
-  reader's depth, or cut it. A correction that makes the passage longer than its
-  siblings is check 5's finding, not a fix.
+- **An omitted condition** is a contradiction only when the reader test below
+  confirms it. NEVER correct a sentence by appending the code branch it leaves
+  out: reword it so it is true at its reader's depth, or cut it. A correction that
+  makes the passage longer than its siblings is check 5's finding, not a fix.
   - Wrong: `contradicts code` on "the copy keeps the source's permissions", with
     "the source's owner bits with owner read always on, and its group and other
     read and execute bits, never group or other write" as the correction.
   - Right: `trim`: the architecture document says the file is copied, and the
     function's comment holds the permission rule.
-- **A scope:** depth never clears a wrong scope. When a claim says what a
-  function, tool or check takes or covers ("every user-supplied path", "all
-  reads", "any name"), test the whole set it names against the code, and report
-  `contradicts code` when the code takes a different set, even when one member
-  of the claimed set does reach it. A colon list after a set-naming phrase ("for
-  names read from the vault: listing stats, backlink scans, folder pruning") IS
-  the set, and a caller the code has that the list lacks is this finding; only
-  "such as", "for example" or "including" makes the list examples.
+- **A scope:** when a claim says what a function, tool or check takes or covers
+  ("every user-supplied path", "all reads", "any name") and the code takes a
+  different set, the difference alone is NOT a finding. Put it through the reader
+  test below.
 
-- Wrong: `Cleared:` "`resolveStoredPath()` resolves then prefix-checks every
-  user-supplied path" because one tool's path does reach that function.
-- Right: `contradicts code`: the function takes names read from the vault
-  (`file:line`), and one tool's path only after conversion; the corrected
-  sentence names the set the code takes.
+**The reader test** decides every `contradicts code` and `contradicts another
+document` finding. Name three things: the document's reader, the case they meet,
+and what they would do differently because of the sentence. The test confirms the
+finding only when all three have an answer, and the report writes them on the
+finding's `Misleads:` line. When one has no answer, the sentence stays: write it
+under `Cleared:` with the missing one. The same sentence can be a finding in one
+document and stay in another, because their readers act on it differently.
+
+- Wrong: `contradicts code` on a security policy's "Every path a client sends is
+  resolved then prefix-checked", because one kind of name is refused for its
+  separators instead. The vulnerability reporter reads that path traversal is
+  blocked, and it is.
+- Right: `contradicts code` on a contributor guide's "call `resolveStoredPath()`
+  on a path the user sends". The contributor would call it, and it skips the
+  conversion user paths need.
+- Right: `contradicts code` on a settings row that says a rejected token opens the
+  sign-in page, when the container stops instead. The self-hoster waits for a page
+  that never opens.
 
 ### 2. Documents against each other
 
@@ -275,7 +285,9 @@ it. A protection is a safety guarantee the document states, such as a path
 check. Compare each qualifier the detail section attaches to a protection
 ("under any spelling the filesystem opens") with the summary's sentence for that
 protection; a qualifier the summary gives one protection and withholds from a
-sibling the detail section also qualifies is the finding.
+sibling the detail section also qualifies is a finding when check 1's reader test
+confirms it. A summary is shorter than its detail section by design, so a missing
+qualifier alone is NOT a finding.
 
 ### 3. One home per fact
 
@@ -534,11 +546,12 @@ Per document
 Findings
 1. <class>[, untouched text] — <path> § <section> (L<n>), reader: <who>, rule: <guide §n | standard: bullet>
    "<quoted sentence>"
+   Misleads: in <the case this reader meets>, they would <what they do differently>   (both contradicts classes only)
    Verdict: <corrected sentence | move to <doc § section>, leaving "<pointer>" | cut | trim → "<replacement>" (dropped: "<clause>" → home <doc § section>) | merge with <section> | restore "<text>" | sub-bullets | rewrap | regenerate>
    <confident | possible>; removed by <the author | the pipeline>   (dropped fact only)
 
 Diff noise: <path: what the formatter changed> | none
-Cleared: <suspicion> — <approved <date> | decided this session | deliberate copy: <class> | kept term | moved to L<n> | not checkable here>
+Cleared: <suspicion> — <approved <date> | decided this session | deliberate copy: <class> | misleads no reader: <the answer the test lacks> | kept term | moved to L<n> | not checkable here>
 Skipped: <check> — <the input that was missing>
 Unfinished documents: <N> — <the documents counted, or "none">
 Status: <complete | partial | failed>

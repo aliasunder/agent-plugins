@@ -297,7 +297,7 @@ threads"), so each fix reply names a commit the PR already has.
 1. **Evaluate**: valid finding or false positive? Check against AGENTS.md conventions.
 
    **There are only two outcomes: valid or false positive.** Do NOT invent a third
-   category. The two checks below do not add outcomes: they decide whether item 3
+   category. The three checks below do not add outcomes: they decide whether item 3
    fixes a valid finding in this PR.
    - **New handling with no realistic scenario is a finding this PR won't fix.** A
      **defect** is code wrong for what its own contract covers (its signature, every
@@ -319,6 +319,13 @@ threads"), so each fix reply names a commit the PR already has.
      formatting choice) is reported with the round count, not fixed; behavior
      defects are still fixed. A test that changes what is asserted, and a wrong
      fact in a doc or an error message, are user-visible, so they are still fixed.
+   - **A doc sentence is wrong only when it misleads its reader.** The ship-check
+     skill's "Copy and claims" holds the test: name the document's reader, the case
+     they meet and what they would do differently. When one has no answer, the
+     sentence stays, in any round, even though the code has a case the sentence does
+     not cover. Give `triage-finding` the missing answer with the finding. Without
+     that skill, reply "Not changing this: [what the reader does with the sentence,
+     and why that is right]." and resolve the bot's thread.
 
    On valid versus false positive, in particular (the fix guidance in these bullets
    applies without `triage-finding`; with it, its result decides each fix):
