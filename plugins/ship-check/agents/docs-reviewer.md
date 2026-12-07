@@ -7,8 +7,8 @@ description: >
   document whole as each of its readers, and reports claims that contradict
   the code or another
   document, facts stated in two homes, passages written for another document's
-  reader, text past the reader's depth with the replacement that keeps every
-  fact, facts the change dropped, a lead or emphasis the change lost, a section
+  reader or under the wrong heading, text past the reader's depth with its
+  replacement, facts the change dropped, a lead or emphasis the change lost, a section
   its cuts left without a purpose, a contents entry it dropped while the
   section's reader still asks, orders that disagree, and format faults. It
   writes no file except its own report, to a temp path the dispatch names.

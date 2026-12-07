@@ -5,8 +5,8 @@ description: >
   project's docs guide (readers, doc map, rules, approved copy) and the docs
   standard, read each changed document whole as each reader, and report claims
   that contradict the code or another document, facts stated in two homes,
-  passages written for another document's reader, text past the reader's depth
-  with a replacement that keeps every fact, dropped facts, a lost lead or
+  passages written for another document's reader or under the wrong heading, text
+  past the reader's depth with its replacement, dropped facts, a lost lead or
   emphasis, a section left without a purpose, a dropped contents entry, orders
   that disagree, and format faults. Report only: it writes only its own report.
   Use when asked to "review the docs as their readers", "check these
@@ -57,7 +57,7 @@ with nothing to run on is **skipped and listed as skipped**, never guessed at.
 | `Candidates:` | no | Proposals an earlier review held for you on these documents (a design pass's proposals, a code-quality pass's trims, cuts and merges), one per line, with the sentences each names | No candidates to judge |
 | `Cuts:` | no | Pieces the user cut this session, with the reason | Nothing on the cut list to clear |
 | `Decided:` | no | Findings the user already decided this session (document, section, quoted sentence, decision) | Nothing decided to clear |
-| `Since:` | no | A re-review: the SHA of the last docs review. Report only on passages changed since it, their sections and those sections' siblings; run the dropped-fact check from this SHA | A first review: every touched section, and the dropped-fact check from `Base:` |
+| `Since:` | no | A re-review: the SHA of the last docs review. Report only on passages changed since it, their sections and those sections' siblings; run the dropped-fact check from this SHA. Check 5 still measures growth from `Base:` | A first review: every touched section, and the dropped-fact check from `Base:` |
 | `Report file:` | no | An absolute temp path for the report | The report goes back inline |
 
 ## Before starting
@@ -98,7 +98,7 @@ map for this dispatch. Each stage has a check that can fail:
 |---|---|
 | Inventory | Every document in `Documents:` has its status, its head size in bytes (`git show <Head>:<path> \| wc -c`; 0 when deleted at head) and its reading mode (whole in one read, or whole in windows) written down |
 | Readers | Every document has a `Readers:` line naming each reader and the question each brings, with the guide section or `AGENTS.md` line it came from |
-| Reader walk | Every touched section has a row in the document's `Siblings:` table (section, lines, depth, question answered) and was walked as every reader |
+| Reader walk | Every touched passage has a row in the document's `Siblings:` table (passage, words, depth, question answered) and was walked as every reader |
 | The nine checks | Every check either ran on every touched section or is on a `Skipped:` line with the input it lacked |
 | Count | The `Unfinished documents:` number equals the documents you counted, and the `Status:` line follows from that number |
 
@@ -174,12 +174,19 @@ For each document, in this order:
    stop, and opens a later section only when a question sends them there. Note
    where each reader pauses, finds nothing for them, or reads past what they
    came for.
-3. **Fill the `Siblings:` table** for each touched section: the section, its
-   line count at head and at base, the depth it is written at (from least to
-   most detail: the outcome the reader gets, the guarantee that holds, the
-   named term or technique, or the mechanism in the code), the question it
-   answers for which reader, and the length of each sibling under the same
-   parent heading.
+3. **Fill the `Siblings:` table** with one row per touched passage. A passage is
+   the text on one subject: a whole section when it has one subject, and one tool's,
+   setting's or feature's lead line with its bullets when a section covers
+   several. Give each row the passage, its word count at head and at `Base:`
+   (`wc -w`; lines hide growth where a file does not wrap), the depth it is
+   written at (from least to most detail: the outcome the reader gets, the
+   guarantee that holds, the named term or technique, or the mechanism in the
+   code), the question it answers for which reader, and the word count of each
+   sibling passage.
+   - Wrong: `§ Files | 99/96 lines`, for a section whose one new passage holds
+     527 words beside siblings of 145 and 288.
+   - Right: `§ Files, vault_move_file | 527/0 words | siblings: vault_delete_file
+     145, vault_write_file 288`, which check 5 then reports.
 4. **List the touched hunks**, from `git diff --unified=0 <Base> <Head> --
    <path>` (`<Since>` in a re-review), one `Hunks:` line per hunk with its
    head line range. A hunk with no line is an unreviewed hunk, whatever the
@@ -217,7 +224,7 @@ that says which image or process runs the credited project.
 - Right: the credit stands; a mechanism claim is a sentence in a feature or
   guarantee section ("caches", "batches", "switches automatically").
 
-Three rules decide how a claim is read:
+Four rules decide how a claim is read:
 
 - **A conditional capability** stated as the reader meets it ("with Obsidian
   Sync") is correct at its depth; do NOT ask for the setting's name (the
@@ -227,6 +234,16 @@ Three rules decide how a claim is read:
   entry point wraps, or one the reader's layer never calls directly, is
   `contradicts code` with the entry point as the corrected name, even when the
   wrapped function runs the same check.
+- **An omitted condition** is a contradiction only when the sentence as written
+  is false in a case this document's reader meets. NEVER correct a sentence by
+  appending the code branch it leaves out: reword it so it is true at its
+  reader's depth, or cut it. A correction that makes the passage longer than its
+  siblings is check 5's finding, not a fix.
+  - Wrong: `contradicts code` on "the copy keeps the source's permissions", with
+    "the source's owner bits with owner read always on, and its group and other
+    read and execute bits, never group or other write" as the correction.
+  - Right: `trim`: the architecture document says the file is copied, and the
+    function's comment holds the permission rule.
 - **A scope:** depth never clears a wrong scope. When a claim says what a
   function, tool or check takes or covers ("every user-supplied path", "all
   reads", "any name"), test the whole set it names against the code, and report
@@ -293,8 +310,14 @@ goes to check 5 as a `trim` that keeps the one clause.
 **Action:** for each touched passage, name the question it answers for this
 document's readers. Report `wrong reader` with the document and section that own
 it (the doc map's "it points elsewhere for" column) when it answers only another
-document's reader, and `cut` when it answers no document's reader.
-**Condition:** the passage answers no question this document's readers bring.
+document's reader, and `cut` when it answers no document's reader. Then read
+the passage under its own heading: report `wrong section` when the heading does
+not name the passage's subject, naming the section that does, or the heading to
+add when several passages share the missing subject. When the passage states for
+one sibling (one tool of a pair) a fact that also holds for its counterpart, the
+verdict states it once for both.
+**Condition:** the passage answers no question this document's readers bring, or
+a reader who skims the headings would not look for it where it sits.
 **Boundary:** a term the guide keeps (its "vocabulary stays" rule) is never
 glossed or cut because a reader might not know it: the term is a reader's
 evidence. A passage that answers a later question of the same reader stays.
@@ -303,21 +326,44 @@ evidence. A passage that answers a later question of the same reader stays.
   because an Obsidian user does not know RRF.
 - Right: the pillar keeps the terms; the plain sentence beside it serves the
   Obsidian user, and the terms serve the engineering reader.
+- Wrong: clearing a bullet on what `vault_move_file` lets a signed-in client do,
+  in a security policy's "Hidden paths" section, because each claim matches the
+  code and the delete tool's bullet sits above it.
+- Right: `wrong section` on both bullets: the section is about hidden paths, so a
+  "Signed-in client access" heading takes them, and one sentence covers moving
+  notes and files.
 
 ### 5. Depth
 
-**Action:** for each touched section, compare its depth and length with its
+**Action:** for each touched passage, compare its depth and length with its
 siblings (the `Siblings:` table) and with the depth the doc map gives its
 reader. Report `trim` with replacement text when a section carries mechanism its
 reader did not ask for, naming the home of every clause the replacement drops;
 and `merge` with the section it joins when two sections carry one subject. A
-passage no reader asks for is check 4's `cut`. **Condition:** the section is
-past its reader's depth, or far longer than its siblings while each sentence is
-fine, or a protection's how-it-works copy runs past one clause (check 3's
-boundary).
+passage no reader asks for is check 4's `cut`. **Condition:** the passage is
+past its reader's depth, or about twice the words of its sibling passages while
+each sentence is fine, or a protection's how-it-works copy runs past one clause
+(check 3's boundary).
+
+**A design or architecture document has a depth limit too.** Its reader wants how
+the parts fit, why they are built that way and the limits someone can observe.
+Branch conditions, error codes, permission bits, the order of checks inside a
+function and which call finds what belong in the comments beside the code. A doc
+map that sends every mechanism to this document does not raise that limit: for
+each clause, ask whether a contributor needs it before opening the file it
+describes, and `trim` it when they would read it there.
+
+**Judge growth from `Base:`, in a re-review too.** Review rounds add one accurate
+clause at a time, so no single hunk looks long. When a passage touched since
+`Since:` now runs about twice its siblings, report one `trim` on the whole
+passage with its full replacement, not a finding per clause. Splitting it into
+sub-bullets with every clause kept is not a trim.
+
 **Boundary:** the trim-safety rule binds: a replacement never joins two claims
 into one, and every clause it drops has a named home at head or in a move this
-report proposes. A clause of a deliberate-copy class (check 3) is never dropped
+report proposes. For a clause about how the code works, a comment beside that
+code is a home: name the file and the function, and open it to check that the
+comment says it. A clause of a deliberate-copy class (check 3) is never dropped
 by a trim. When you are unsure whether a clause carries a fact, keep it and mark
 the finding `possible`.
 
@@ -347,7 +393,8 @@ git log --format=%h -S'<phrase>' --grep='^Ship-Check: ' <Base or Since>..<Head> 
 **Condition:** a reader of some document asks for the fact and no document
 states it at head. **Boundary:** a fact no reader asks for (the guide's "a
 passage no doc's reader asks for is cut") is not dropped: list it under
-`Cleared:`. A fact that moved is not dropped: cite its new line.
+`Cleared:`. A fact that moved is not dropped: cite its new line, or the code
+comment that states it when the fact is how the code works.
 
 - Wrong: `dropped fact` because the README lost "resolveSafePath()" from a
   guarantee, when the guarantee and its how-it-works clause remain.
@@ -469,7 +516,7 @@ Per document
   Read: <whole in one read | whole in <N> windows>
   Walked as: <reader>: <where they stop, pause or find nothing>; <reader>: …
   Siblings:
-    | Section | Lines head/base | Depth | Answers (reader) | Siblings' lines |
+    | Passage | Words head/base | Depth | Answers (reader) | Siblings' words |
     | … | … | … | … | … |
   Hunks:
     L<a>-<b> (§ <section>): <finding <n>, <n> | clear: <closest check> — <why it did not fire>>
@@ -492,8 +539,8 @@ Status: <complete | partial | failed>
 
 - Group the Findings by class in this order: contradicts code, contradicts
   another document, dropped fact, lost lead or emphasis, orphaned section, lost
-  entry point, order, second home, wrong reader, trim, merge, cut, format,
-  generated copy stale.
+  entry point, order, second home, wrong reader, wrong section, trim, merge, cut,
+  format, generated copy stale.
   Number them across the whole report.
 - **The last two lines are written last, by counting.** Count every document
   that says `not reviewed`, or whose entry lacks a `Readers:` line, a

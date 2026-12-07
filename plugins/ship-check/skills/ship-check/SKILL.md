@@ -717,7 +717,8 @@ the pipeline pushes nothing).
    may be offered, once per PR, when a later delta adds a function or
    conditional branch (the same section). Then run the re-review in
    "Tool-definition review (conditional)",
-   and the re-review in "Docs review (conditional)".
+   and the re-review in "Docs review (conditional)", with its final prose read
+   once, before the first merge-ready verdict.
    Run both re-reviews even when step 2 of this section found the delta trivial — their own
    gates decide whether tool text or a document changed. Each tracks its own review
    commit (the tool-review commit that section's step 9 records, the docs-review
@@ -746,8 +747,8 @@ the pipeline pushes nothing).
 
    | Review | Task class | Portable Codex model | Portable Claude model | Portable effort |
    |---|---|---|---|---|
-   | PR review, fresh-eyes, code-quality, test-audit, tool-definition review | Ordinary review | `gpt-6.1-sol` | `opus` | `high` |
-   | Docs review, including its continuations and re-reviews | Docs review | `gpt-6.1-sol` | `fable` (Fable 5.1; `opus` when Fable is at its usage limit, noted in the `Docs review:` line) | `high` |
+   | PR review, fresh-eyes, code-quality, test-audit, tool-definition review, docs review with its continuations and re-reviews | Ordinary review | `gpt-6.1-sol` | `opus` | `high` |
+   | The final prose read, once per PR ("Docs review (conditional)" → The final prose read) | Final prose read | `gpt-6.1-sol` | `fable` (Fable 5.1; the run's model when Fable is at its usage limit, noted in the `Docs review:` line) | `high` |
    | Bug-check, including delta bug-check, and security-auditor | Adversarial review | `gpt-6.1-sol` | `opus` | `xhigh` |
    | PR review explicitly scoped to security/adversarial analysis | Adversarial review | `gpt-6.1-sol` | `opus` | `xhigh` |
 
@@ -757,15 +758,16 @@ the pipeline pushes nothing).
 
 3. Resolve one model for the run and effort for each task class. Keep that model
    for phases, fresh-eyes persona reads, delta reviews, tool-definition cold/diff
-   passes, continuations and re-reviews; the docs review is the one exception,
-   below. The Astra and Fable models (other model
+   passes, docs reviews, continuations and re-reviews; the final prose read is the
+   one exception, below. The Astra and Fable models (other model
    tiers the guidance lists alongside Sol and Opus; Fable is unrelated to the
    fable-mode skill) run only when the user passes them as `--model`, when the
-   guidance's security-auditor route names one for that role, or for the Docs
-   review task class; escalation advice in guidance never switches this run's
-   model. The Docs review task class resolves its own model, Fable on Claude
-   (the user's pick for prose judgment), unless `--model` names one: then the
-   docs review takes the run's model.
+   guidance's security-auditor route names one for that role, or for the final
+   prose read; escalation advice in guidance never switches this run's
+   model. The final prose read resolves its own model, Fable on Claude
+   (the user's pick for prose judgment), unless `--model` names one: then it
+   takes the run's model. Fable has its own small usage allowance, so NEVER use
+   it for the docs review, a continuation or a re-review.
 
    | Controls | Model | Effort |
    |---|---|---|
@@ -1696,7 +1698,7 @@ you triage.
    their reports, so they run in parallel. Number the report files with one
    counter across the step: `docs-review-1.md`, `docs-review-2.md`, … in a fresh
    parent folder (`mktemp -d <scratchpad>/probe-docs-review-XXXX`; with no
-   scratchpad, `/tmp`). Use the Docs review task class (Execution). In local
+   scratchpad, `/tmp`). Use the Ordinary review class (Execution). In local
    mode, change `branch <branch>` and `PR #<number>` the way "Dispatch prompt
    changes" under Local review mode says. The parenthesized `(only when …)`
    notes are instructions to you: keep the field, without the note, when its
@@ -1706,7 +1708,7 @@ you triage.
    ```
    Agent({
      subagent_type: "ship-check:docs-reviewer",
-     model: "<resolved docs-review model>",
+     model: "<resolved model>",
      effort: "<resolved docs-review effort>",
      description: "Docs review — batch <n> — <resolved model> / <resolved effort>",
      prompt: "Review the documents changed on branch <branch> (PR #<number>) as their readers.\nBase: <MERGE_BASE>\nHead: <HEAD_SHA>\nRepository root: <repository root>\nDocs guide: <vault path | none>\nDocuments:\n<this batch's paths, one per line, each with its status>\nAll documents:\n<every path the gate listed, one per line>   (only when the step has more than one batch)\nCandidates:\n<the held proposals on these documents, from the design pass's first pass and Phase 3, one per line, with the sentences each names>   (only when either held a proposal on these documents, see "Design pass", step 5)\nCuts: <one line per piece the user cut this session: file, what was removed, the reason>   (only when the cut list is not empty)\nDecided: <one line per docs finding the user decided this session: document, section, quoted sentence, decision>   (only in a re-review)\nSince: <DOCS_REVIEW_SHA>   (only in a re-review)\nReport file: <parent>/docs-review-<n>.md\nReport only: edit, commit, push and post nothing. Return the Findings list and the Unfinished documents and Status lines."
@@ -1739,7 +1741,7 @@ you triage.
 7. **Triage the findings.** The reviewer reports in its own classes; map each
    class to inter-phase triage's categories, then run inter-phase triage on
    every report's Findings. When the step ran in several dispatches, triage
-   every report's `second home`, `wrong reader` and `trim` findings together
+   every report's `second home`, `wrong reader`, `wrong section` and `trim` findings together
    before applying any, so a move in one batch and a trim of its destination in
    another cannot leave a fact homeless or two pointers circular. Commit every
    docs fix of this step with the trailer `Ship-Check: docs-review · <model-id>`
@@ -1752,7 +1754,7 @@ you triage.
    | `dropped fact`, removed by the pipeline | A defect | `Fix`: restore it at its home |
    | `dropped fact`, removed by the author | The user decides | Only the author knows whether it was meant, as an unintended tool-text change (the tool-definition step, step 8) |
    | `lost lead or emphasis`, `orphaned section` | The user decides | Restoring a cut or a lead is a design choice on the document |
-   | `order`, `second home`, `wrong reader`, `format`, `generated copy stale` | `complex fix` | The matrix's rows apply; a `wrong reader` move lands in the destination document with a pointer left behind |
+   | `order`, `second home`, `wrong reader`, `wrong section`, `format`, `generated copy stale` | `complex fix` | The matrix's rows apply; a `wrong reader` move lands in the destination document with a pointer left behind |
    | `trim`, `cut`, `merge` | The user decides, unless the project's `## Docs guide` section carries `- Trims: apply` | With that opt-in, triage may apply a `confident` one whose every dropped clause has a home, except a clause of a deliberate-copy class (the guide's list), which always goes to the user. NEVER applied by triage when `Docs guide:` is `none`. The session that runs a real review which proposed a trim, cut or merge records the PR and its outcomes (proposed, approved, applied, kept after merge) on the project's task-board card that counts those outcomes, when the board keeps one |
    | Any class marked `untouched text` (a fault in a section no hunk touches; a fault anywhere in a touched section carries no marker and takes its class's row, and a passage this change's code made stale is `contradicts code`, not this) | `pre-existing gap` | Never an edit in this change; `triage-finding` can propose a card |
 
@@ -1783,7 +1785,8 @@ you triage.
    round's fixes) and before its push, for each document the commit edited, run
    `git diff <the head the reviewer read> HEAD -- <path>` and read every removed
    clause. Each one must have the home its finding named, at the new head: open
-   that document and section and quote the line. A clause with no home is
+   that document and section, or the code comment when the clause is how the code
+   works, and quote the line. A clause with no home is
    restored at its home, in one more commit, before the push, unless its removal
    is on the session's cut list or among the decided findings (a deletion the user
    approved is never restored) or its finding recorded that no reader asks for
@@ -1855,6 +1858,36 @@ commit as DOCS_REVIEW_SHA and its merge base as OLD_MERGE_BASE.
   full and say so in the summary.
 - In "Pre-merge delta review" step 2, a delta that changes a document a person
   reads is never trivial by itself; this re-review's step 3 decides.
+
+#### The final prose read
+
+One reader who has not followed the rounds reads the documents' finished text. It
+exists because each round checks its own edits: a passage can grow by one accurate
+clause per round until it no longer serves its reader, with every round clear.
+
+1. **When:** once per PR, in the default mode and in standalone pr-monitor, before
+   the first merge-ready verdict, when the re-review is settled and nothing else
+   is left to change a document (no open review thread, no unfinished fix). NEVER
+   run it earlier, and NEVER run it again on a later head; edits after it take the
+   ordinary re-review. Skip it when the PR's document edits only add a name to a
+   list, a table row or a setting, and write `final prose read: no prose changed`.
+2. **Dispatch one agent**, with the Final prose read class's model and effort
+   (Execution). Name only the documents in which the PR adds or rewrites prose:
+
+   ```
+   Agent({
+     subagent_type: "general-purpose",
+     model: "<resolved final-prose-read model>",
+     effort: "<resolved effort>",
+     description: "Final prose read — <resolved model> / <resolved effort>",
+     prompt: "Read the finished document text of branch <branch> (PR #<number>) and advise on the prose. Report only: edit, commit, push and post nothing, and start no other agent.\nRepository root: <repository root>\nBase: <MERGE_BASE>\nHead: <HEAD_SHA>\nDocs guide: <vault path, read with vault_read_note | none>\nDocuments:\n<paths, one per line>\nFor each document, read `git diff <Base> <Head> -- <path>` and, with `git show <Head>:<path>`, the whole section each hunk sits in and the sections beside it. Do not read the rest of the document, the PR description or earlier reviews.\nFor each passage the PR added or rewrote, name the document's reader and the question the passage answers, then judge: would that reader look for it under this heading; does it say more than they need; could it be plainer or shorter; does it read like the passages beside it. Check a replacement against the code only where it changes a claim.\nReturn at most ten findings, most useful first. Each has the path and heading, the quoted passage, the full replacement text, and one sentence on why the reader is better served. Say which passages need no change."
+   })
+   ```
+3. **Findings** go to the user, as a re-review's do (The re-review, step 5). Apply
+   the accepted ones in one commit, then run main step 8's post-fix check on it.
+   The read does not change the recorded docs-review commit.
+4. **A failed dispatch** is retried once on the run's model. It is advice, so a
+   second failure is written in the summary line and never holds the verdict.
 
 #### By mode
 
@@ -2226,9 +2259,9 @@ Ship check complete:
 - Bug Check:    N findings, M fixed (by dimension)
 - Design pass:  <one line per pass that ran: first | final | extra (offered at <sha>, <decision>); or one line: skipped | not selected> at <DESIGN_HEAD, full> (merge base <DESIGN_BASE, full>) — N proposals (A needs design decision, B complex fix, C pre-existing gap), M applied by triage, missed files <list or "none"> <"not cold" for --inline/--fork>
 - Cuts:         <each piece the user cut this session, with file and reason, or "none">
-- Docs:         <path>[ (generated)] <base line count> → <head line count> lines (+<added>/−<removed>); … at <head SHA, full> (merge base <full SHA>) | none changed
+- Docs:         <path>[ (generated)] <base word count> → <head word count> words; … at <head SHA, full> (merge base <full SHA>) | none changed
 - Growth:       <the script JSON's `line`> at <head SHA, full> (merge base <full SHA>) | error: <message> | not computed (untrusted checkout)
-- Docs review:  <complete | partial | failed | not dispatched: reason | skipped | not selected> — N documents in M dispatches, K findings (A contradictions, B homes or moves, C depth, D dropped facts, E lead or order, F format, G untouched) at <HEAD_SHA, full> (merge base <MERGE_BASE, full>) <"not cold" for --inline/--fork; "re-review since <SHA>" for a re-review>; when present: guide unreadable; re-review round <n>; decided: <N> in <session log path>; accepted unreviewed: <documents> at <SHA>; model: <model/effort when it differs from the run's>
+- Docs review:  <complete | partial | failed | not dispatched: reason | skipped | not selected> — N documents in M dispatches, K findings (A contradictions, B homes or moves, C depth, D dropped facts, E lead or order, F format, G untouched) at <HEAD_SHA, full> (merge base <MERGE_BASE, full>) <"not cold" for --inline/--fork; "re-review since <SHA>" for a re-review>; when present: guide unreadable; re-review round <n>; decided: <N> in <session log path>; accepted unreviewed: <documents> at <SHA>; final prose read: <N findings, M applied at <SHA> (model/effort) | no prose changed | failed: reason>
 - Tool Definitions: <complete | partial | failed | not dispatched: reason | skipped | not selected> — N reviews in <first file's name>, P lines proofread in M files at <HEAD_SHA, full> (merge base <MERGE_BASE, full>), K defects, J unintended changes <"not cold" for --inline/--fork; "re-review since <SHA>" for a re-review>; when present: classes: <name> (<tool>): <test>[ — swept at <HEAD_SHA read> (merge base <MERGE_BASE>)] | …; re-review round <n>; accepted unreviewed: <tools> at <SHA>
 - Security audit: <audited: profiles, per-profile SHA/base | capped: class card, profile at SHA; fixes since | not triggered: inspected scope and reason | skipped by request | not selected | blocked: reason and next action>
 - Verification: <ran at <headRefOid> (image <digest>, run <id>) | local probes at <headRefOid> | current (<headRefOid>) | stale since <Head> | no profile | profile unreadable | no artifact change | exempt (<classes>) | artifact change (<n> files) | local change (<n> files) | needs the maintainer's live test | blocked (<reason>) | skipped | not selected>
@@ -2245,7 +2278,7 @@ The `Docs review:` line's counts group the reviewer's finding classes:
 | Count | Classes |
 |---|---|
 | contradictions | `contradicts code`, `contradicts another document` |
-| homes or moves | `second home`, `wrong reader` |
+| homes or moves | `second home`, `wrong reader`, `wrong section` |
 | depth | `trim`, `merge`, `cut` |
 | dropped facts | `dropped fact` |
 | lead or order | `lost lead or emphasis`, `orphaned section`, `order` |
@@ -2260,14 +2293,15 @@ moves:
    `git merge-base origin/<base-branch> <head>`, with `<base-branch>` the PR's base
    branch and `<head>` the PR's `headRefOid`. With no PR, take REVIEW_BASE as the
    merge base and local HEAD as the head.
-2. Run `git diff --numstat --no-renames <merge base>...<head>` with the docs
+2. Run `git diff --name-only --no-renames <merge base>...<head>` with the docs
    gate's pathspec ("Docs review (conditional)", step 2), which lists the
    documents a person reads and leaves out agent instructions, test fixtures and
    templates. `--no-renames` lists a renamed file as one deletion and one
    addition, so each listed path exists at one side.
-3. For each file, take the head line count with `git show <head>:<path> | wc -l`
-   (0 when the PR deletes it) and the base count as head − added + removed. Mark a
-   file the gate marks `(generated)` the same way, after its path.
+3. For each file, take `git show <SHA>:<path> | wc -w` at the head and at the merge
+   base (0 at a side where the file does not exist). Count words, because a file
+   that does not wrap its prose can grow by hundreds of words on the same lines.
+   Mark a file the gate marks `(generated)` the same way, after its path.
 
 The line reports numbers only; whether an addition serves its reader is the fixer's
 and the user's judgment ("Copy and claims").

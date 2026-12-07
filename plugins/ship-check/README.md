@@ -80,6 +80,9 @@ folders):
 2. Before each merge-ready verdict, it reviews again any document changed since the
    last docs review, on the passages that changed; typo fixes and in-width rewraps
    are exempt, and a reorder is not. Re-review findings go to the user.
+3. Once per PR, after the last review round and before the first merge-ready
+   verdict, one agent reads the prose the PR added or rewrote, as its readers find
+   it, and suggests replacements. Its findings go to the user.
 
 The `ship-check` skill's verification step runs the project's live test last in
 Phase 6, before the first merge-ready verdict. It runs only when the project's
@@ -158,10 +161,11 @@ guidance cannot be read or found, it reports the fallback and uses these default
 Guidance overrides the portable defaults. The selected model stays fixed through
 the run, including fresh-eyes, delta reviews and tool-definition continuations.
 The dispatcher never escalates to the Astra or Fable models (other model tiers the
-guidance lists beside Sol and Opus) without an explicit model choice. The docs
-review is the one exception to both: on Claude it defaults to `fable` at `high`
-(`opus` when Fable is at its usage limit), and `--model` overrides it like every
-other dispatch.
+guidance lists beside Sol and Opus) without an explicit model choice. The final
+prose read is the one exception to both: once per PR, after the review rounds, one
+agent reads the documents' finished text. On Claude it defaults to `fable` at
+`high` (the run's model when Fable is at its usage limit), and `--model` overrides
+it like every other dispatch.
 
 | Option | Effect |
 |---|---|
@@ -231,7 +235,7 @@ repository root and the documents to read; add the project's docs guide when it 
 one:
 
 ```
-Agent({ subagent_type: "ship-check:docs-reviewer", model: "fable", effort: "high", description: "Docs review — fable / high", prompt: "Base: <merge base SHA>\nHead: <head SHA>\nRepository root: /path/to/repo\nDocs guide: Code Projects/<repo>/reference/docs-guide.md\nDocuments:\nREADME.md (changed)\nSECURITY.md (changed)" })
+Agent({ subagent_type: "ship-check:docs-reviewer", model: "opus", effort: "high", description: "Docs review — opus / high", prompt: "Base: <merge base SHA>\nHead: <head SHA>\nRepository root: /path/to/repo\nDocs guide: Code Projects/<repo>/reference/docs-guide.md\nDocuments:\nREADME.md (changed)\nSECURITY.md (changed)" })
 ```
 
 `Docs guide` is a vault path, which the agent reads through the vault-cortex
