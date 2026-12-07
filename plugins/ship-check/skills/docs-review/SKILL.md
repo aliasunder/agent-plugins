@@ -354,8 +354,9 @@ map that sends every mechanism to this document does not raise that limit: for
 each clause, ask whether a contributor needs it before opening the file it
 describes, and `trim` it when they would read it there.
 
-**Judge growth from `Base:`, in a re-review too.** Review rounds add one accurate
-clause at a time, so no single hunk looks long. When a passage touched since
+**Judge length from `Base:`, in a re-review too.** A passage can arrive too long
+in its first commit, or grow in later ones. An earlier review that passed it at
+that length is not a reason to leave it. When a passage touched since
 `Since:` now runs about twice its siblings, report one `trim` on the whole
 passage with its full replacement, not a finding per clause. Splitting it into
 sub-bullets with every clause kept is not a trim.

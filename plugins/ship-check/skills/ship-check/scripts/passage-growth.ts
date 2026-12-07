@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // Lists the document passages a change made much longer than the passages beside them, for the ship-check
-// `Docs:` line and the docs reviewer's dispatch. Review rounds add one accurate sentence at a time, so no
-// single diff looks long; this compares each passage at the head with the merge base and with its siblings.
+// `Docs:` line and the docs reviewer's dispatch. Each changed passage at the head is compared with its siblings
+// and with the merge base, so it is listed whether it was written too long or grew over several commits.
 // Arguments are the documents to measure. It prints the text that follows `Long passages:`; `--json` prints
 // the full result. Exit codes: 0 measured, 2 git failure, 1 any other error.
 import { execFileSync } from "node:child_process"

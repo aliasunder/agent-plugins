@@ -1871,9 +1871,8 @@ commit as DOCS_REVIEW_SHA and its merge base as OLD_MERGE_BASE.
 
 #### The final prose read
 
-One reader who has not followed the rounds reads the documents' finished text. It
-exists because each round checks its own edits: a passage can grow by one accurate
-clause per round until it no longer serves its reader, with every round clear.
+One reader who has not followed the rounds reads the documents' finished text,
+because each re-review judges only the passages changed since the last one.
 
 1. **When:** once per PR, in the default mode and in standalone pr-monitor, before
    the first merge-ready verdict, when the re-review is settled and nothing else
