@@ -83,16 +83,19 @@ folders):
    document to its readers), and dispatches the reviewer. The reviewer reads
    each document whole at the head commit as each of its readers and reports;
    the orchestrator fixes contradicted claims, facts stated in two places, order
-   and format through triage. Every trim, cut or merge, a lost lead or orphaned
+   and format through triage, and settles each overlong passage itself (next step).
+   Every other trim, cut or merge, a lost lead or orphaned
    section, and a fact the author's own commits dropped go to the user; a
    project's guide section can opt in to automatic trims, and a project with no
    guide never gets one.
 2. Before each merge-ready verdict, it reviews again any document changed since the
    last docs review, on the passages that changed; typo fixes and in-width rewraps
    are exempt, and a reorder is not. Re-review findings go to the user.
-   A bundled script lists every changed passage over twice the length of the ones
-   beside it, measured from the merge base. A listed passage holds the merge-ready
-   verdict until it is cut or has a stated reason to stay.
+   A bundled script lists every changed section, paragraph and list item over twice
+   the length of the ones beside it, measured from the merge base. A listed passage
+   holds the merge-ready verdict until the orchestrator has settled it: it commits a
+   version at the siblings' length, puts back only what the reader would lose, and
+   asks an advisor before keeping one that is still long.
 3. Once per PR, after the last review round and before the first merge-ready
    verdict, one agent reads the prose the PR added or rewrote, as its readers find
    it, and suggests replacements. Its findings go to the user.

@@ -814,8 +814,8 @@ If `ScheduleWakeup` genuinely errors in Claude Code (tool not found, permission 
   exempt, a reorder is not. Read the ship-check skill's "Docs review
   (conditional)" section and run it from there. In ship-check's Phase 6, that
   skill's "Pre-merge delta review", step 6, covers it. In both, every passage its
-  `passage-growth.ts` lists at this head is cut or has a stated reason to stay
-  (that section's Verdict).
+  `passage-growth.ts` lists at this head is settled from a committed cut (that
+  section's Verdict).
 - No new unresolved threads in the most recent status pass
 - **Pipeline context only (ship-check Phase 6)**: the pre-merge delta review has run
   against the current head — the diff from the reviewed SHA was checked,

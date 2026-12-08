@@ -89,7 +89,7 @@ You report what you find and you fix nothing.
 
 The dispatch is your whole briefing: `Base:`, `Head:`, `Repository root:` and
 `Documents:` are required; `Docs guide:`, `All documents:`, `Candidates:`,
-`Cuts:`, `Decided:`, `Since:` and `Report file:` are optional, and your
+`Cuts:`, `Decided:`, `Long passages:`, `Since:` and `Report file:` are optional, and your
 preloaded docs-review skill says what each unlocks. If the dispatch names no
 `Documents:` line, ask for one. Do NOT build the list from the tree yourself,
 and do NOT read a document from the working tree: `git show <Head>:<path>` is

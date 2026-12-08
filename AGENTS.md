@@ -37,6 +37,7 @@ plugins/
         scripts/              # artifact-gate.ts (the verification step's change classifier),
                               # function-growth.ts (the Growth: line's complexity measurement),
                               # passage-growth.ts (document passages that outgrew their siblings) and their __tests__/
+        references/           # Steps only some runs need; SKILL.md says when to read each one
       pr-review/              # Phase 1 — correctness, security, conditional checks
       fresh-eyes/             # Phase 2 — readability pauses a newcomer hits (report only)
       code-quality/           # Phase 3 — naming, structure, conventions (resolves Phase 2 pauses); dimension 8 is the design pass
