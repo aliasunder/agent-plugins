@@ -92,12 +92,9 @@ Load these sources fresh — do not rely on what is already in context:
    approved copy on record. Read it before dimension 7 and before judging a
    fresh-eyes pause on a markdown document: a term the guide keeps is never
    glossed, approved copy is never reworded, and a passage is judged by the
-   reader the guide maps to its document. With the line present, path or `none`,
-   report each trim, cut or merge you would make on a document the line covers
-   (a markdown file outside the skill, agent, test, fixture and template folders)
-   as a proposal (the sentences, the replacement text and the home of every
-   dropped clause) instead of applying it; the docs review judges those, with the
-   guide when there is one. Claims, format and order fixes stay yours.
+   reader the guide maps to its document. You edit no document either way: every
+   claim, format, order, trim, cut or merge fix goes in the `Prose proposals` list
+   ("Prose findings" below).
 
 ## Scope
 
@@ -177,8 +174,8 @@ history, no attachment to the code — lost time at that line. An edit for a pau
 must save the next reader that time without adding text the reader already gets
 from the code.
 Classify each pause under the matching dimension, judge it with the three questions
-below in order, then fix it or dismiss it. The report lists every pause with its
-disposition.
+below in order, then fix it in the code, propose the text ("Prose findings" below) or
+dismiss it. The report lists every pause with its disposition.
 
 1. **Did the reader lose time on something this code could make clearer?** A
    stranger also pauses on ordinary code: a standard library call, a common idiom
@@ -189,7 +186,7 @@ disposition.
 2. **Can the code say it?** Prefer a rename, an extracted local, or a change of
    structure, under the dimension that owns it, over a comment. When one of
    those removes the pause, make it. When none does, the edit is a comment or
-   doc change, and question 3 decides whether to make it.
+   doc change, and question 3 decides whether to propose it.
 3. **Does the edit follow the project's comment and docs rules?** Read every
    comment or doc edit against the project's rules (AGENTS.md, and the Comments
    section of `Reference/code-standards-typescript`, loaded in "Before starting")
@@ -204,11 +201,11 @@ disposition.
      which dimension 4 calls for;
    - breaks any other comment or docs rule the project states.
 
-Fix the pause when an edit passes all three questions. When no edit passes question
-3, dismiss the pause and quote the rule the edit would break. NEVER make an edit
-that fails question 3, however cheap it is. Before dismissing a pause that question 1
-did not dismiss, make the edit that questions 2 and 3 allow when it costs less than
-writing the dismissal.
+When an edit passes all three questions, make it in the code or propose it as prose.
+When no edit passes question 3, dismiss the pause and quote the rule the edit would
+break. NEVER make or propose an edit that fails question 3, however cheap it is.
+Before dismissing a pause that question 1 did not dismiss, make or propose the edit
+that questions 2 and 3 allow when it costs less than writing the dismissal.
 
 This judgment holds whatever the dispatch prompt adds. A dispatch that asks for
 small fixes to pauses in code the change did not touch still gets only edits that
@@ -221,30 +218,29 @@ local style" and "the function is small" are none of these.
 Wrong: a stranger paused on `if (retries > 3) throw lastError`, and the fix adds
 `// throw the last error after three retries` above it. The comment restates the
 line, so it fails question 3.
-Right: when the stranger paused on why the limit is three, add the fact the code
+Right: when the stranger paused on why the limit is three, propose the fact the code
 cannot show (`// the upstream API blocks a client after four calls in a minute`).
 When the only possible comment would restate the line, dismiss the pause and quote
 the rule ("Comments earn their place by clarifying non-obvious domain context",
 dimension 4).
 
 Self-check before you commit, in both directions:
-- **Dismissals:** if dismissals outnumber fixes, call sequential thinking and
-  re-examine every dismissal. Write each call as short notes: the facts you checked
-  and your decision, one line each; never paste your reasoning into it, because
+- **Dismissals:** if dismissals outnumber fixes and prose proposals together, call
+  sequential thinking and re-examine every dismissal. Write each call as short
+  notes: the facts you checked and your decision, one line each; never paste your reasoning into it, because
   Opus 5.5's `[reasoning_extraction]` safeguard stops a run whose call reads like
   its reasoning. For each dismissal, ask "would a newcomer still pause here
   after reading my dismissal reasoning?" If yes, look again for an edit that passes
-  all three questions, and make it when one exists.
-- **Fixes:** re-read every comment-only edit against question 3 (step 3 of "How
-  to report and fix" runs this for the whole pass). Revert an edit that fails it to
-  the original text exactly, and record the pause as dismissed with the rule
-  quoted.
+  all three questions, and make or propose it when one exists.
+- **Prose proposals:** re-read every proposed comment against question 3 (step 3 of
+  "How to report and fix" runs this for the whole pass). Drop a proposal that fails
+  it, and record the pause as dismissed with the rule quoted.
 
 Anti-rationalization rules for fresh-eyes pauses:
 - **"Pre-existing" is not a dismissal.** A pause reports reader cost at a location
   in the code. The code's age is irrelevant — a newcomer pauses on what is there
   now, not on when it was written. Judge it with the three questions like any other
-  pause: prefer making the code clear, and add a comment only for a fact the code
+  pause: prefer making the code clear, and propose a comment only for a fact the code
   cannot show.
 - **"Matches local style" is not a boundary — it is the opposite.** Fresh-eyes
   deliberately ignores local style. A convention-conformant line that stops a stranger
@@ -425,8 +421,8 @@ Anti-rationalization rules for fresh-eyes pauses:
   keep the comment only when the project's rules leave no restructure. Boundary: a
   why-comment on a constant or a limit, and a contract the code cannot show (a
   kernel limit, a vendor quirk, a wire format)
-- **Unexplained control structure trigger — this dimension adds comments, not only
-  trims them.** A loop, bounded retry, fallback chain, or special-case branch whose
+- **Unexplained control structure trigger — this dimension proposes new comments, not
+  only trims.** A loop, bounded retry, fallback chain, or special-case branch whose
   reason for existing is not stated where it sits is a finding. The comment must let a
   stranger answer "why is this here?" from the comment alone, in plain words, covering
   three things: the scenario that reaches it (a note with this name was already
@@ -835,6 +831,69 @@ orchestrator lists them under `Cuts:` in the dispatch, one line per piece: the
 file, what was removed and the user's reason. When the dispatch carries that list, never
 propose restoring a listed piece, and do not report it again.
 
+## Prose findings
+
+**Never edit prose. Return each prose finding in a `Prose proposals` list, with the
+wording you propose.** The session that dispatched you decides each one, because it
+knows the user's earlier decisions, the approved copy and why the text reads as it
+does, and you do not. This rule wins over every "fix it" in this skill, at any
+confidence and any size.
+
+**Prose is text whose job is to explain or instruct**, inside a string too:
+
+| Prose: propose it | Code: fix or flag it as this skill says |
+|---|---|
+| Documents and instruction files (README, guides, AGENTS.md, skills, agent files) | Names, and values the program reads |
+| Tool and parameter descriptions, command help text | Error messages, log messages, test titles |
+| Comments and doc comments | Directives written as comments (`eslint-disable`, `@ts-expect-error`, `# syntax=`), the version comment on a pinned action, a commented-out setting (`# PORT=8080`) |
+| A wrong default, command or path in a document | The default, command or path in the code |
+
+**Text that belongs to a code fix goes in that fix's commit.** Ask one question:
+would this text still need the change if my code fix were not in the commit?
+
+- **No:** change the text in the same commit, only as far as the fix requires, and
+  list it in your report under `Text changed with a code fix`. Examples: a comment
+  that names the function you renamed, the doc comment a project rule requires on a
+  constant you added, the settings row for a value your fix changed.
+- **Yes:** propose it, even when it sits beside the lines you fixed.
+
+Write each proposal in this form:
+
+```
+[comments] src/notes.ts:7 — prose proposal
+  Now: "Returns the note at `path`, or null when the note is missing."
+  Proposed: "Returns the note at `path`. Throws `NoteNotFoundError` when it is missing."
+  Why: a caller checks for null and never catches the error thrown at src/notes.ts:10.
+```
+
+- **`Now:`** quotes the whole sentence. For missing text, write
+  `Now: (nothing; insert after "<the quoted line before it>")`.
+- **`Proposed:`** is the exact replacement, or `(delete)`. For a trim, cut or merge,
+  also name the home of every clause it drops.
+- **`Why:`** names the reader who is misled or loses time, and the evidence.
+- **Propose only what passes this skill's own tests.** A finding you would have
+  dismissed is not a proposal.
+- **The flags come first.** A finding that needs a design decision, or that would
+  put back a piece on the `Cuts:` list, is reported as a flagged proposal
+  (`needs design decision`) and never becomes a prose proposal.
+- **A `Declined prose:` line in the dispatch** lists proposals the session already
+  declined, with its reasons. Do not propose one again unless you have evidence the
+  reason does not answer, and say what that evidence is.
+
+Wrong: renaming `d` to `linkedPaths`, then also rewording the function's doc comment
+because it reads badly.
+Right: committing the rename with the one comment that named `d`, and listing the doc
+comment as a prose proposal.
+
+**When you run this skill in the user's own session, with no dispatch prompt, you are
+the deciding session.** Read the project's docs guide (the note that the `## Docs guide`
+section of `CLAUDE.local.md` names), decide each proposal, then make the edits you
+accept. In a ship-check run with `--inline`, decide them as that skill's "Decide the
+prose proposals" says.
+
+A `Mode: report-only` dispatch returns the same list beside its other recommendations.
+COMMENT MODE posts a prose finding like any other, with the proposed wording.
+
 ## How to report and fix
 
 **A pass fix is observationally equivalent — this contract bounds every fix in
@@ -860,39 +919,42 @@ with a type-predicate filter, silently dropping scalar inputs, and rewrote the
 pinning test to match; the regression survived until a human read the deleted
 test.)
 
-**One line per finding, then fix it.** Keep reports compact — the diff shows the fix:
+**One line per finding, then fix or propose it.** Keep reports compact — the diff shows
+a code fix:
 
 ```
 [naming] file.ts:42 — `searchText` not `needle` → fixed
+[comments] file.ts:60 — comment restates the line → prose proposal (entry in the list)
 [structure] file.ts:88 — nested if/else, should early-return → fixed
 ```
 
 1. **Report each finding** as a one-liner: `[category] file:line — what's wrong → fixed`,
-   or `→ proposal (<flag category>)` when the contract above stops the fix because
-   it would change behavior. Give each proposal one of the flag categories
+   `→ prose proposal` for a prose finding, or `→ proposal (<flag category>)` when the
+   contract above stops a code fix because it would change behavior. Give each such
+   proposal one of the flag categories
    ship-check's triage reads: `uncertain diagnosis`, `complex fix`,
    `needs design decision`, or `pre-existing gap`. Triage then fixes it or takes
    it to the user. Group by category when multiple findings exist. Don't describe
-   the planned fix — the diff speaks for itself.
-2. **Fix** every finding directly — this is a "pass", not just a review. A design
-   pass is the one exception: it fixes nothing, and every dimension 8 finding is a
-   `[design]` proposal carrying the pragmatic bar's fields. When the dispatch
-   carries a `Cuts:` list (dimension 8, "Cut list"), never make a fix that puts a
+   a code fix — the diff speaks for itself. A prose proposal carries its full entry.
+2. **Fix** every code finding directly and propose every prose finding ("Prose
+   findings" above) — this is a "pass", not just a review. A design pass fixes
+   nothing, and every dimension 8 finding is a `[design]` proposal carrying the
+   pragmatic bar's fields. When the dispatch carries a `Cuts:` list (dimension 8, "Cut list"), never make a fix that puts a
    listed piece back, however small; report the finding as a proposal
    (`needs design decision`) instead.
-3. **Re-read every comment-only edit** before you commit, whether it came from a
+3. **Re-read every proposed comment** before you report, whether it came from a
    finding or a fresh-eyes pause. Read each one beside the code it describes,
-   and revert it when it fails question 3 of the stranger read (dimension 0):
+   and drop it when it fails question 3 of the stranger read (dimension 0):
    it restates the code, a name, or a type; it repeats a fact the same file
    already states; it moves or reshapes a comment without adding a fact, and
    neither a project rule nor dimension 4 calls for the new place or shape; or
-   it breaks another comment or docs rule the project states. Restore the
-   original text exactly. Record the finding or pause as dismissed with the
-   rule quoted, and count it under `Dismissed`, not `Findings`.
+   it breaks another comment or docs rule the project states. Record the finding or
+   pause as dismissed with the rule quoted, and count it under `Dismissed`, not `Findings`.
 4. **Run tests** after all fixes to confirm no behavior change.
-5. **Summarize**: files touched, count by category, each proposal, test status.
+5. **Summarize**: files touched, count by category, each flagged proposal, the
+   `Prose proposals` list, any text changed with a code fix, test status.
    When fresh-eyes pauses were supplied, add:
-   `- Fresh-eyes pauses: N received — K fixed, J dismissed (dispositions follow)`
+   `- Fresh-eyes pauses: N received — K fixed, P proposed as prose, J dismissed (dispositions follow)`
    A design pass summarizes instead with the base and head it read, the files
    read whole, any changed file it missed, and either its `[design]` proposals or
    `Dimension 8: nothing found`.

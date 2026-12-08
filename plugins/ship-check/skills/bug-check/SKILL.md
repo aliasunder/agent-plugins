@@ -103,8 +103,10 @@ The #1 source of missed bugs. The description says one thing; the code does anot
    when: the description matches a user-facing promise (a setting is honored, a
    copy is preserved), the code's actual behavior is the destructive or less
    capable branch, or the mismatch comes from an implementation shortcut such as
-   an env var standing in for a state the code should detect directly. Every D1
-   finding names which side changed and why. Examples of the trap: a description
+   an env var standing in for a state the code should detect directly. Fix the code
+   when the code is the wrong side. When the description is, return its new wording
+   as a prose proposal ("Prose findings" below). Every D1 finding names which side
+   is wrong and why. Examples of the trap: a description
    says the tool honors a vault setting and the code skips the setting whenever
    one env var is present — qualifying the description leaves every deployment
    that sets the state another way behaving wrong; a doc comment says a fallback
@@ -462,6 +464,69 @@ runtime guard instead. If it requires early returns, your fix uses early returns
 Bug-check runs after code-quality in the pipeline — no convention pass follows
 yours. Convention violations in your fixes ship unchecked.
 
+## Prose findings
+
+**Never edit prose. Return each prose finding in a `Prose proposals` list, with the
+wording you propose.** The session that dispatched you decides each one, because it
+knows the user's earlier decisions, the approved copy and why the text reads as it
+does, and you do not. This rule wins over every "fix it" in this skill, at any
+confidence and any size.
+
+**Prose is text whose job is to explain or instruct**, inside a string too:
+
+| Prose: propose it | Code: fix or flag it as this skill says |
+|---|---|
+| Documents and instruction files (README, guides, AGENTS.md, skills, agent files) | Names, and values the program reads |
+| Tool and parameter descriptions, command help text | Error messages, log messages, test titles |
+| Comments and doc comments | Directives written as comments (`eslint-disable`, `@ts-expect-error`, `# syntax=`), the version comment on a pinned action, a commented-out setting (`# PORT=8080`) |
+| A wrong default, command or path in a document | The default, command or path in the code |
+
+**Text that belongs to a code fix goes in that fix's commit.** Ask one question:
+would this text still need the change if my code fix were not in the commit?
+
+- **No:** change the text in the same commit, only as far as the fix requires, and
+  list it in your report under `Text changed with a code fix`. Examples: a comment
+  that names the function you renamed, the doc comment a project rule requires on a
+  constant you added, the settings row for a value your fix changed.
+- **Yes:** propose it, even when it sits beside the lines you fixed.
+
+Write each proposal in this form:
+
+```
+[D1] README.md:31 — prose proposal
+  Now: "Lists notes 50 at a time unless you pass a limit."
+  Proposed: "Lists notes 20 at a time unless you pass a limit."
+  Why: a self-hoster expects 50 results and gets 20; `DEFAULT_LIMIT` is 20 (src/notes.ts:5).
+```
+
+- **`Now:`** quotes the whole sentence. For missing text, write
+  `Now: (nothing; insert after "<the quoted line before it>")`.
+- **`Proposed:`** is the exact replacement, or `(delete)`. For a trim, cut or merge,
+  also name the home of every clause it drops.
+- **`Why:`** names the reader who is misled or loses time, and the evidence.
+- **Propose only what passes this skill's own tests.** A finding you would have
+  dismissed is not a proposal.
+- **The flags come first.** A finding that this skill flags as `unevidenced or
+  low-cost` or `needs design decision`, or that would put back a piece on the
+  `Cuts:` list, stays a flagged finding and never becomes a proposal.
+- **A `Declined prose:` line in the dispatch** lists proposals the session already
+  declined, with its reasons. Do not propose one again unless you have evidence the
+  reason does not answer, and say what that evidence is.
+
+Wrong: renaming `d` to `linkedPaths`, then also rewording the function's doc comment
+because it reads badly.
+Right: committing the rename with the one comment that named `d`, and listing the doc
+comment as a prose proposal.
+
+**When you run this skill in the user's own session, with no dispatch prompt, you are
+the deciding session.** Read the project's docs guide (the note that the `## Docs guide`
+section of `CLAUDE.local.md` names), decide each proposal, then make the edits you
+accept. In a ship-check run with `--inline`, decide them as that skill's "Decide the
+prose proposals" says.
+
+A `Mode: report-only` dispatch returns the same list beside its other recommendations.
+COMMENT MODE posts a prose finding like any other, with the proposed wording.
+
 ## Procedure
 
 1. **For each in-scope changed file**, read the full file content (not just the
@@ -476,21 +541,23 @@ yours. Convention violations in your fixes ship unchecked.
    dimension 1) then extract and trace claims. This is not optional — it's the
    mechanism that catches truncated text and garbled prose that skimming misses.
    Dimensions 6-7 are quicker but still require reading the code.
-3. **One line per finding, then fix it:**
+3. **One line per finding, then fix or propose it:**
    ```
-   [D1] file.ts:612 — description refs vault_find_orphans, should be vault_get_outgoing_links → description fixed (code matches intent)
+   [D1] file.ts:612 — description refs vault_find_orphans, should be vault_get_outgoing_links → prose proposal (code matches intent; entry in the list)
    [D1] file.ts:940 — description says setting is honored, code skips it when an env var is set → code fixed (env var was a proxy for state)
    [D4] file.ts:88 — off-by-one in LIMIT, fetches N not N+1 for truncation → fixed (low confidence, trivial fix)
    [D5] file.ts:200 — async init race if called concurrently → flagged (complex fix — needs mutex or queue)
    ```
-   Don't describe the planned fix — the diff speaks for itself. A D1 line always
-   says which side changed, description or code, and why that side was wrong.
+   Don't describe a code fix — the diff speaks for itself. A prose proposal carries
+   its full entry, because no diff shows it. A D1 line always says which side is
+   wrong, description or code, and why.
    **Decide fix vs. flag on two axes** — diagnosis confidence and fix complexity.
    **Call `sequentialthinking` before each disposition decision.** Write each call as
    short notes: the facts you checked and your decision, one line each; never paste
    your reasoning into it, because Opus 5.5's `[reasoning_extraction]` safeguard
    stops a run whose call reads like its reasoning. Note the finding, its confidence
-   level and its fix complexity; decide which matrix cell it falls in:
+   level and its fix complexity; decide which matrix cell it falls in. The
+   matrix decides code. A defect in prose becomes a prose proposal, whatever its size:
    - **First, name what the finding asks for.** A **defect** is code wrong for what
      its own contract covers (the signature and accepted inputs, every documented
      promise, and the failure behavior of the operations it performs: I/O errors,
@@ -544,7 +611,8 @@ yours. Convention violations in your fixes ship unchecked.
 Bug check complete:
 - Files checked: N
 - Reviewed at: <HEAD SHA reviewed>
-- Bugs found: N (M fixed, K flagged for review)
+- Bugs found: N (M fixed, K flagged for review, P prose proposals — the list follows)
+- Text changed with a code fix: <file:line of each, or "none">
 - By dimension:
   - Description mismatch: A
   - SQL correctness: B
@@ -586,8 +654,8 @@ comments.
 2. **Collect findings** as you go. Each finding needs: file path (relative to repo root),
    line number, dimension tag, confidence level, and description.
 3. **Still categorize on two axes** — confidence × complexity. In comment mode, a
-   finding default mode would fix (Procedure, step 3) is labeled `would fix`, and
-   flagged findings keep their category.
+   finding default mode would fix or propose (Procedure, step 3) is labeled
+   `would fix`, and flagged findings keep their category.
 4. **Post a single PR review** with all findings as inline comments:
 
 ```bash

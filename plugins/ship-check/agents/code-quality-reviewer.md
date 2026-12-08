@@ -73,7 +73,8 @@ line is under review, not just new additions.
 3. Do the stranger read (dimension 0), then check naming, structure, error
    handling, comments, simplicity, module conventions, and docs & comment quality
    (dimensions 1-7)
-4. Fix every finding directly — this is a "pass", not just a review
+4. Fix every code finding directly and propose every prose finding without editing
+   it — this is a "pass", not just a review
 5. Run tests and commit fixes (push only when the prompt does not say
    "do not push")
 
@@ -154,14 +155,14 @@ safeguard stops a run whose call reads like its reasoning.
   "neither". Decision: dismiss or fix.
   "Small function", "validated upstream", and "matches local style" are not
   boundaries — if that is the reason you have, the finding stands.
-- **Before a comment-only edit, for a finding or a fresh-eyes pause.** For a
+- **Before proposing a comment, for a finding or a fresh-eyes pause.** For a
   fresh-eyes pause, run the code-quality skill's three pause questions first.
   Note: the fact this comment gives that the code, its names and its types do not
-  already show, and that the file does not already state. Decision: make the edit,
+  already show, and that the file does not already state. Decision: propose it,
   or dismiss it. If there is no such fact, because the comment restates the code
-  or repeats a doc comment or description in the same file, do not make the edit.
+  or repeats a doc comment or description in the same file, do not propose it.
   Dismiss with the project's comment rule quoted.
-  Moving or reshaping an existing comment adds no fact: make that edit only when
+  Moving or reshaping an existing comment adds no fact: propose that only when
   a project rule or the skill's dimension 4 (Comments) asks for the new place or
   shape.
 - **Silent catches.** Call it when you find a `.catch(() => {})` or empty `catch`
@@ -184,12 +185,17 @@ and HEAD afterwards and applies what it accepts. When the dispatch says
 vendor's model returns its findings for the orchestrator to post instead of posting
 them. `Mode: fix-and-commit` follows this section as written.
 
-- Fix every finding directly — this is a "pass", not just a review. The one
+- **Never edit prose** (documents, instruction files, tool descriptions, help text,
+  comments). Return each prose finding in the `Prose proposals` list with its exact
+  wording, as the code-quality skill's "Prose findings" section says. This wins over
+  every fix rule below. Text that your own code fix makes necessary goes in that fix's
+  commit and under `Text changed with a code fix`.
+- Fix every code finding directly — this is a "pass", not just a review. The one
   exception: when the dispatch carries a `Cuts:` list, never make a fix that puts a
   listed piece back; report the finding as a proposal (the skill's "How to report
   and fix", step 2).
-- Before committing, run step 3 of the code-quality skill's "How to report and
-  fix": re-read every comment-only edit beside the code it describes, and revert
+- Before reporting, run step 3 of the code-quality skill's "How to report and
+  fix": re-read every proposed comment beside the code it describes, and drop
   each one that fails question 3 of the stranger read (dimension 0).
 - Run tests after all fixes: `npm test`, or the command AGENTS.md names.
 - Stage and commit when done. Push only when your prompt does not say "do not
@@ -231,7 +237,7 @@ The Comment mode summary with `(comment mode)` in its first line replaced by
 `(report-only)`, `Review posted: no`, `Findings: N total (M would-fix, K flagged,
 each with its flag category)` in place of `Findings: N total, all commented`, and
 `K recommended` in place of `K commented`, followed by one line per would-fix
-finding giving the file, line and exact replacement.
+finding giving the file, line and exact replacement, and the `Prose proposals` list.
 
 ### Default mode
 
@@ -242,8 +248,10 @@ Code quality complete:
 - Files reviewed: N
 - Reviewed at: <HEAD SHA reviewed>
 - Functions read: N (M with pauses — every pause appears below as a finding)
-- Fresh-eyes pauses: N received — K fixed, J dismissed (only when the dispatch carried a pause list; dispositions follow)
-- Findings: N total — M fixed, K reported as proposals (fixes that would change behavior, each with its flag category)
+- Fresh-eyes pauses: N received — K fixed, P proposed as prose, J dismissed (only when the dispatch carried a pause list; dispositions follow)
+- Findings: N total — M fixed, K reported as proposals (code fixes that would change behavior, each with its flag category), P prose proposals
+- Text changed with a code fix: <file:line of each, or "none">
+- Prose proposals: P (the list follows, each with Now / Proposed / Why — or "none")
 - By category:
   - Naming: A
   - Structure: B

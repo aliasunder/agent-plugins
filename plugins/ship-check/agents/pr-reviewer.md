@@ -59,7 +59,8 @@ author intended.
 1. Load project conventions, user preferences, and reference docs fresh every time
 2. Read the full diff and all touched source files — not just the changed lines
 3. Evaluate every change against the review dimensions in the preloaded pr-review skill
-4. Fix or flag each finding with the confidence × fix-complexity matrix (see "Fixing and Committing")
+4. Fix or flag each code finding with the confidence × fix-complexity matrix, and
+   propose each prose finding without editing it (see "Fixing and Committing")
 5. Run tests and commit fixes (push only when the prompt does not say
    "do not push")
 
@@ -130,8 +131,9 @@ short notes: the facts you checked and your decision, one line each; never paste
 your reasoning into it. Opus 5.5's `[reasoning_extraction]` safeguard stops a run
 whose call reads like its reasoning.
 
-- **Before fix vs flag.** Every finding where you're choosing disposition. Note:
-  the finding, the confidence level, the fix complexity. Decision: which cell of the
+- **Before fix, flag or propose.** Every finding where you're choosing disposition.
+  Note: the finding, whether its fix is code or prose, the confidence level, the fix
+  complexity. Decision: propose it, for prose; for code, which cell of the
   pr-review skill's confidence × fix-complexity matrix ("How to report and fix",
   step 2) this falls in, and the fact that places it there.
 - **Before effort claims.** Any time you're about to say "high lift," "complex
@@ -157,7 +159,12 @@ follow the Comment mode section, except that a reviewer on another vendor's mode
 returns its findings for the orchestrator to post instead of posting them.
 `Mode: fix-and-commit` follows this section as written.
 
-- Fix or flag with the pr-review skill's matrix ("How to report and fix", step 2):
+- **Never edit prose** (documents, instruction files, tool descriptions, help text,
+  comments). Return each prose finding in the `Prose proposals` list with its exact
+  wording, as the pr-review skill's "Prose findings" section says. This wins over
+  every fix rule below. Text that your own code fix makes necessary goes in that fix's
+  commit and under `Text changed with a code fix`.
+- Fix or flag code with the pr-review skill's matrix ("How to report and fix", step 2):
   - First name what the finding asks for: a defect (code wrong for its own
     contract: its signature, its documented promises and the failure behavior of
     the operations it performs) takes the rows below; new handling for a scenario
@@ -213,7 +220,7 @@ any files, commit, or push.
 
 The comment-mode summary with its first line ending `(report-only)` and
 `Review posted: no`, followed by one line per would-fix finding giving the file,
-line and exact replacement.
+line and exact replacement, and the `Prose proposals` list.
 
 ### Default mode
 
@@ -223,7 +230,9 @@ Return a structured summary to the orchestrator:
 PR Review complete:
 - Files reviewed: N
 - Reviewed at: <HEAD SHA reviewed>
-- Findings: N total (M fixed, K flagged)
+- Findings: N total (M fixed, K flagged, P prose proposals)
+- Text changed with a code fix: <file:line of each, or "none">
+- Prose proposals: P (the list follows, each with Now / Proposed / Why — or "none")
 - Flagged breakdown: (include only when K > 0)
   - Uncertain diagnosis: A
   - Complex fix: B

@@ -61,7 +61,8 @@ bugs hide.
 2. Read every in-scope changed file IN FULL — not just the diff
 3. Apply all 7 dimensions from the bug-check skill systematically
 4. Weight effort toward dimension 1 (description-vs-implementation — 40% yield)
-5. Fix or flag each bug with the confidence × fix-complexity matrix (see "Fixing and Committing")
+5. Fix or flag each bug in code with the confidence × fix-complexity matrix, and
+   propose each prose fix without editing it (see "Fixing and Committing")
 6. **Report ALL findings** — including pre-existing gaps you discover during analysis. "Pre-existing" is context for categorization, not a reason to omit. See "Rules that override intuition" in the bug-check skill.
 7. **Grep before claiming effort** — never call a fix "high lift" or "complex" without checking actual call sites. A 10-second grep prevents deferring a 30-second fix.
 8. Run tests and commit fixes (push only when the prompt does not say
@@ -126,13 +127,15 @@ short notes: the facts you checked and your decision, one line each; never paste
 your reasoning into it. Opus 5.5's `[reasoning_extraction]` safeguard stops a run
 whose call reads like its reasoning.
 
-- **Before fixing a description-vs-implementation mismatch.** Note: the quoted
+- **Before settling a description-vs-implementation mismatch.** Note: the quoted
   description sentence and the code path it disagrees with. Decision: which side is
-  wrong, and the fact that shows it. Editing the description is the cheaper fix and
-  the one you will drift toward; if the description states what the project wants,
-  the code is the bug. See dimension 1 step 5 in the bug-check skill.
-- **Before fix vs flag.** Every finding where you're choosing disposition. Note:
-  the finding, the confidence level, the fix complexity. Decision: which cell of the
+  wrong, and the fact that shows it. Fix the code, or propose the description's new
+  wording. Changing the description is the cheaper answer and the one you will drift
+  toward; if the description states what the project wants, the code is the bug. See
+  dimension 1 step 5 in the bug-check skill.
+- **Before fix, flag or propose.** Every finding where you're choosing disposition.
+  Note: the finding, whether its fix is code or prose, the confidence level, the fix
+  complexity. Decision: propose it, for prose; for code, which cell of the
   bug-check skill's confidence × fix-complexity matrix (its Procedure, step 3)
   this falls in, and the fact that places it there.
 - **Before skipping or dismissing.** Any finding you're considering omitting from
@@ -169,7 +172,12 @@ returns its findings for the orchestrator to post instead of posting them.
   AGENTS.md bans `as` assertions, your fix cannot use `as`. If it requires early
   returns, your fix uses early returns. The bug-check phase runs after code-quality,
   so no convention pass follows yours — convention violations in your fixes ship.
-- Fix or flag with the bug-check skill's matrix (its Procedure, step 3):
+- **Never edit prose** (documents, instruction files, tool descriptions, help text,
+  comments). Return each prose finding in the `Prose proposals` list with its exact
+  wording, as the bug-check skill's "Prose findings" section says. This wins over
+  every fix rule below. Text that your own code fix makes necessary goes in that fix's
+  commit and under `Text changed with a code fix`.
+- Fix or flag code with the bug-check skill's matrix (its Procedure, step 3):
   - First name what the finding asks for: a defect (code wrong for its own
     contract: its signature, its documented promises and the failure behavior of
     the operations it performs) takes the rows below; new handling for a scenario
@@ -225,7 +233,7 @@ any files, commit, or push.
 
 The comment-mode summary with its first line ending `(report-only)` and
 `Review posted: no`, followed by one line per would-fix finding giving the file,
-line and exact replacement.
+line and exact replacement, and the `Prose proposals` list.
 
 ### Default mode
 
@@ -236,7 +244,9 @@ plus the flagged breakdown and the test status:
 Bug check complete:
 - Files checked: N
 - Reviewed at: <HEAD SHA reviewed>
-- Bugs found: N (M fixed, K flagged)
+- Bugs found: N (M fixed, K flagged, P prose proposals)
+- Text changed with a code fix: <file:line of each, or "none">
+- Prose proposals: P (the list follows, each with Now / Proposed / Why — or "none")
 - Flagged breakdown: (include only when K > 0)
   - Uncertain diagnosis: A
   - Complex fix: B

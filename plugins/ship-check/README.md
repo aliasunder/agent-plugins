@@ -27,6 +27,15 @@ codebase without prior context and returns structured findings:
 | `docs-reviewer` | after 5, when a document a person reads changed; again before each merge-ready verdict; or on demand | blue | Each changed document read whole as the people who read it, with the project's docs guide: claims against the code and other documents, one home per fact, passages written for another document's reader, the reader's depth with replacement text for every trim, facts the change dropped, a lead or emphasis it lost, a section its cuts left pointless, order, and format. Report only. |
 | `security-auditor` | after design/tool-definition/docs triage when security boundaries change; or standalone | red | Complete-surface security audit, local-only reproduction and private findings. Report only. |
 
+The four convention-loading phase agents commit small code fixes, and `test-auditor`
+writes missing tests. They never edit prose: a finding in a document, an instruction
+file, a tool description, help text or a comment comes back as a proposal with the
+current text, the exact replacement and the reason. The orchestrator reads the
+project's docs guide, then applies, rewords or declines each proposal before the next
+phase, and records why it declined one. Text that a code fix makes necessary, such as a
+comment that names a renamed function, is committed with that fix. An agent you
+dispatch on its own returns the same list for you to decide.
+
 Phase 6 (pr-monitor) runs inline in the orchestrator — it needs user interaction
 and timed follow-ups until the PR is merge-ready, which agents can't do. `fresh-eyes` can also be dispatched
 standalone to see what a newcomer experiences without the pipeline.

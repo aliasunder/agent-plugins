@@ -420,9 +420,37 @@ OpenAI model, run the mutation in a temporary copy of the checkout (`cp -R` it t
 temp directory and mutate there), never in the reviewed tree: a reviewer that may
 not edit leaves the checkout untouched even for a diagnostic that it would restore.
 
+## Prose findings
+
+**Never reword a comment on its own. Return it in a `Prose proposals` list**, and the
+session that dispatched you decides it, because it knows the user's earlier decisions
+and why the text reads as it does, and you do not. This rule wins over every "fix it"
+in this skill. It covers comments in test files, and any comment or document in a production
+file you find wrong while auditing.
+
+- **Comments inside a test you write, or on lines you rewrite for another finding,
+  belong to that edit.** Write or update them with it, only as far as the edit
+  requires, and list each updated one under `Text changed with a code fix`.
+- **Test titles and assertions are code.** Fix them as this skill says.
+- **Each proposal** quotes the current text, gives the exact replacement and says why:
+
+  ```
+  [hygiene] notes.test.ts:4 — prose proposal
+    Now: "Two notes: a links to b."
+    Proposed: "Three notes: a links to b, b links to a missing note, c links to itself."
+    Why: a reader sizing a new case counts two notes; the fixture below has three.
+  ```
+- **A `Declined prose:` line in the dispatch** lists proposals the session already
+  declined. Do not propose one again without new evidence.
+
+When you run this skill in the user's own session, with no dispatch prompt, you are the
+deciding session: decide each proposal, then make the edits you accept. COMMENT MODE
+posts a prose finding like any other, with the proposed wording.
+
 ## How to report and fix
 
-**One line per finding, then fix it:**
+**One line per finding, then fix it** (a comment on its own is proposed, "Prose
+findings" above):
 
 ```
 [two-bar] file.test.ts:42 — silent no-op, no side-effect assert → fixed
@@ -443,7 +471,8 @@ not edit leaves the checkout untouched even for a diagnostic that it would resto
 - Coverage gap reporting uses the one-liner format in the gap analysis section above
   — don't repeat it here.
 - **Summarize**: files audited, count by category, tests mutation-verified,
-  coverage gaps found and tests written, and production bugs reported, followed
+  coverage gaps found and tests written, production bugs reported and the
+  `Prose proposals` list, followed
   by the two "Output honesty" lines below.
 
 **Output honesty (both modes):**

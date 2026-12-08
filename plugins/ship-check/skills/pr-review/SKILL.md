@@ -210,7 +210,8 @@ safeguard stops a run whose call reads like its reasoning.
   in README.md's capabilities section. Missing mentions are findings.
 - **Report as**: `[D6] ARCHITECTURE.md — no mention of hybridSearch/RRF fusion → needs update`
   or `[D6] .env.example — EMBEDDING_ENABLED description still says "vector search", should
-  mention "hybrid search" → fixed`. Flag as `needs design decision` if you're unsure what
+  mention "hybrid search" → prose proposal` (see "Prose findings"). Flag as
+  `needs design decision` if you're unsure what
   the docs should say (the author knows the feature better than the reviewer).
 
 ### 7. Stale path references (conditional)
@@ -221,29 +222,97 @@ safeguard stops a run whose call reads like its reasoning.
   leaves the docs contradicting the codebase. Check every path mentioned in the diff's
   renamed/added/deleted files against the docs.
 
+## Prose findings
+
+**Never edit prose. Return each prose finding in a `Prose proposals` list, with the
+wording you propose.** The session that dispatched you decides each one, because it
+knows the user's earlier decisions, the approved copy and why the text reads as it
+does, and you do not. This rule wins over every "fix it" in this skill, at any
+confidence and any size.
+
+**Prose is text whose job is to explain or instruct**, inside a string too:
+
+| Prose: propose it | Code: fix or flag it as this skill says |
+|---|---|
+| Documents and instruction files (README, guides, AGENTS.md, skills, agent files) | Names, and values the program reads |
+| Tool and parameter descriptions, command help text | Error messages, log messages, test titles |
+| Comments and doc comments | Directives written as comments (`eslint-disable`, `@ts-expect-error`, `# syntax=`), the version comment on a pinned action, a commented-out setting (`# PORT=8080`) |
+| A wrong default, command or path in a document | The default, command or path in the code |
+
+**Text that belongs to a code fix goes in that fix's commit.** Ask one question:
+would this text still need the change if my code fix were not in the commit?
+
+- **No:** change the text in the same commit, only as far as the fix requires, and
+  list it in your report under `Text changed with a code fix`. Examples: a comment
+  that names the function you renamed, the doc comment a project rule requires on a
+  constant you added, the settings row for a value your fix changed.
+- **Yes:** propose it, even when it sits beside the lines you fixed.
+
+Write each proposal in this form:
+
+```
+[D6] README.md:31 — prose proposal
+  Now: "Lists notes 50 at a time unless you pass a limit."
+  Proposed: "Lists notes 20 at a time unless you pass a limit."
+  Why: a self-hoster expects 50 results and gets 20; `DEFAULT_LIMIT` is 20 (src/notes.ts:5).
+```
+
+- **`Now:`** quotes the whole sentence. For missing text, write
+  `Now: (nothing; insert after "<the quoted line before it>")`.
+- **`Proposed:`** is the exact replacement, or `(delete)`. For a trim, cut or merge,
+  also name the home of every clause it drops.
+- **`Why:`** names the reader who is misled or loses time, and the evidence.
+- **Propose only what passes this skill's own tests.** A finding you would have
+  dismissed is not a proposal.
+- **The flags come first.** A finding that this skill flags as `unevidenced or
+  low-cost` or `needs design decision`, or that would put back a piece on the
+  `Cuts:` list, stays a flagged finding and never becomes a proposal.
+- **A `Declined prose:` line in the dispatch** lists proposals the session already
+  declined, with its reasons. Do not propose one again unless you have evidence the
+  reason does not answer, and say what that evidence is.
+
+Wrong: renaming `d` to `linkedPaths`, then also rewording the function's doc comment
+because it reads badly.
+Right: committing the rename with the one comment that named `d`, and listing the doc
+comment as a prose proposal.
+
+**When you run this skill in the user's own session, with no dispatch prompt, you are
+the deciding session.** Read the project's docs guide (the note that the `## Docs guide`
+section of `CLAUDE.local.md` names), decide each proposal, then make the edits you
+accept. In a ship-check run with `--inline`, decide them as that skill's "Decide the
+prose proposals" says.
+
+A `Mode: report-only` dispatch returns the same list beside its other recommendations.
+COMMENT MODE posts a prose finding like any other, with the proposed wording.
+
 ## How to report and fix
 
-**Default is fix.** Apply fixes unless the dispatch prompt says comment mode or
+**Default is fix for code; prose is proposed** ("Prose findings" above). Apply code
+fixes unless the dispatch prompt says comment mode or
 `Mode: report-only`, or the model ID you resolve for attribution is not an Anthropic
 or OpenAI model; in those cases edit nothing and report each fix as a recommendation
 with the exact change, labelling its one-liner `→ would fix` instead of `→ fixed`.
 
-**One line per finding, then fix it.** Keep reports compact — the diff shows the fix:
+**One line per finding, then fix or propose it.** Keep reports compact — the diff
+shows a code fix:
 
 ```
 [D1] file.ts:42 — issue description → fixed
 [D4] file.ts:88 — issue description → fixed (low confidence, trivial fix)
 [D4] file.ts:200 — issue description → flagged (complex fix — needs mutex or queue)
+[D1] README.md:12 — issue description → prose proposal (entry in the list)
 ```
 
-1. **Report each finding** as a one-liner: `[dimension] file:line — what's wrong → fixed / flagged (category)`.
-   Group by dimension when multiple findings exist. Don't describe the planned fix —
-   the diff speaks for itself.
+1. **Report each finding** as a one-liner: `[dimension] file:line — what's wrong → fixed / flagged (category) / prose proposal`.
+   Group by dimension when multiple findings exist. Don't describe a code fix — the
+   diff speaks for itself. A prose proposal carries its full entry, because no diff
+   shows it.
 2. **Decide fix vs. flag on two axes** — diagnosis confidence and fix complexity.
    **Call `sequentialthinking` before each disposition decision**, as short notes
    (the facts you checked and your decision, one line each; never paste your
    reasoning into it). Note the finding, its confidence level and its fix
-   complexity; decide which matrix cell it falls in:
+   complexity; decide which matrix cell it falls in. The matrix decides code. A defect
+   in prose becomes a prose proposal, whatever its size:
    - **First, name what the finding asks for.** A **defect** is code wrong for what
      its own contract covers (the signature and accepted inputs, every documented
      promise, and the failure behavior of the operations it performs), whatever
@@ -287,7 +356,8 @@ with the exact change, labelling its one-liner `→ would fix` instead of `→ f
      fails safe or fails unsafe. Never an edit, whatever the fix size.
 4. **Run tests** after all fixes to confirm they change nothing beyond the findings
    they fix.
-5. **Summarize**: count by dimension, test status, verdict
+5. **Summarize**: count by dimension, the `Prose proposals` list, any text changed
+   with a code fix, test status, verdict
    (ship / ship-with-minor-fixes / needs-changes).
 
 **Output honesty (both modes):**
@@ -317,7 +387,7 @@ comments.
 2. **Collect findings** as you go. Each finding needs: file path (relative to repo root),
    line number, dimension tag, and description.
 3. **Categorize each finding** the same way as default mode: a finding default mode
-   would fix ("How to report and fix", step 2) becomes `would fix`, and flagged
+   would fix or propose ("How to report and fix", step 2) becomes `would fix`, and flagged
    findings keep their category (`uncertain diagnosis`, `complex fix`,
    `needs design decision`, `pre-existing gap`, `unevidenced or low-cost`).
 4. **Post a single PR review** with all findings as inline comments. Use this template:

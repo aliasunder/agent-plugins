@@ -153,7 +153,11 @@ the dispatch says **COMMENT MODE**, follow the Comment mode section, except that
 reviewer on another vendor's model returns its findings for the orchestrator to post
 instead of posting them. `Mode: fix-and-commit` follows this section as written.
 
-- Fix every test-quality finding directly, and write the missing test for each
+- **Never reword a comment on its own.** Return it in the `Prose proposals` list with
+  its exact wording, as the test-audit skill's "Prose findings" section says. A
+  comment inside a test you write, or on lines you rewrite for another finding,
+  belongs to that edit.
+- Fix every other test-quality finding directly, and write the missing test for each
   coverage gap. Edit test files only. Report a production bug you find to the
   orchestrator as a flagged finding: its file:line, the input or path that breaks
   it, and what the code does instead. Write no test for it: the regression test
@@ -206,7 +210,7 @@ tests.
 The default summary with its first line ending `(report-only)`, `Tests written: 0`,
 and `Findings: N total (M would-fix, K flagged, each with its flag category)`,
 followed by one line per would-fix finding or missing test giving the file, line and
-exact replacement or test text.
+exact replacement or test text, and the `Prose proposals` list.
 
 ### Default mode
 
@@ -216,7 +220,9 @@ Return a structured summary to the orchestrator:
 Test audit complete:
 - Test files audited: N
 - Reviewed at: <HEAD SHA reviewed>
-- Findings: N total (M fixed, K flagged, each with its flag category)
+- Findings: N total (M fixed, K flagged, each with its flag category, P prose proposals)
+- Text changed with a code fix: <file:line of each, or "none">
+- Prose proposals: P (the list follows, each with Now / Proposed / Why — or "none")
 - By category:
   - Behavioral spec structure: A
   - Two-bar violations: B
