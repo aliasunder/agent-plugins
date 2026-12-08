@@ -47,7 +47,7 @@ describe("findLongPassages", () => {
   it("lists a new passage over twice its siblings' median, with both counts", () => {
     const entries = findLongPassages({ path: "ARCHITECTURE.md", base: toolSection(siblings), head: toolSection([...siblings, prose("move", 141)]) })
     assert.deepEqual(entries, [
-      { path: "ARCHITECTURE.md", heading: "Files", label: "move0 move1 move2 move3 move4 move5…", line: 9, baseWords: 0, headWords: 141, siblingMedian: 70 },
+      { path: "ARCHITECTURE.md", kind: "block", heading: "Files", label: "move0 move1 move2 move3 move4 move5…", line: 9, baseWords: 0, headWords: 141, siblingMedian: 70 },
     ])
   })
 
@@ -84,7 +84,7 @@ describe("findLongPassages", () => {
     const head = ["## Hidden paths", "", ...items, `- ${prose("move", 90)}`].join("\n")
     const entries = findLongPassages({ path: "SECURITY.md", base: ["## Hidden paths", "", ...items].join("\n"), head })
     assert.deepEqual(entries, [
-      { path: "SECURITY.md", heading: "Hidden paths", label: "move0 move1 move2 move3 move4 move5…", line: 6, baseWords: 0, headWords: 91, siblingMedian: 31 },
+      { path: "SECURITY.md", kind: "item", heading: "Hidden paths", label: "move0 move1 move2 move3 move4 move5…", line: 6, baseWords: 0, headWords: 91, siblingMedian: 31 },
     ])
   })
 
@@ -100,17 +100,98 @@ describe("findLongPassages", () => {
   })
 })
 
+describe("findLongPassages on whole sections", () => {
+  /** One section as two paragraphs of equal length, so neither paragraph is long beside the other. */
+  const section = (heading: string, prefix: string, words: number): string => {
+    return `${heading}\n\n${prose(`${prefix}a`, Math.ceil(words / 2))}\n\n${prose(`${prefix}b`, Math.floor(words / 2))}`
+  }
+  const guide = [section("## Memory", "memory", 70), section("## Files", "files", 40), section("## Deleting", "deleting", 170)]
+  const summarize = (params: { base: string[]; head: string[] }) => {
+    const entries = findLongPassages({ path: "GUIDE.md", base: params.base.join("\n\n"), head: params.head.join("\n\n") })
+    return entries.map(({ kind, heading, baseWords, headWords, siblingMedian }) => ({ kind, heading, baseWords, headWords, siblingMedian }))
+  }
+
+  it("lists a new section over twice its sibling sections' median, at its heading's line", () => {
+    const head = ["# Guide", section("## Search", "search", 250), ...guide].join("\n\n")
+    assert.deepEqual(findLongPassages({ path: "GUIDE.md", base: ["# Guide", ...guide].join("\n\n"), head }), [
+      { path: "GUIDE.md", kind: "section", heading: "Search", label: "whole section", line: 3, baseWords: 0, headWords: 250, siblingMedian: 70 },
+    ])
+  })
+
+  it("leaves a section under 250 words alone, however short its siblings are", () => {
+    assert.deepEqual(summarize({ base: guide, head: [...guide, section("## Search", "search", 249)] }), [])
+  })
+
+  it("measures a subsection from its own base, not from the larger section that holds it", () => {
+    const subsections = [section("### Tokens", "tokens", 100), section("### Headers", "headers", 120), section("### Limits", "limits", 110)]
+    const base = ["## Infrastructure", ...subsections, section("### Paths", "paths", 300), ...guide]
+    const head = ["## Infrastructure", ...subsections, `${section("### Paths", "paths", 300)}\n\n${prose("added", 150)}`, ...guide]
+    assert.deepEqual(summarize({ base, head }), [{ kind: "section", heading: "Paths", baseWords: 300, headWords: 450, siblingMedian: 110 }])
+  })
+
+  it("keeps apart two sections with the same heading under different parents", () => {
+    const siblings = [section("### Cost", "cost", 60), section("### Undo", "undo", 60)]
+    const otherSiblings = [section("### Price", "price", 60), section("### Revert", "revert", 60)]
+    const tunnel = ["## Tunnel", section("### How it works", "tunnel", 60), ...siblings]
+    const base = [...tunnel, "## Gateway", section("### How it works", "gateway", 300), ...otherSiblings]
+    const head = [...tunnel, "## Gateway", `${section("### How it works", "gateway", 300)}\n\n${prose("added", 100)}`, ...otherSiblings]
+    assert.deepEqual(summarize({ base, head }), [{ kind: "section", heading: "How it works", baseWords: 300, headWords: 400, siblingMedian: 60 }])
+  })
+
+  it("follows a renamed section by its words", () => {
+    const base = [...guide, section("## Search", "search", 400)]
+    assert.deepEqual(summarize({ base, head: [...guide, section("## Search in another language", "search", 400)] }), [])
+  })
+
+  // The section shares every word with the larger one, so only their headings tell them apart.
+  const large = `## Tools\n\n${prose("tool", 900)}\n\n${prose("shared", 300)}`
+  const searchLikeLarge = `## Search\n\n${prose("shared", 300)}`
+  const searchAsNew = [{ kind: "section", heading: "Search", baseWords: 0, headWords: 300, siblingMedian: 120 }]
+
+  it("measures a new section as new beside a larger changed section that shares its words", () => {
+    const head = [...guide, `${large}\n\nOne more line.`, searchLikeLarge]
+    assert.deepEqual(summarize({ base: [...guide, large], head }), searchAsNew)
+  })
+
+  it("keeps every section's base when the document's title changes", () => {
+    const head = ["# Self-hosting", ...guide, large, searchLikeLarge]
+    assert.deepEqual(summarize({ base: ["# Guide", ...guide, large], head }), searchAsNew)
+  })
+
+  it("does not compare a section with sections under another parent", () => {
+    const setup = ["## Setup", section("### Docker", "docker", 300), section("### Windows", "windows", 280)]
+    const shortSections = Array.from({ length: 10 }, (_, index) => section(`### Tool ${index}`, `tool${index}x`, 50))
+    const others = ["## Reference", ...shortSections, section("## Troubleshooting", "troubleshooting", 500)]
+    assert.deepEqual(summarize({ base: [...setup, ...others], head: [...setup, section("### Linux", "linux", 300), ...others] }), [])
+  })
+
+  it("compares no section that has a single sibling", () => {
+    const only = section("## Memory", "memory", 70)
+    assert.deepEqual(summarize({ base: [only], head: [only, section("## Search", "search", 400)] }), [])
+  })
+
+  it("reports a long section once, not again for the long subsection and paragraph inside it", () => {
+    const search = `## Search\n\n### Models\n\n${prose("models", 20)}\n\n### Keys\n\n${prose("keys", 20)}\n\n### Steps\n\n${prose("lead", 10)}\n\n${prose("tail", 10)}\n\n${prose("steps", 400)}`
+    assert.deepEqual(summarize({ base: guide, head: [...guide, search] }), [{ kind: "section", heading: "Search", baseWords: 0, headWords: 460, siblingMedian: 70 }])
+  })
+})
+
 describe("formatLine", () => {
   it("says none when nothing is long", () => {
     assert.equal(formatLine([]), "none")
   })
 
   it("names the passage, its growth and what it was compared with", () => {
-    const passage = { path: "ARCHITECTURE.md", heading: "Files", label: "`vault_move_file` moves…", line: 451, baseWords: 0, headWords: 527 }
+    const passage = { path: "ARCHITECTURE.md", kind: "block" as const, heading: "Files", label: "`vault_move_file` moves…", line: 451, baseWords: 0, headWords: 527 }
     assert.equal(
       formatLine([{ ...passage, siblingMedian: 92 }, { ...passage, siblingMedian: null }]),
       'ARCHITECTURE.md:451 § Files, "`vault_move_file` moves…": 0 → 527 words (siblings\' median 92); ARCHITECTURE.md:451 § Files, "`vault_move_file` moves…": 0 → 527 words (no siblings to compare)',
     )
+  })
+
+  it("says when the entry is a whole section", () => {
+    const section = { path: "GUIDE.md", kind: "section" as const, heading: "Search", label: "whole section", line: 433, baseWords: 0, headWords: 362, siblingMedian: 86 }
+    assert.equal(formatLine([section]), "GUIDE.md:433 § Search, whole section: 0 → 362 words (siblings' median 86)")
   })
 })
 
