@@ -422,8 +422,8 @@ not edit leaves the checkout untouched even for a diagnostic that it would resto
 
 ## Prose findings
 
-**Never reword a comment on its own. Return it in a `Prose proposals` list**, and the
-session that dispatched you decides it, because it knows the user's earlier decisions
+**Never add, reword or delete a comment on its own. Return the change in a
+`Prose proposals` list**, and the session that dispatched you decides it, because it knows the user's earlier decisions
 and why the text reads as it does, and you do not. This rule wins over every "fix it"
 in this skill. It covers comments in test files, and any comment or document in a production
 file you find wrong while auditing.
@@ -440,11 +440,16 @@ file you find wrong while auditing.
     Proposed: "Three notes: a links to b, b links to a missing note, c links to itself."
     Why: a reader sizing a new case counts two notes; the fixture below has three.
   ```
+
+  For a missing comment, write `Now: (nothing; insert after "<the quoted line before
+  it>")`. For a removal, write `Proposed: (delete)`.
 - **A `Declined prose:` line in the dispatch** lists proposals the session already
   declined. Do not propose one again without new evidence.
 
 When you run this skill in the user's own session, with no dispatch prompt, you are the
-deciding session: decide each proposal, then make the edits you accept. COMMENT MODE
+deciding session: read the project's docs guide (the note that the `## Docs guide`
+section of `CLAUDE.local.md` names), decide each proposal, then make the edits you
+accept, an accepted comment or document edit in a production file included. COMMENT MODE
 posts a prose finding like any other, with the proposed wording.
 
 ## How to report and fix

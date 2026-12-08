@@ -108,7 +108,7 @@ CLAUDE.md and AGENTS.md auto-load from the working directory. After those load:
    preferences newer than the notes: `vault_memory_recall({ query: "<change domain>" })`
    Also read `Reference/style-core.md` (`vault_read_note`) — its invariants bind
    all prose you review or write: doc comments, tool descriptions, and every
-   comment or doc rewrite your fixes add.
+   comment or doc change you propose.
 
 3. **Load sequential thinking**:
    `ToolSearch({ query: "select:mcp__sequential-thinking__sequentialthinking" })`
@@ -152,7 +152,8 @@ safeguard stops a run whose call reads like its reasoning.
   that covers it, if any; a trivial fix that also follows the project's comment
   rules, if one exists; and whether the dismissal quotes the trigger's own boundary
   clause or a project rule every available fix would break, naming which, or
-  "neither". Decision: dismiss or fix.
+  "neither". Decision: dismiss, fix or
+  propose.
   "Small function", "validated upstream", and "matches local style" are not
   boundaries — if that is the reason you have, the finding stands.
 - **Before proposing a comment, for a finding or a fresh-eyes pause.** For a
@@ -234,10 +235,12 @@ any files, commit, or push.
 ### Report-only mode
 
 The Comment mode summary with `(comment mode)` in its first line replaced by
-`(report-only)`, `Review posted: no`, `Findings: N total (M would-fix, K flagged,
-each with its flag category)` in place of `Findings: N total, all commented`, and
-`K recommended` in place of `K commented`, followed by one line per would-fix
-finding giving the file, line and exact replacement, and the `Prose proposals` list.
+`(report-only)`, `Review posted: no`, `Findings: N total (M would-fix; K flagged,
+each with its flag category; P prose proposals)` in place of `Findings: N total, all
+commented`, and `K recommended, P proposed as prose` in place of `K commented`,
+followed by one line per would-fix code finding giving the file, line and exact
+replacement, then the `Prose proposals` list. A prose proposal is in that list only,
+never also a would-fix line.
 
 ### Default mode
 

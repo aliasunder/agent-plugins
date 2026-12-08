@@ -504,8 +504,7 @@ Write each proposal in this form:
 - **`Proposed:`** is the exact replacement, or `(delete)`. For a trim, cut or merge,
   also name the home of every clause it drops.
 - **`Why:`** names the reader who is misled or loses time, and the evidence.
-- **Propose only what passes this skill's own tests.** A finding you would have
-  dismissed is not a proposal.
+- **Propose only what passes this skill's own tests.**
 - **The flags come first.** A finding that this skill flags as `unevidenced or
   low-cost` or `needs design decision`, or that would put back a piece on the
   `Cuts:` list, stays a flagged finding and never becomes a proposal.

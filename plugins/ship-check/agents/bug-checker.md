@@ -232,8 +232,11 @@ any files, commit, or push.
 ### Report-only mode
 
 The comment-mode summary with its first line ending `(report-only)` and
-`Review posted: no`, followed by one line per would-fix finding giving the file,
-line and exact replacement, and the `Prose proposals` list.
+`Review posted: no` and
+`Bugs found: N total (M would-fix, K flagged, P prose proposals)`, followed by one line
+per would-fix code finding giving the file, line and exact replacement, then the
+`Prose proposals` list. A prose proposal is in that list only, never also a would-fix
+line.
 
 ### Default mode
 

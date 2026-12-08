@@ -70,9 +70,9 @@ Load these sources fresh — do not rely on what is already in context:
    cross-audience invariants (every referent resolves, subject-verb-object
    sentences, no stacked compression, mechanism over adjective, no verbless
    fragments, format follows content shape, among others). They apply to doc
-   comments, tool descriptions, and any prose in changed code — and they bind the prose this pass writes, so
-   every comment added under dimension 4 and every doc rewrite under dimension 7
-   must comply. Committed code comments' own rules live in
+   comments, tool descriptions, and any prose in changed code — and they bind the prose this pass proposes, so
+   every comment proposed under dimension 4 and every doc change proposed under
+   dimension 7 must comply. Committed code comments' own rules live in
    `Reference/code-standards-typescript` → Comments, loaded in the next step.
 
 3. **Code standards + preference recall**: Discover the standards notes first — the
@@ -92,8 +92,7 @@ Load these sources fresh — do not rely on what is already in context:
    approved copy on record. Read it before dimension 7 and before judging a
    fresh-eyes pause on a markdown document: a term the guide keeps is never
    glossed, approved copy is never reworded, and a passage is judged by the
-   reader the guide maps to its document. You edit no document either way: every
-   claim, format, order, trim, cut or merge fix goes in the `Prose proposals` list
+   reader the guide maps to its document. Every document finding is a prose proposal
    ("Prose findings" below).
 
 ## Scope
@@ -871,8 +870,7 @@ Write each proposal in this form:
 - **`Proposed:`** is the exact replacement, or `(delete)`. For a trim, cut or merge,
   also name the home of every clause it drops.
 - **`Why:`** names the reader who is misled or loses time, and the evidence.
-- **Propose only what passes this skill's own tests.** A finding you would have
-  dismissed is not a proposal.
+- **Propose only what passes this skill's own tests.**
 - **The flags come first.** A finding that needs a design decision, or that would
   put back a piece on the `Cuts:` list, is reported as a flagged proposal
   (`needs design decision`) and never becomes a prose proposal.

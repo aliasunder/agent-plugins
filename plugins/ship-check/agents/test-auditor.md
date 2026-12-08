@@ -153,10 +153,10 @@ the dispatch says **COMMENT MODE**, follow the Comment mode section, except that
 reviewer on another vendor's model returns its findings for the orchestrator to post
 instead of posting them. `Mode: fix-and-commit` follows this section as written.
 
-- **Never reword a comment on its own.** Return it in the `Prose proposals` list with
-  its exact wording, as the test-audit skill's "Prose findings" section says. A
-  comment inside a test you write, or on lines you rewrite for another finding,
-  belongs to that edit.
+- **Never add, reword or delete a comment on its own.** Return the change in the
+  `Prose proposals` list with its exact wording, as the test-audit skill's "Prose
+  findings" section says. A comment inside a test you write, or on lines you rewrite
+  for another finding, belongs to that edit.
 - Fix every other test-quality finding directly, and write the missing test for each
   coverage gap. Edit test files only. Report a production bug you find to the
   orchestrator as a flagged finding: its file:line, the input or path that breaks
@@ -208,9 +208,10 @@ tests.
 ### Report-only mode
 
 The default summary with its first line ending `(report-only)`, `Tests written: 0`,
-and `Findings: N total (M would-fix, K flagged, each with its flag category)`,
-followed by one line per would-fix finding or missing test giving the file, line and
-exact replacement or test text, and the `Prose proposals` list.
+and `Findings: N total (M would-fix; K flagged, each with its flag category; P prose
+proposals)`, followed by one line per would-fix finding or missing test giving the
+file, line and exact replacement or test text, then the `Prose proposals` list. A prose
+proposal is in that list only, never also a would-fix line.
 
 ### Default mode
 
@@ -220,7 +221,7 @@ Return a structured summary to the orchestrator:
 Test audit complete:
 - Test files audited: N
 - Reviewed at: <HEAD SHA reviewed>
-- Findings: N total (M fixed, K flagged, each with its flag category, P prose proposals)
+- Findings: N total (M fixed; K flagged, each with its flag category; P prose proposals)
 - Text changed with a code fix: <file:line of each, or "none">
 - Prose proposals: P (the list follows, each with Now / Proposed / Why — or "none")
 - By category:
@@ -232,14 +233,15 @@ Test audit complete:
   - Coverage regressions: F
 - Coverage gaps found: K
 - Tests written: J
-- Production bugs reported: P (each with its flag category, file:line, the breaking input and what happens; not fixed here)
+- Production bugs reported: B (each with its flag category, file:line, the breaking input and what happens; not fixed here)
 - Mutation-tested: L
 - Suite: passing / N failures (total test count)
 - Stand-in audit: <the skill's table, when the dispatch carries an `Audit paths:` line — or "not requested">
 - Dismissed: N (proof-of-dismissal one-liners follow — or "none")
 ```
 
-`Findings` counts the findings in the By category lines; coverage gaps and
+`Findings` counts the findings in the By category lines and any prose proposal on a
+production file; coverage gaps and
 production bugs have their own lines. The test-audit skill's "Output honesty" section defines a
 proof-of-dismissal line.
 

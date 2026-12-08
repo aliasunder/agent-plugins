@@ -208,9 +208,10 @@ safeguard stops a run whose call reads like its reasoning.
   search mode added to the codebase should appear in ARCHITECTURE.md's search section.
   A new env var should appear in DEPLOY.md and `.env.example`. A new tool should appear
   in README.md's capabilities section. Missing mentions are findings.
-- **Report as**: `[D6] ARCHITECTURE.md — no mention of hybridSearch/RRF fusion → needs update`
+- **Report as**: `[D6] ARCHITECTURE.md — no mention of hybridSearch/RRF fusion → prose proposal`
   or `[D6] .env.example — EMBEDDING_ENABLED description still says "vector search", should
-  mention "hybrid search" → prose proposal` (see "Prose findings"). Flag as
+  mention "hybrid search" → prose proposal` (see "Prose findings"; a missing
+  mention gives the insertion point and the text to add). Flag as
   `needs design decision` if you're unsure what
   the docs should say (the author knows the feature better than the reviewer).
 
@@ -262,8 +263,7 @@ Write each proposal in this form:
 - **`Proposed:`** is the exact replacement, or `(delete)`. For a trim, cut or merge,
   also name the home of every clause it drops.
 - **`Why:`** names the reader who is misled or loses time, and the evidence.
-- **Propose only what passes this skill's own tests.** A finding you would have
-  dismissed is not a proposal.
+- **Propose only what passes this skill's own tests.**
 - **The flags come first.** A finding that this skill flags as `unevidenced or
   low-cost` or `needs design decision`, or that would put back a piece on the
   `Cuts:` list, stays a flagged finding and never becomes a proposal.

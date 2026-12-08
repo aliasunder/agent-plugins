@@ -181,10 +181,9 @@ more than the code keeps for malformed input, narrow the promise instead of addi
 refusal and an Errors entry, unless the input would damage data or a file's format.
 
 Make each fix the way this dispatch makes fixes: a commit, or a recommendation when
-the dispatch is report-only. A review phase or delta review never edits prose: where
-this block says fix, correct, restructure, move or delete, it returns that wording as a
-prose proposal, as its skill's "Prose findings" section says. Text its own code fix
-makes necessary is the one exception.
+the dispatch is report-only. A review phase or delta review edits no prose except text
+its own code fix makes necessary: it returns each change this block asks for as a prose
+proposal, as its skill's "Prose findings" section says.
 ```
 
 ## Before starting
@@ -630,17 +629,17 @@ it does. Do NOT run `triage-finding` on a proposal you settle here, and do NOT a
 user about it.
 
 1. **Check the phase's commits.** Record `git rev-parse HEAD` before each dispatch of
-   Phases 1, 3 and 5 and each delta review. When it returns, read
-   `git diff <that SHA> HEAD` for changed documents, descriptions and comments. Each one
-   must be under the report's `Text changed with a code fix` and be text that fix made
+   Phases 1, 3 and 5 and each bug-checker or code-quality delta review. When it returns,
+   read `git diff <that SHA> HEAD` for changed documents, descriptions and comments. Each
+   one must be under the report's `Text changed with a code fix` and be text that fix made
    necessary. Any other is a proposal the phase already applied: decide it in step 3,
    and keep it or change it in step 5's commit. NEVER revert or rewrite the phase's
    commit, because it also carries code fixes.
 2. **Read the project's docs guide at the first proposal, whatever text the proposal is
    about,** and again after a compaction. "Docs review (conditional)", step 3, says how
-   to find it. With no guide, use the docs rules in the project's `AGENTS.md`. For a
-   comment or a tool description, also read the project's rules for that text in
-   `AGENTS.md`.
+   to find it. With no guide, or an unreadable one (write `guide unreadable` on the
+   `Prose:` line), use the docs rules in the project's `AGENTS.md`. For a comment or a
+   tool description, also read the project's rules for that text in `AGENTS.md`.
 3. **Decide a report's proposals in one pass, grouped by file.** Check each `Why:`
    against the code, then apply the tests in "Copy and claims". Use one
    sequential-thinking call per report, with one line per proposal (the fact you
@@ -654,37 +653,48 @@ user about it.
 
    - **A decline quotes its ground.** That you wrote the current text, or that an earlier
      agent edit, a plan or a commit message says so, is not a ground.
-   - **Approved copy is declined, never asked about.**
+   - **Approved copy is declined, never asked about,** with one exception: when the
+     proposal shows it promising behavior the code does not deliver, triage it as a
+     flagged finding, because the user approved that wording.
    - **NEVER decline a proposal that shows a description or document promising behavior
-     the code does not deliver.** Apply or reword it. When the promise is what the
-     project wants, the code is wrong: triage it as a flagged finding instead. A sentence
-     that is only wider than the code is not such a promise; "Copy and claims" holds that
-     test.
+     the code does not deliver.** Apply or reword it (approved copy takes the exception
+     above). When the promise is what the project wants, the code is wrong: triage it as a
+     flagged finding instead. A sentence that is only wider than the code is not such a
+     promise; "Copy and claims" holds that test.
    - Wrong: declining "Lists 20 at a time" for a README that says 50, because the README
      paragraph was polished earlier in this session.
    - Right: applying it, because the self-hoster reads 50 and gets 20.
 4. **Two kinds leave this route:**
-   - **A trim, cut or merge on a document the docs review's gate lists** is held for that
-     review as a `Candidates:` line ("Design pass", step 5, says when it is held and what
-     happens when the review does not run).
+   - **A trim, cut or merge on a document the docs review's gate lists** ("Docs review
+     (conditional)", step 2, run now over REVIEW_BASE and HEAD) is held for that review
+     as a `Candidates:` line. Name each held one in later phases' prior-phase context, so
+     none proposes it again. "Design pass", step 5, says what happens when no docs
+     dispatch takes it, also in a run that skips the design pass.
    - **A change to accurate public prose already on the base branch** is declined when it
      is style alone. Otherwise triage it as a flagged finding, as "Copy and claims" asks.
+
+   Give a proposal you triage as a flagged finding one of inter-phase triage's five
+   categories yourself (its step 1).
 5. **Apply and commit.** Make the accepted edits, regenerate every file built from the
    text (a committed tool list, a generated document), run the tests, and commit with the
    trailer `Ship-Check: triage · <model-id>`. Do not push.
-6. **Record each decline.** Write its file, quoted sentence and reason into the session
-   log through the `checkpoint` skill (without it, into the session's own notes file), so
-   the list survives a compaction. Pass the list as a `Declined prose:` line, one entry
-   per line, in the prompt of every later Phase 3, 4 and 5 dispatch and delta review. The
-   docs and tool-definition reviewers never receive it, because they read cold. When one
-   of them reports the same text, weigh its evidence beside your earlier reason.
+6. **Record each decline,** and each prose proposal that triage or the user dismissed.
+   Write its file, quoted sentence and reason into the session log through the
+   `checkpoint` skill (without it, into the session's own notes file), so the list
+   survives a compaction. Pass the list as a `Declined prose:` line, one entry per line,
+   after any prior-phase context, in every later Phase 1, 3, 4 and 5 dispatch (a later
+   ship-check run in this session included) and delta review. The docs and
+   tool-definition reviewers never receive it, because they read cold. When one of them
+   reports the same text, weigh its evidence beside your earlier reason.
+
+The `--report` row wins over the `--inline` and `--fork` rows:
 
 | Run | What happens to the proposals |
 |---|---|
 | Default, local on a branch, `--fork` | Decide and commit as above |
 | `--inline` | You are reviewer and decider: list the phase's proposals, then decide them as above |
-| `--report`, local on `main` or a detached HEAD, an orchestrator whose own model is outside Anthropic and OpenAI | List each proposal with your recommendation; edit nothing |
-| `--comment` | The phases posted them; this step does not run |
+| `--report`, local on `main` or a detached HEAD, an orchestrator whose own model is outside Anthropic and OpenAI | List each proposal with your recommendation, except one held for the docs review; edit nothing |
+| `--comment` | The phases posted them. Post the ones a reviewer on another vendor's model returned to you; decide nothing |
 
 ### Key principle: risk vs. confidence
 
@@ -1009,7 +1019,8 @@ Agent({
 ```
 
 Wait for the agent to complete. Read its findings. **Run inter-phase triage** on any
-flagged findings (see procedure above) before launching Phase 2. Write a one-line
+flagged findings (see procedure above) and decide its prose proposals ("Decide the
+prose proposals") before launching Phase 2. Write a one-line
 summary of what Phase 1 fixed (or commented on, in comment mode) and what remains
 deferred, and carry it into the Phase 3 prompt's prior-phase context. The Phase 2
 prompt gets no prior-phase context: fresh-eyes reads with no history.
@@ -1080,9 +1091,8 @@ touch when the fix is small": the code-quality skill's pause questions decide
 that, and a widened instruction once produced comments that restated the code.
 
 Wait for the agent to complete. Read its findings. **Run inter-phase triage** on any
-flagged findings and decide its prose proposals, except trims, cuts and merges on a
-document the docs review's gate lists: hold those for that review, as "Design pass",
-step 5, says. Then compose the Phase 4 dispatch prompt with prior-phase context.
+flagged findings, and decide its prose proposals ("Decide the prose proposals").
+Then compose the Phase 4 dispatch prompt with prior-phase context.
 
 ### Phase 4: Test Audit
 
@@ -1094,7 +1104,7 @@ Agent({
   model: "<resolved model>",
   effort: "<resolved phase effort>",
   description: "Test audit — <resolved model> / <resolved phase effort>",
-  prompt: "Audit tests on branch <branch> (PR #<number>) against the base commit below.\nBase: <REVIEW_BASE>\n\nAudit all changed test files against convention dimensions AND run coverage gap analysis on changed non-test files. Write missing tests for coverage gaps. Fix test quality issues. Return a reworded comment as a prose proposal instead of editing it, as your skill's 'Prose findings' section says. Make each fix the way this dispatch's `Mode:` line says, or, when the prompt has no `Mode:` line, the way its COMMENT MODE block says: in fix-and-commit mode a commit and no push, since the orchestrator pushes every phase's commits once after Phase 5; in report-only mode the exact change recommended, with nothing edited, committed, pushed or posted. Prior-phase context: <summarize what Phases 1 and 3 fixed and any deferred findings>.\n<when the project's CLAUDE.local.md has a `## Verification profile` (read as 'Verification (conditional)', step 1, says, following a `Profile:` line), append:>\nAudit paths: <the profile's Artifact paths, then its Audit paths, one per line>. Run the test-audit skill's stand-in audit on executable code under them and add its table to your report."
+  prompt: "Audit tests on branch <branch> (PR #<number>) against the base commit below.\nBase: <REVIEW_BASE>\n\nAudit all changed test files against convention dimensions AND run coverage gap analysis on changed non-test files. Write missing tests for coverage gaps. Fix test quality issues. Edit no comment on its own: return each comment you would add, reword or delete as a prose proposal, as your skill's 'Prose findings' section says. Make each fix the way this dispatch's `Mode:` line says, or, when the prompt has no `Mode:` line, the way its COMMENT MODE block says: in fix-and-commit mode a commit and no push, since the orchestrator pushes every phase's commits once after Phase 5; in report-only mode the exact change recommended, with nothing edited, committed, pushed or posted. Prior-phase context: <summarize what Phases 1 and 3 fixed and any deferred findings>.\n<when the project's CLAUDE.local.md has a `## Verification profile` (read as 'Verification (conditional)', step 1, says, following a `Profile:` line), append:>\nAudit paths: <the profile's Artifact paths, then its Audit paths, one per line>. Run the test-audit skill's stand-in audit on executable code under them and add its table to your report."
 })
 ```
 
@@ -1105,7 +1115,8 @@ step dispatches the stand-in audit once its own profile read succeeds, and the
 merge-ready verdict waits for it.
 
 Wait for the agent to complete. Read its findings. **Run inter-phase triage** on any
-flagged findings. Then compose the Phase 5 dispatch prompt with prior-phase context.
+flagged findings, and decide its prose proposals ("Decide the prose proposals"). Then
+compose the Phase 5 dispatch prompt with prior-phase context.
 
 ### Phase 5: Bug Check
 
@@ -1122,7 +1133,7 @@ Agent({
 ```
 
 Wait for the agent to complete. Read its findings. **Run inter-phase triage** on any
-flagged findings.
+flagged findings, and decide its prose proposals ("Decide the prose proposals").
 
 ### Design pass
 
@@ -1203,10 +1214,11 @@ be offered once per PR when a later delta adds a function or conditional branch
      - This hold is not the hold for the final summary that inter-phase triage
        step 5 forbids: the docs review runs before the push, and each held
        proposal comes back from it as a finding or a `Cleared:` line.
-     - When the docs step does not dispatch, fails or stays partial, triage each
-       held proposal here as its category says. A held trim, cut or merge from a
-       phase has no category: pass it to `triage-finding` with the instruction "the
-       user decides this finding".
+     - When no docs dispatch takes a held proposal (the step does not dispatch, the
+       re-review does not list that document, or the step fails or stays partial),
+       triage it here as its category says. A held trim, cut or merge from a phase or
+       delta review has no category: pass it to `triage-finding` with the instruction
+       "the user decides this finding"; without that skill, ask the user.
 
    Every proposal goes to `triage-finding` in one call (inter-phase triage step 5), so
    the proposals reach the user as one question: up to four as a multi-select, five
@@ -2357,7 +2369,7 @@ Ship check complete:
 - Code Quality: N findings, M fixed, P prose proposals (conventions, readability)
 - Test Audit:   N findings, M fixed, P prose proposals (test quality); K coverage gaps, J tests written
 - Bug Check:    N findings, M fixed, P prose proposals (by dimension)
-- Prose:        N proposals from all phases and delta reviews — A applied, R reworded, D declined (<session log path>), H held for the docs review, F triaged as flagged findings; X prose changes a phase made itself | none | N listed with recommendations (a run that may not edit); when present: guide unreadable
+- Prose:        N proposals from all phases and delta reviews — A applied, R reworded, D declined (<session log path>), H held for the docs review, F triaged as flagged findings; X prose changes a phase made itself | none | N listed with recommendations, H held for the docs review (a run that may not edit); when present: guide unreadable
 - Design pass:  <one line per pass that ran: first | final | extra (offered at <sha>, <decision>); or one line: skipped | not selected> at <DESIGN_HEAD, full> (merge base <DESIGN_BASE, full>) — N proposals (A needs design decision, B complex fix, C pre-existing gap), M applied by triage, missed files <list or "none"> <"not cold" for --inline/--fork>
 - Cuts:         <each piece the user cut this session, with file and reason, or "none">
 - Docs:         <path>[ (generated)] <base word count> → <head word count> words; …; long passages: <none | each entry, with the reason it stays> at <head SHA, full> (merge base <full SHA>) | none changed
@@ -2374,10 +2386,13 @@ Ship check complete:
 - Verdict:      ship / ship-with-minor-fixes / needs-changes
 ```
 
-The `Prose:` line's counts add up: A + R + D + H + F equals N, the sum of the phase
-lines' P and the delta reviews' proposals. A gap means a proposal was dropped: find it
-and decide it before the verdict. X counts the unlisted prose changes "Decide the prose
-proposals", step 1, found in a phase's commits.
+The `Prose:` line's counts add up: A + R + D + H + F equals N, the sum of P on
+the PR Review, Code Quality, Test Audit and Bug Check lines plus the delta reviews'
+proposals. The Fresh Eyes P is already inside Code Quality's. A gap means a proposal was
+dropped: find it and decide it before the verdict. Every proposal in H also needs its
+docs-review finding, its `Cleared:` line or its triage result before the verdict. X
+counts the unlisted prose changes "Decide the prose proposals", step 1, found in a
+phase's commits; they are not in N, A, R or D.
 
 The `Docs review:` line's counts group the reviewer's finding classes:
 

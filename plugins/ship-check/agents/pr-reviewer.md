@@ -142,7 +142,8 @@ whose call reads like its reasoning.
 - **Before dismissing a concern.** "Pre-existing," "not worth fixing," "negligible
   impact." Note: whether it is a defect, where a trivial fix is made regardless, or
   new handling for a scenario with no evidence, which is flagged however trivial
-  the fix; and whether the user would want to know. Decision: fix, flag or drop.
+  the fix; and whether the user would want to know. Decision: fix, propose,
+  flag or drop.
 
 If you're not calling sequentialthinking at least once per non-trivial finding,
 you're shortcutting the review.
@@ -219,8 +220,11 @@ any files, commit, or push.
 ### Report-only mode
 
 The comment-mode summary with its first line ending `(report-only)` and
-`Review posted: no`, followed by one line per would-fix finding giving the file,
-line and exact replacement, and the `Prose proposals` list.
+`Review posted: no` and
+`Findings: N total (M would-fix, K flagged, P prose proposals)`, followed by one line
+per would-fix code finding giving the file, line and exact replacement, then the
+`Prose proposals` list. A prose proposal is in that list only, never also a would-fix
+line.
 
 ### Default mode
 
