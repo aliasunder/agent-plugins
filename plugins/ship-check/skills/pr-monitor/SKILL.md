@@ -832,9 +832,10 @@ If `ScheduleWakeup` genuinely errors in Claude Code (tool not found, permission 
   repeat a recorded offer. In ship-check's Phase 6, that skill's "Pre-merge delta
   review", step 6, runs the final pass.
   A standalone run with no design pass yet this session, on a PR whose diff changes
-  non-test code, CI, config or shipped agent instructions, runs one before its first merge-ready verdict. Read
-  the ship-check skill's "Design pass" section and run it from there, not from a
-  copy in this skill:
+  non-test code, CI, config or shipped agent instructions, runs one before its first
+  merge-ready verdict. A diff that changes only dependency versions, overrides or
+  lockfile entries needs none. Run the pass from the ship-check skill's "Design pass"
+  section:
   - Take the base and the `Growth:` block as its step 1 does in PR mode (a fresh
     merge base).
   - Run its steps 2 to 4 (dispatch, edit check, coverage) and step 6 (cut list),
@@ -935,11 +936,10 @@ the `Growth:` line, computed as that section says, its trust rule and error line
 included; from this skill's folder the script is
 `${CLAUDE_SKILL_DIR}/../ship-check/scripts/function-growth.ts`.
 
-**Post EVERY merge-ready verdict to the user's inbox,** in a standalone run and in
-ship-check's Phase 6 alike: the user tracks which PRs are ready to merge from that
-inbox. When the verdict is merge-ready (in Phase 6, once the pre-merge delta review
-covers the current head), run the user's local helper if it exists, and put its
-output line in the report:
+**Post EVERY merge-ready verdict to the user's inbox, never to chat alone,** in a
+standalone run and in ship-check's Phase 6 alike: the user finds the PRs to merge
+there. On the verdict (in Phase 6, once the pre-merge delta review covers the current
+head), run the user's local helper if it exists and put its output line in the report:
 
 ```sh
 bun ~/.agents/scripts/peer-messaging/notify-merge-ready.ts --repo <owner/name> --pr <number> --sha <head SHA>
@@ -947,13 +947,13 @@ bun ~/.agents/scripts/peer-messaging/notify-merge-ready.ts --repo <owner/name> -
 
 - A lane worker adds `--lead <address>` with the lead's address from its kickoff;
   the helper posts nothing while that lead is live, because the lead posts READY.
+- In ship-check's Phase 6 only, add `--ship-check`: the notice then says the full
+  review covers this commit.
 - With only known-flaky or unrelated CI failures, add
   `--unrelated-failures "<check names>"`.
 - Run it on every merge-ready pass: it posts once per commit and prints
   `already posted` afterwards, and a pass after an uncertain send settles it.
 - Codex runs it outside its sandbox, as it does `cmux`.
-- Wrong: a standalone pr-monitor run reports merge-ready in chat only, so the PR
-  never reaches the user's inbox. Right: the same run also runs the helper.
 
 **Run the `checkpoint` skill on EVERY merge-ready verdict, when it is available,**
 in a standalone run and in ship-check's Phase 6 alike: after the inbox helper, before
