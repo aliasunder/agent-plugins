@@ -328,6 +328,20 @@ it, then classify it: *verified in the plan* (evidence cited), *checkable now*
   the feature — dimension 5's "what survives the reset?" applies to the test
   plan itself. The 1,472-deletion incident above was caused by a *verification
   step*, not by shipped code.
+- **Every property the plan says the change keeps needs a check on a copy of the
+  real path before rollout.** A rehearsal that tests only what the change adds
+  (it refuses, it recovers) passes while the change breaks what the plan promised
+  to preserve. List each property the plan says survives the change ("visitors
+  keep their own rate-limit bucket", "existing links still resolve"), then find
+  the step that measures it on a throwaway copy of the production path. Flag each
+  kept property without such a step, and name the failure it permits.
+  - Wrong: a lock on an API gateway's custom domain is rehearsed on throwaway
+    domains for refusal, lockout and recovery, and approved. In production the
+    lock strips the forwarded client address, which the plan said the lock
+    keeps, and the lock comes off.
+  - Right: the review flags that no rehearsal step captures the forwarded
+    client address with the lock on, so one captured request is added before
+    rollout.
 - **Done-when criteria must be testable.** "Works correctly" is vibes;
   "`npm test` passes and the reconciliation log shows zero skipped entries" is a
   criterion.
