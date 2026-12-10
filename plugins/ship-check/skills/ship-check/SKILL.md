@@ -1069,7 +1069,8 @@ proposal or a named dismissal.
 Before composing the prompt, read the project's `CLAUDE.local.md` section
 `## Responsibility inventory` the way "Docs review (conditional)" step 3 reads
 `## Docs guide`: from the main checkout, through `vault_read_note` when the file is a
-vault symlink. The section holds one `- Inventory: [[<vault path>|…]]` bullet. Write
+vault symlink. The section holds an `- Inventory: [[<vault path>|…]]` bullet, and may hold
+a `- Units:` line the guard hook reads; take the first wikilink. Write
 `Responsibility inventory: <the vault path, with .md>` into the prompt; a missing file
 or section → `Responsibility inventory: none`. With a path, the reviewer judges each
 changed unit against its inventory row (its skill's "Responsibility fit" item), so a
