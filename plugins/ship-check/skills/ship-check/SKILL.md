@@ -1066,13 +1066,22 @@ Dispatch the `code-quality-reviewer` agent type. When Phase 2 produced pauses, a
 them to the dispatch prompt so code-quality resolves each one as a fix, a prose
 proposal or a named dismissal.
 
+Before composing the prompt, read the project's `CLAUDE.local.md` section
+`## Responsibility inventory` the way "Docs review (conditional)" step 3 reads
+`## Docs guide`: from the main checkout, through `vault_read_note` when the file is a
+vault symlink. The section holds one `- Inventory: [[<vault path>|…]]` bullet. Write
+`Responsibility inventory: <the vault path, with .md>` into the prompt; a missing file
+or section → `Responsibility inventory: none`. With a path, the reviewer judges each
+changed unit against its inventory row (its skill's "Responsibility fit" item), so a
+unit the audit listed is not edited without its row being struck or the gap reported.
+
 ```
 Agent({
   subagent_type: "ship-check:code-quality-reviewer",
   model: "<resolved model>",
   effort: "<resolved phase effort>",
   description: "Code quality — <resolved model> / <resolved phase effort>",
-  prompt: "Run a code quality pass on branch <branch> (PR #<number>) against the base commit below.\nBase: <REVIEW_BASE>\n\nReview all changed files (source, CI/CD, IaC, config — everything except test files) for naming, structure, error handling, comments, simplicity, and module conventions; changed markdown docs get the docs & comment quality dimension.\n<when a document a person reads changed (the gate in 'Docs review (conditional)', step 2, run now over REVIEW_BASE and HEAD), append, with the path the project's CLAUDE.local.md names (that section's step 3) or `none`:>\nDocs guide: <the vault path | none>. With a path, read it before dimension 7 and before judging a pause on a markdown document.\n\nEdit no prose: return each finding in a document, instruction file, tool description, help text or comment as a prose proposal with its exact wording, as your skill's 'Prose findings' section says. Fix every code finding, and make each fix the way this dispatch's `Mode:` line says, or, when the prompt has no `Mode:` line, the way its COMMENT MODE block says: in fix-and-commit mode a commit and no push, since the orchestrator pushes every phase's commits once after Phase 5; in report-only mode the exact change recommended, with nothing edited, committed, pushed or posted. Prior-phase context: <summarize what Phase 1 fixed and any deferred findings>.\n\n<if Phase 2 produced pauses, append:>\nStranger pauses from the fresh-eyes pass (Phase 2<if a persona was set:>, read as <persona>). Each pause is a lead: that reader lost time there. Judge each with the code-quality skill's three pause questions, then apply these rules:\n- Settle it with a change that saves the next reader that time and follows the project's comment rules. Prefer a name or a structure change, which you commit, and propose a comment only for a fact the code cannot show.\n- Otherwise dismiss it, quoting the trigger's boundary or the project rule every available edit would break, or, for ordinary code under the first question, naming the standard call or idiom the reader paused on. 'Pre-existing' is not a dismissal, and 'matches local style' is not a boundary.\n- A pause with no matching trigger still gets a disposition.\n- If your dismissals outnumber your fixes and prose proposals together, re-examine each with sequential thinking before reporting, writing each call as short notes (the dismissal, the boundary it quotes, keep or fix); never paste your reasoning into it.\n- Before reporting, run step 3 of the code-quality skill's 'How to report and fix' on every proposed comment.\nList every disposition in your report:\n<paste the per-function pause list>"
+  prompt: "Run a code quality pass on branch <branch> (PR #<number>) against the base commit below.\nBase: <REVIEW_BASE>\n\nReview all changed files (source, CI/CD, IaC, config — everything except test files) for naming, structure, error handling, comments, simplicity, and module conventions; changed markdown docs get the docs & comment quality dimension.\n<when a document a person reads changed (the gate in 'Docs review (conditional)', step 2, run now over REVIEW_BASE and HEAD), append, with the path the project's CLAUDE.local.md names (that section's step 3) or `none`:>\nDocs guide: <the vault path | none>. With a path, read it before dimension 7 and before judging a pause on a markdown document.\nResponsibility inventory: <the vault path | none>. With a path, read it before dimension 2 and judge every changed module and function against its row, as the Responsibility fit item says.\n\nEdit no prose: return each finding in a document, instruction file, tool description, help text or comment as a prose proposal with its exact wording, as your skill's 'Prose findings' section says. Fix every code finding, and make each fix the way this dispatch's `Mode:` line says, or, when the prompt has no `Mode:` line, the way its COMMENT MODE block says: in fix-and-commit mode a commit and no push, since the orchestrator pushes every phase's commits once after Phase 5; in report-only mode the exact change recommended, with nothing edited, committed, pushed or posted. Prior-phase context: <summarize what Phase 1 fixed and any deferred findings>.\n\n<if Phase 2 produced pauses, append:>\nStranger pauses from the fresh-eyes pass (Phase 2<if a persona was set:>, read as <persona>). Each pause is a lead: that reader lost time there. Judge each with the code-quality skill's three pause questions, then apply these rules:\n- Settle it with a change that saves the next reader that time and follows the project's comment rules. Prefer a name or a structure change, which you commit, and propose a comment only for a fact the code cannot show.\n- Otherwise dismiss it, quoting the trigger's boundary or the project rule every available edit would break, or, for ordinary code under the first question, naming the standard call or idiom the reader paused on. 'Pre-existing' is not a dismissal, and 'matches local style' is not a boundary.\n- A pause with no matching trigger still gets a disposition.\n- If your dismissals outnumber your fixes and prose proposals together, re-examine each with sequential thinking before reporting, writing each call as short notes (the dismissal, the boundary it quotes, keep or fix); never paste your reasoning into it.\n- Before reporting, run step 3 of the code-quality skill's 'How to report and fix' on every proposed comment.\nList every disposition in your report:\n<paste the per-function pause list>"
 })
 ```
 
@@ -1924,62 +1933,13 @@ you triage.
 
 #### The re-review
 
-Run it whenever the step runs again in this session on the same branch: before
-every merge-ready verdict (see "Pre-merge delta review", step 6), and on any
-later `/ship-check`. From the step's last summary line, take the docs-review
-commit as DOCS_REVIEW_SHA and its merge base as OLD_MERGE_BASE.
-
-1. Recompute MERGE_BASE and HEAD_SHA as in main step 1.
-2. Run main step 2's gate over the branch's edits since the last review,
-   `git -c core.quotepath=off diff --name-status --no-renames DOCS_REVIEW_SHA HEAD_SHA -- …`
-   with the same pathspec. When MERGE_BASE differs from OLD_MERGE_BASE, run it
-   again over `OLD_MERGE_BASE MERGE_BASE` and keep only the paths the PR's own
-   gate (`MERGE_BASE HEAD_SHA`) also lists: a document the base branch moved
-   under this PR's edits is reviewed again, one only the base branch changed is
-   not the PR's. The gate passes when either lists a document.
-3. **Skip a typo-only change.** Read `git diff DOCS_REVIEW_SHA HEAD_SHA -- <each
-   listed path>`. When every hunk only fixes a typo, or rewraps lines so that
-   every line stays within the document's wrap width (the column its wrapped
-   prose lines stop at), write
-   `not dispatched: typo only (<paths>)` in the summary line, record HEAD_SHA as
-   the new docs-review commit, and stop. A reorder dispatches: in a document,
-   order is emphasis, so the tool text rule that exempts reorders does not
-   apply here. A changed word that carries a fact (a name, a number, a condition,
-   a command) dispatches too.
-4. Dispatch as in main steps 3 to 6, with `Since: DOCS_REVIEW_SHA` and the
-   `Decided:` line built from the records in the session log the last
-   summary line's `decided:` field names, only the ones that hold the user's words
-   (main step 9). Dispatch only the documents this
-   re-review's gate lists; with more than one batch, `All documents:` names
-   that same list.
-5. **Every re-review finding goes to the user**, with `triage-finding`'s
-   Instructions input "the user decides this finding; fix now or dismiss; no
-   card: a document fix found while the PR is open lands in that PR". NEVER fix
-   a re-review finding through triage: each round rereads whole documents and
-   can raise new small findings, and fixing them would start the loop again. A
-   `Fix` result is held as an instruction, not applied. The user's earlier
-   decisions stand for text that did not change. A trim, cut or merge of a listed
-   passage is yours to decide ("Settling a long passage"), and in a delegated run
-   every finding is (inter-phase triage step 5).
-6. **Commit and record.** When By mode's Round question column says so, ask
-   the round question after the user's answers to this round's findings: the
-   "From the second re-review, the user decides whether the round's fixes get
-   another review" bullet in "Tool-definition review (conditional)" → The
-   re-review, read with "docs-review commit" for "tool-review commit" and
-   `accepted unreviewed: <documents> at <SHA>` in this step's summary line.
-   Then apply every accepted fix and commit once, beside the two commits a long
-   passage takes, and run main step 8's post-fix check on the result. For that
-   bullet's parent test, the fix commit may be the last of several when every commit
-   since the round's `HEAD_SHA` holds only this round's docs fixes.
-   - Record HEAD_SHA (the head the reviewer read, before these fixes, so the
-     next re-review reads them) as the docs-review commit. The round question's
-     no-further-review answer records the fix commit instead, as that bullet
-     says.
-   - Add this round's decisions to `decided:`, and write `re-review round <n>`.
-- No recorded docs-review commit, or one git cannot find → run the step in
-  full and say so in the summary.
-- In "Pre-merge delta review" step 2, a delta that changes a document a person
-  reads is never trivial by itself; this re-review's step 3 decides.
+Run it whenever the step runs again in this session on the same branch: before every
+merge-ready verdict (see "Pre-merge delta review", step 6), and on any later `/ship-check`.
+Before you run it, read `${CLAUDE_SKILL_DIR}/references/docs-re-review.md` in full for its
+six steps: the gate over the edits since the last review, the typo-only skip, the dispatch
+with `Since:` and `Decided:`, every finding going to the user, and the commit and record.
+With no recorded docs-review commit, or one git cannot find, run the step in full and say
+so in the summary.
 
 #### The final prose read
 
