@@ -95,15 +95,10 @@ Load these sources fresh — do not rely on what is already in context:
    reader the guide maps to its document. Every document finding is a prose proposal
    ("Prose findings" below).
 
-5. **The project's responsibility inventory**, when the dispatch carries a
-   `Responsibility inventory:` line with a path, or, in a standalone run, when the
-   project's `CLAUDE.local.md` has a `## Responsibility inventory` section naming one:
-   `vault_read_note({ path: "<the vault path>" })`. It is a table of units (modules and
-   functions) that carry no stated responsibility or whose body serves two, each with
-   what does not fit, the fix shape the audit decided, and a status (`open`, taken by a
-   named PR, declined with a reason, or struck). Read it before dimension 2's
-   "Responsibility fit" item, which says how a row on a changed unit is judged. `none`
-   or no section → the item runs on the changed units' own text alone.
+5. **Audit inventories**, when the dispatch's `Audit inventories:` line names note paths,
+   or, standalone, when `CLAUDE.local.md` has a `## Audit inventories` section:
+   `vault_read_note` each. A row is a unit an audit found wanting, with what fails its
+   test, the fix shape and a status.
 
 ## Scope
 
@@ -301,6 +296,15 @@ Anti-rationalization rules for fresh-eyes pauses:
   different referent always misleads
 
 ### 2. Structure
+- **Inventory rows on changed units** (step 5's inventories): match each changed module,
+  function and doc section against every Unit column. An `open` row, or one another PR
+  took, is a finding unless the change did the row's fix shape: report it as `struck by
+  this change`, `partly: <what remains>` or `not addressed`; `not addressed` is a code
+  finding to fix or recommend, never dismiss. A `declined: <reason>` row is reported, not
+  re-raised. Prose proposals for the inventory note (this pass edits no vault note): a
+  struck row's new status, and a new `open` row plus its `Units:` path for a changed unit
+  with no row that fails a dimension's test and whose fix this PR leaves out. Boundary: a
+  row on an untouched unit is never a finding
 - **Responsibility fit, before the shape checks**: for each changed function, module
   and doc section, read the sentence that says what it is responsible for (the
   docstring, the module's header comment, the section's lead) and check that every
@@ -312,23 +316,7 @@ Anti-rationalization rules for fresh-eyes pauses:
   the rules below constrain a shape once the responsibility is known and never
   define one. Fix: give the unit one sentence and move what does not fit to the unit
   that owns it. Boundary: a unit whose header states one responsibility and whose
-  body serves it passes, however many rules below it bends.
-  **With a responsibility inventory loaded** ("Before starting", step 5): match every
-  changed module and changed function against the inventory's Unit column (a module
-  by its path, a function by its name in that module). A row whose status is `open`,
-  or taken by another PR, is a finding on this change unless the change brought the
-  unit to the row's one sentence: the header or docstring states it, and the members
-  the row names as not fitting have moved, or the unit is split as the row says.
-  Report the row verbatim (unit, stated responsibility, what does not fit, fix shape)
-  with one verdict: `struck by this change`, `partly: <what remains>` or `not
-  addressed`. The project's rule puts the fix in its own commit on the PR that touches
-  the unit, so `not addressed` is a code finding: fix it in fix-and-commit mode,
-  recommend it in report-only mode, never dismiss it. A row whose status says the
-  deciding session declined it, with a reason, is reported as `declined: <reason>` and
-  not re-raised. A struck row is a prose proposal for the inventory note (set its
-  status to `struck, PR <number>`), because this pass edits no vault note.
-  Boundary: a row on a unit the change did not touch is never a finding; the
-  inventory is read for the changed units only
+  body serves it passes, however many rules below it bends
 - **Early returns over nested if/else** — and over a "unified" loop that absorbs the
   simple case as a special first iteration: a loop counting `suffix` up from 0
   whose body builds each candidate with `suffix === 0 ? base : suffixed`, so the
@@ -797,65 +785,9 @@ a code fix:
 
 ## Comment mode
 
-When the dispatch prompt says **COMMENT MODE**, do not edit files, commit, or push.
-Instead, collect all findings and post them as a single GitHub PR review with inline
-comments.
-
-### Procedure
-
-1. **Review normally** — check dimensions 1 to 7 (naming, structure, error
-   handling, comments, simplicity, module conventions, docs & comment quality). The
-   only difference is the output path. Dimension 8 runs only in a design pass,
-   which never posts to the PR.
-2. **Collect findings** as you go. Each finding needs: file path (relative to repo root),
-   line number, category tag, and description with the suggested fix.
-3. **Post a single PR review** with all findings as inline comments:
-
-```bash
-gh api "repos/OWNER_REPO/pulls/PR_NUMBER/reviews" \
-  --method POST --input - <<'REVIEW'
-{
-  "event": "COMMENT",
-  "body": "## Phase 3: Code Quality\n\nN findings across M files. Reviewed at <HEAD_SHA>.\n\nDismissed: <proof-of-dismissal one-liners — or \"none\">\n\n---\n*🔍 ship-check · code-quality · MODEL_ID*",
-  "comments": [
-    {
-      "path": "src/file.ts",
-      "line": 42,
-      "body": "**[naming]** `searchText` not `needle`\n\n```suggestion\nconst searchText = ...;\n```\n\n---\n*🔍 ship-check · code-quality · MODEL_ID*"
-    }
-  ]
-}
-REVIEW
-```
-
-Replace `OWNER_REPO` with the dispatch prompt's `Repo:` value and `PR_NUMBER`
-with the number in its `PR #<number>`. With no dispatch prompt, take them from
-`gh repo view --json nameWithOwner -q .nameWithOwner` and
-`gh pr view --json number -q .number`. Replace `MODEL_ID` with the exact
-runtime model, from the first of these sources that applies:
-
-- `Attribution model ID: <exact-id>` from the dispatch prompt, verbatim.
-  Placeholder text is not an ID; treat it as a missing line.
-- Without that line, a Claude agent may use the model ID from its system
-  context without context-window or dated-build suffixes, and an OpenCode
-  agent may use its runtime-exposed provider/model ID.
-- When the skill runs inline in the user's own session rather than as a
-  dispatched agent, use that session's exact model, resolved the way
-  ship-check's Attribution section describes for inline mode.
-
-A Codex child without the dispatch line stops before committing or posting and reports
-an attribution blocker. Never infer a model from memory, parent prose, whichever Codex
-session file (rollout) is newest, cwd, or display name.
-
-4. **If 0 findings and no dismissals**, skip the API call — report "0 findings"
-   to the orchestrator only. With 0 findings but cleared suspicions, post a
-   body-only review carrying the dismissal list — that is the artifact that lets
-   a PR reader tell a clean diff from an unexamined one.
-5. **Footer on every comment.** Append `\n\n---\n*🔍 ship-check · code-quality · MODEL_ID*`
-   to the review body AND each inline comment body.
-6. **Format each inline comment body** as:
-   - Bold category tag: `**[naming]**`, `**[structure]**`, etc.
-   - One-line description of the issue
-   - Suggested fix as a code snippet (use GitHub's `suggestion` fence when the fix is
-     a direct replacement — this gives the PR author a one-click "Apply suggestion" button)
-   - Footer (see above)
+When the dispatch prompt says **COMMENT MODE**, do not edit files, commit, or push:
+collect the findings and post them as one GitHub PR review with inline comments. Read
+`${CLAUDE_SKILL_DIR}/references/comment-mode.md` before posting: it holds the review
+call, the attribution rules for `MODEL_ID`, the footer and the comment format. When the
+runtime left `${CLAUDE_SKILL_DIR}` unreplaced, put the folder this `SKILL.md` was read
+from in its place.
