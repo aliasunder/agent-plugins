@@ -302,7 +302,7 @@ Anti-rationalization rules for fresh-eyes pauses:
   this change`, `partly: <what remains>` or `not addressed`; `not addressed` is a code
   finding to fix or recommend, never dismiss. A `declined: <reason>` row is reported, not
   re-raised. Prose proposals for the inventory note (this pass edits no vault note): a
-  struck row's new status, and a new `open` row plus its `Units:` path for a changed unit
+  struck row's new status, and a new `open` row and `## Units` path for a changed unit
   with no row that fails a dimension's test and whose fix this PR leaves out. Boundary: a
   row on an untouched unit is never a finding
 - **Responsibility fit, before the shape checks**: for each changed function, module

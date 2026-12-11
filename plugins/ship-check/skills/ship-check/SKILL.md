@@ -669,8 +669,8 @@ user about it.
 5. **Apply and commit.** Make the accepted edits, regenerate every file built from the
    text (a committed tool list, a generated document), run the tests, and commit with the
    trailer `Ship-Check: triage · <model-id>`. Do not push. An audit-inventory proposal (a
-   row's new status, or a new row) goes into the inventory note and the guide's `Units:`
-   with the vault tools; it is never committed or carded.
+   row's new status, or a new row and its `## Units` path) goes into the inventory note with
+   the vault tools; it is never committed or carded.
 6. **Record each decline,** and each prose proposal that triage or the user dismissed.
    Write its file, quoted sentence and reason into the session log through the
    `checkpoint` skill (without it, into the session's own notes file), so the list
@@ -1070,7 +1070,7 @@ proposal or a named dismissal.
 
 Before composing the prompt, read the project's `CLAUDE.local.md` section
 `## Audit inventories` the way "Docs review (conditional)" step 3 reads `## Docs guide`.
-Each bullet is one audit: `- <Name>: [[<vault path>|…]] — Units: <paths>`. Write one
+Each bullet is one audit: `- <Name>: [[<vault path>|…]]`. Write one
 `<name>: <vault path, with .md>` per bullet on the prompt's `Audit inventories:` line, or
 `none` without the file or section.
 
