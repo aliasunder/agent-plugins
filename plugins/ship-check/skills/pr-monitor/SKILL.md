@@ -219,19 +219,21 @@ independent of this PR; no merge" (`<n>` from `git rev-list --count HEAD..origin
   check and any live test for nothing new.
 - Right: a `CLEAN` PR whose files don't overlap the new base commits stays at its head.
 
-Before a needed base merge on a formerly merge-ready PR, follow the withdrawal
-steps in `${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md` when this run may edit.
-When a merge is needed, merge the base into the PR branch (never rebase: a merge
-needs no force push and keeps every commit ID), push, and run Step 4's follow-up
-check for that push. Three exceptions:
+When a merge is needed, apply these exceptions before taking it on:
 - When the project's instructions or a coordinating lead own base updates, report
   the moved base to them and follow their instructions instead.
 - When the project has live-test rules for the PR, follow those.
-- When the merge conflicts, abort it (`git merge --abort`) and ask the maintainer.
+
+If this run will merge the base into a formerly merge-ready PR, first follow
+`${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md`'s withdrawal steps. Merge the
+base into the PR branch (never rebase: a merge needs no force push and keeps every
+commit ID). If the merge conflicts, abort it (`git merge --abort`) and ask the
+maintainer. Otherwise push and run Step 4's follow-up check.
 
 In OpenCode, complete the required Step 3 work this pass is authorized to perform.
-If checks or approvals remain pending, use **OpenCode loop scheduling** below and
-end the turn; do not repeatedly poll inside a busy turn.
+If checks or approvals remain pending, follow Step 5's **Blocked verdict withdrawal**.
+Then use **OpenCode loop scheduling** and end the turn. Do not repeatedly poll
+inside a busy turn.
 
 ## Step 3: Handle findings
 
@@ -746,8 +748,10 @@ restore stale state. Check actual tool output and the list before reporting succ
   fired pass, then run the full check. Another push gets another temporary follow-up;
   otherwise finish with no monitor armed.
 - If the delayed follow-up cannot be armed, the immediate pass does not satisfy
-  Step 4. Report the incomplete follow-up and do not claim merge-ready.
+  Step 4. Follow Step 5's **Blocked verdict withdrawal** before reporting the
+  incomplete follow-up. Do not claim merge-ready.
 
+Before reporting a blocked snapshot, follow Step 5's **Blocked verdict withdrawal**.
 After successfully arming or reusing the next wake, report the status snapshot and
 **end the OpenCode turn** so the session becomes idle. The loop skips busy sessions;
 remaining in the active turn prevents unattended checks. The wake returns to the
@@ -913,12 +917,13 @@ If `ScheduleWakeup` genuinely errors in Claude Code (tool not found, permission 
   "Verification (conditional)" section in default mode; a `--report` run reports the
   gap and stops.
 
-If any prerequisite is not met, report a blocked status snapshot and return to the
-relevant step. Before reporting a blocker that invalidates a prior merge-ready
-verdict, read and follow the withdrawal steps in
-`${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md`. Skip withdrawal in report-only
-runs. Pending CI or approvals use the runtime's monitoring procedure;
-they do not prevent a status report.
+**Blocked verdict withdrawal:** If a blocker invalidates a prior notice for the
+current head and this run may write to the Inbox, follow the withdrawal steps in
+`${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md` before reporting. A head move
+alone is handled by the Console's refresh.
+
+If a prerequisite is unmet, report the blocker and return to the relevant step.
+Pending CI or approvals use the runtime's monitoring procedure and still get a status report.
 
 Report:
 ```
@@ -946,9 +951,8 @@ the `Growth:` line, computed as that section says, its trust rule and error line
 included; from this skill's folder the script is
 `${CLAUDE_SKILL_DIR}/../ship-check/scripts/function-growth.ts`.
 
-At a fresh merge-ready verdict, unless the run is report-only, read and follow the
-posting steps in `${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md` before the
-checkpoint and report.
+At a fresh merge-ready verdict, read `${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md`
+for posting and delivery before the checkpoint and report.
 
 **Run the `checkpoint` skill on EVERY merge-ready verdict when available, except in report-only mode,**
 in a standalone run and in ship-check's Phase 6 alike: after the inbox helper, before
@@ -962,13 +966,8 @@ so the next session reads the PR's current state. It creates the log when the se
 **A merge-ready verdict ends monitoring once its inbox delivery has settled.** The
 user does not want repeated passes while a PR waits for her merge, and the
 prerequisites above already require every bot run on the head to have finished and
-every comment to be answered. Delivery has settled when the helper prints a line
-starting with `posted (` or `already posted (`, when no helper exists, when a live
-lane lead posts READY itself, or when the run is report-only and posts nothing.
-Any other output, such as `post failed`,
-`inbox unreadable` or `cmux unavailable`, is an undelivered notice: the snapshot is
-blocked by it, so keep monitoring and run the helper again on the next pass. Once
-settled, end the report with `Monitoring stopped at merge-ready. A push from this
+every comment to be answered. Once settled, end the report with
+`Monitoring stopped at merge-ready. A push from this
 session, or "check", restarts it.`, then:
 - in Claude Code, arm no `ScheduleWakeup` and end the turn;
 - in Codex, end the turn;

@@ -1,8 +1,9 @@
 # Merge-ready Inbox
 
-In a report-only run, leave the Inbox and session records alone. For an authorized
-run, use the helper only for standard merge-ready notices. A lane lead's READY
-notice follows its own workflow.
+In a report-only run, skip Inbox writes and their checkpoints. Keep the parent
+skill's private security records in every mode. For an authorized run, use the
+helper only for standard merge-ready notices. A lane lead's READY notice follows
+its own workflow.
 
 ## Withdraw before resuming work or reporting a blocker
 
@@ -27,9 +28,9 @@ notice follows its own workflow.
    ```
 
    In Codex, run the helper outside its sandbox, as with `peer.ts mailbox`.
-3. If the helper reports another announced SHA or multiple identities, confirm
-   which notice belongs to the verdict you are withdrawing before selecting it
-   with `--notice-id`.
+3. If the initial lookup reports no match or several matches, confirm which notice
+   belongs to the verdict you are withdrawing. Rerun with both its
+   `--sha <announced SHA>` and `--notice-id '<canonical notice identity>'`.
 4. A line starting with `withdrawn (`, `already-withdrawn (` or
    `withdrawal confirmed in the owner Inbox (` confirms withdrawal of the printed
    identity. If the configured owner, current native proof or supported route is
@@ -38,6 +39,8 @@ notice follows its own workflow.
    available and record the repository, PR, announced SHA, printed identity and result.
 
 ## Post after a fresh merge-ready verdict
+
+Only runs authorized to post use this command.
 
 **Post EVERY merge-ready verdict to the user's inbox, never to chat alone,** in a
 standalone run and in ship-check's Phase 6 alike: the user finds the PRs to merge
@@ -54,8 +57,10 @@ bun ~/.agents/scripts/peer-messaging/notify-merge-ready.ts --repo <owner/name> -
   review covers this commit.
 - With only known-flaky or unrelated CI failures, add
   `--unrelated-failures "<check names>"`.
-- Run it on every merge-ready pass: it posts once per commit and prints
-  `already posted` afterwards, and a pass after an uncertain send settles it.
+- Run it on every eligible merge-ready pass. The helper prints `already posted`
+  for an existing active notice for the commit. After an uncertain send, the next
+  eligible pass checks the Inbox for the notice. Stop only when delivery settles
+  as Step 5 requires.
 - Codex runs it outside its sandbox, as it does `cmux`.
 
 Report the `posted (<id>)` or `already posted (<id>)` result and, when present,
@@ -63,3 +68,12 @@ record the canonical JSON from the separate `notice identity:` line. A read mark
 including an automatic mark after a GitHub refresh, still suppresses a duplicate.
 Explicit withdrawal allows a new notice at the same SHA. Run Steps 2–5 and reach
 a fresh merge-ready verdict before announcing again.
+
+## Determine whether delivery settled
+
+Delivery has settled when the helper prints a line
+starting with `posted (` or `already posted (`, when no helper exists, when a live
+lane lead posts READY itself, or when the run is report-only and posts nothing.
+Any other output, such as `post failed`,
+`inbox unreadable` or `cmux unavailable`, is an undelivered notice: the snapshot is
+blocked by it, so keep monitoring and run the helper again on the next pass.
