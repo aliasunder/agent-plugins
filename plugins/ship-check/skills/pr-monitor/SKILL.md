@@ -24,9 +24,10 @@ the prerequisites fail and you must go back.
 This skill evaluates, replies to, and resolves bot review threads (qodo,
 CodeRabbit) as part of the authorized workflow. When ship-check carries `--report`,
 or its orchestrator's own model is outside Anthropic and OpenAI, evaluate and report
-only: do not edit, commit, push, reply, resolve, or post PR comments. Preserve that
-restriction in every wake prompt. Keep unfixed security findings and attack
-details in private session records (session logs or private notes) in every mode. This overrides this
+only: do not edit, commit, push, reply, resolve, post PR comments, or write Inbox
+notices or their checkpoints. Preserve that restriction in every wake prompt.
+Keep unfixed security findings and attack details in private session records
+(session logs or private notes) in every mode. This overrides this
 skill's public replies and non-thread finding instructions; public output carries
 only coverage and safe change/test descriptions.
 
@@ -218,6 +219,8 @@ independent of this PR; no merge" (`<n>` from `git rev-list --count HEAD..origin
   check and any live test for nothing new.
 - Right: a `CLEAN` PR whose files don't overlap the new base commits stays at its head.
 
+Before a needed base merge on a formerly merge-ready PR, follow the withdrawal
+steps in `${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md` when this run may edit.
 When a merge is needed, merge the base into the PR branch (never rebase: a merge
 needs no force push and keeps every commit ID), push, and run Step 4's follow-up
 check for that push. Three exceptions:
@@ -243,6 +246,10 @@ When the run's permitted operations are report only (a `--report` run, or a
 ship-check whose orchestrator's own model is outside Anthropic and OpenAI), this
 step edits, pushes, replies and resolves nothing and lists each fix as a
 recommendation with its exact change.
+
+Before the first local edit on a formerly merge-ready PR, read and follow the
+withdrawal steps in `${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md`. Skip
+withdrawal in report-only runs.
 
 A user's hold on PR changes ("no PR updates", "only fix high-priority bot comments")
 stops commits, pushes and other description edits; it NEVER stops this step's replies
@@ -907,7 +914,10 @@ If `ScheduleWakeup` genuinely errors in Claude Code (tool not found, permission 
   gap and stops.
 
 If any prerequisite is not met, report a blocked status snapshot and return to the
-relevant step. Pending CI or approvals use the runtime's monitoring procedure;
+relevant step. Before reporting a blocker that invalidates a prior merge-ready
+verdict, read and follow the withdrawal steps in
+`${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md`. Skip withdrawal in report-only
+runs. Pending CI or approvals use the runtime's monitoring procedure;
 they do not prevent a status report.
 
 Report:
@@ -936,29 +946,15 @@ the `Growth:` line, computed as that section says, its trust rule and error line
 included; from this skill's folder the script is
 `${CLAUDE_SKILL_DIR}/../ship-check/scripts/function-growth.ts`.
 
-**Post EVERY merge-ready verdict to the user's inbox, never to chat alone,** in a
-standalone run and in ship-check's Phase 6 alike: the user finds the PRs to merge
-there. On the verdict (in Phase 6, once the pre-merge delta review covers the current
-head), run the user's local helper if it exists and put its output line in the report:
+At a fresh merge-ready verdict, unless the run is report-only, read and follow the
+posting steps in `${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md` before the
+checkpoint and report.
 
-```sh
-bun ~/.agents/scripts/peer-messaging/notify-merge-ready.ts --repo <owner/name> --pr <number> --sha <head SHA>
-```
-
-- A lane worker adds `--lead <address>` with the lead's address from its kickoff;
-  the helper posts nothing while that lead is live, because the lead posts READY.
-- In ship-check's Phase 6 only, add `--ship-check`: the notice then says the full
-  review covers this commit.
-- With only known-flaky or unrelated CI failures, add
-  `--unrelated-failures "<check names>"`.
-- Run it on every merge-ready pass: it posts once per commit and prints
-  `already posted` afterwards, and a pass after an uncertain send settles it.
-- Codex runs it outside its sandbox, as it does `cmux`.
-
-**Run the `checkpoint` skill on EVERY merge-ready verdict, when it is available,**
+**Run the `checkpoint` skill on EVERY merge-ready verdict when available, except in report-only mode,**
 in a standalone run and in ship-check's Phase 6 alike: after the inbox helper, before
-the report. It records the merge-ready head, the helper's result and the merge still
-waiting on the maintainer in this session's log, its history row and the PR's card,
+the report. It records the merge-ready head, the exact notice identity when printed,
+the helper's result and the merge still waiting on the maintainer in this session's
+log, its history row and the PR's card,
 so the next session reads the PR's current state. It creates the log when the session has none.
 - Wrong: editing the session log's sections by hand before the verdict, so the
   skill's card reconciliation never runs. Right: run `checkpoint` itself.
@@ -966,9 +962,10 @@ so the next session reads the PR's current state. It creates the log when the se
 **A merge-ready verdict ends monitoring once its inbox delivery has settled.** The
 user does not want repeated passes while a PR waits for her merge, and the
 prerequisites above already require every bot run on the head to have finished and
-every comment to be answered. Delivery has settled when the helper printed `posted` or `already
-posted`, when no helper exists, when a live lane lead posts READY itself, or when the
-run is report-only and posts nothing. Any other output, such as `post failed`,
+every comment to be answered. Delivery has settled when the helper prints a line
+starting with `posted (` or `already posted (`, when no helper exists, when a live
+lane lead posts READY itself, or when the run is report-only and posts nothing.
+Any other output, such as `post failed`,
 `inbox unreadable` or `cmux unavailable`, is an undelivered notice: the snapshot is
 blocked by it, so keep monitoring and run the helper again on the next pass. Once
 settled, end the report with `Monitoring stopped at merge-ready. A push from this
