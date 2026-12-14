@@ -59,8 +59,8 @@ bun ~/.agents/scripts/peer-messaging/notify-merge-ready.ts --repo <owner/name> -
   `--unrelated-failures "<check names>"`.
 - Run it on every eligible merge-ready pass. The helper prints `already posted`
   for an existing active notice for the commit. After an uncertain send, the next
-  eligible pass checks the Inbox for the notice. Stop only when delivery settles
-  as Step 5 requires.
+  eligible pass checks the Inbox for the notice. Use the delivery outcomes below
+  to report whether delivery settled.
 - Codex runs it outside its sandbox, as it does `cmux`.
 
 Report the `posted (<id>)` or `already posted (<id>)` result and, when present,
@@ -71,9 +71,15 @@ a fresh merge-ready verdict before announcing again.
 
 ## Determine whether delivery settled
 
+Step 5 ends monitoring once a merge-ready verdict's delivery has settled. The
+user does not want repeated passes while a PR waits for her merge, and the
+merge-ready prerequisites already require every bot run on the head to have
+finished and every comment to be answered.
+
 Delivery has settled when the helper prints a line
 starting with `posted (` or `already posted (`, when no helper exists, when a live
 lane lead posts READY itself, or when the run is report-only and posts nothing.
-Any other output, such as `post failed`,
-`inbox unreadable` or `cmux unavailable`, is an undelivered notice: the snapshot is
-blocked by it, so keep monitoring and run the helper again on the next pass.
+Report other output, such as `post failed`, `inbox unreadable` or
+`cmux unavailable`, as undelivered and mark the snapshot blocked. Follow the
+parent skill's monitoring and stop rules. If the run continues, retry on its next
+eligible pass.

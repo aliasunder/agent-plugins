@@ -920,7 +920,8 @@ If `ScheduleWakeup` genuinely errors in Claude Code (tool not found, permission 
 **Blocked verdict withdrawal:** If a blocker invalidates a prior notice for the
 current head and this run may write to the Inbox, follow the withdrawal steps in
 `${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md` before reporting. A head move
-alone is handled by the Console's refresh.
+alone leaves the earlier verdict in history. On a configured Console, a PR refresh
+marks its notice read.
 
 If a prerequisite is unmet, report the blocker and return to the relevant step.
 Pending CI or approvals use the runtime's monitoring procedure and still get a status report.
@@ -963,10 +964,8 @@ so the next session reads the PR's current state. It creates the log when the se
 - Wrong: editing the session log's sections by hand before the verdict, so the
   skill's card reconciliation never runs. Right: run `checkpoint` itself.
 
-**A merge-ready verdict ends monitoring once its inbox delivery has settled.** The
-user does not want repeated passes while a PR waits for her merge, and the
-prerequisites above already require every bot run on the head to have finished and
-every comment to be answered. Once settled, end the report with
+**A merge-ready verdict ends monitoring once its inbox delivery has settled.**
+Once settled, end the report with
 `Monitoring stopped at merge-ready. A push from this
 session, or "check", restarts it.`, then:
 - in Claude Code, arm no `ScheduleWakeup` and end the turn;
