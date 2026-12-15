@@ -60,7 +60,7 @@ bun ~/.agents/scripts/peer-messaging/notify-merge-ready.ts --repo <owner/name> -
   non-empty reason. Before the first held post, confirm the configured owner has
   loaded the parser revision that supports hold; source checkout alone is not
   adoption. If unconfirmed, report delivery blocked.
-- The held text is `READY FOR REVIEW — on hold: <reason> — PR #<n> in <repo> at <sha>: <same evidence>, every review finding answered.` It omits `Merging is yours.`
+- The held text is `READY-FOR-REVIEW (merge on hold) — PR #<n> in <repo> at <sha>: <same evidence>, every review finding answered. Hold: <reason>`. It omits `Merging is yours.`
 - In ship-check's Phase 6 only, add `--ship-check`: the notice then says the full
   review covers this commit.
 - With only known-flaky or unrelated CI failures, add
