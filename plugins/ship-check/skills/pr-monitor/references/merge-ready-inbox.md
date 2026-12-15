@@ -2,8 +2,8 @@
 
 In a report-only run, skip Inbox writes and their checkpoints. Keep the parent
 skill's private security records in every mode. For an authorized run, use the
-helper only for standard merge-ready notices. A lane lead's READY notice follows
-its own workflow.
+helper for standard readiness notices, including held verdicts. Each card's owning
+session posts its own notice; a queue coordinator does not replace it.
 
 ## Withdraw before resuming work or reporting a blocker
 
@@ -38,11 +38,16 @@ its own workflow.
    incomplete. Continue work already authorized on the PR. Run `checkpoint` when
    available and record the repository, PR, announced SHA, printed identity and result.
 
-## Post after a fresh merge-ready verdict
+For a new, changed or lifted hold, withdraw the old notice by its canonical identity
+before posting a replacement. If withdrawal is uncertain, retain the exact-ID recovery
+above and do not post a competing row. After confirmed withdrawal, run Steps 2–5
+and reach a fresh verdict before posting.
+
+## Post after a fresh readiness verdict
 
 Only runs authorized to post use this command.
 
-**Post EVERY merge-ready verdict to the user's inbox, never to chat alone,** in a
+**Post EVERY merge-ready or held verdict to the user's inbox, never to chat alone,** in a
 standalone run and in ship-check's Phase 6 alike: the user finds the PRs to merge
 there. On the verdict (in Phase 6, once the pre-merge delta review covers the current
 head), run the user's local helper if it exists and put its output line in the report:
@@ -51,14 +56,17 @@ head), run the user's local helper if it exists and put its output line in the r
 bun ~/.agents/scripts/peer-messaging/notify-merge-ready.ts --repo <owner/name> --pr <number> --sha <head SHA>
 ```
 
-- A lane worker adds `--lead <address>` with the lead's address from its kickoff;
-  the helper posts nothing while that lead is live, because the lead posts READY.
+- For a held verdict, add `--hold "<reason>"`. The helper accepts a normalized,
+  non-empty reason. Before the first held post, confirm the configured owner has
+  loaded the parser revision that supports hold; source checkout alone is not
+  adoption. If unconfirmed, report delivery blocked.
+- The held text is `READY FOR REVIEW — on hold: <reason> — PR #<n> in <repo> at <sha>: <same evidence>, every review finding answered.` It omits `Merging is yours.`
 - In ship-check's Phase 6 only, add `--ship-check`: the notice then says the full
   review covers this commit.
 - With only known-flaky or unrelated CI failures, add
   `--unrelated-failures "<check names>"`.
-- Run it on every eligible merge-ready pass. The helper prints `already posted`
-  for an existing active notice for the commit. After an uncertain send, the next
+- Run it on every eligible readiness pass. The helper prints `already posted`
+  only for an existing active notice for the repo, PR and SHA with the same hold. After an uncertain send, the next
   eligible pass checks the Inbox for the notice. Use the delivery outcomes below
   to report whether delivery settled.
 - Codex runs it outside its sandbox, as it does `cmux`.
@@ -66,20 +74,24 @@ bun ~/.agents/scripts/peer-messaging/notify-merge-ready.ts --repo <owner/name> -
 Report the `posted (<id>)` or `already posted (<id>)` result and, when present,
 record the canonical JSON from the separate `notice identity:` line. A read mark,
 including an automatic mark after a GitHub refresh, still suppresses a duplicate.
-Explicit withdrawal allows a new notice at the same SHA. Run Steps 2–5 and reach
-a fresh merge-ready verdict before announcing again.
+If the helper prints `existing notice differs (<id>); withdraw it before posting
+the new verdict`, it exits nonzero; this is not settled delivery. Record the notice
+identity when available, withdraw that exact identity, and follow the fresh verdict
+procedure above. Explicit withdrawal allows a new notice at the same SHA. Run Steps 2–5 and reach
+a fresh readiness verdict before announcing again.
 
 ## Determine whether delivery settled
 
-Step 5 ends monitoring once a merge-ready verdict's delivery has settled. The
+Step 5 ends monitoring once either readiness verdict's delivery has settled. The
 user does not want repeated passes while a PR waits for her merge, and the
 merge-ready prerequisites already require every bot run on the head to have
 finished and every comment to be answered.
 
-Delivery has settled when the helper prints a line
-starting with `posted (` or `already posted (`, when no helper exists, when a live
-lane lead posts READY itself, or when the run is report-only and posts nothing.
-Report other output, such as `post failed`, `inbox unreadable` or
-`cmux unavailable`, as undelivered and mark the snapshot blocked. Follow the
+Delivery has settled when the helper exits 0 and prints a line
+starting with `posted (` or `already posted (`, when no helper exists, or when the
+run is report-only and posts nothing.
+A nonzero exit, including `ownership not confirmed`, is undelivered even when
+the first line says `already posted`. Report `post failed`, `inbox unreadable` or
+`cmux unavailable` as undelivered and mark the snapshot blocked. Follow the
 parent skill's monitoring and stop rules. If the run continues, retry on its next
 eligible pass.

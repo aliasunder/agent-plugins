@@ -47,7 +47,7 @@ Docs review (conditional): ship-check:docs-reviewer
 Security audit (conditional): ship-check:security-auditor
                                           -> complete affected access/data paths, private findings, before the one push
 Push the fixes (orchestrator)             -> one push carrying every phase's commits
-Phase 6: pr-monitor (inline)              -> CI status, bot comment resolution, loop until merge-ready, stopped, merged or closed
+Phase 6: pr-monitor (inline)              -> CI status, bot comment resolution, loop until a readiness verdict settles, stopped, merged or closed
 Verification (conditional, orchestrator) -> the project's live test, run inside Phase 6 before its first merge-ready verdict,
                                           only when CLAUDE.local.md has a verification profile and the PR changes paths it lists
 ```
@@ -2172,11 +2172,7 @@ any mode and the step in default mode.
    Phase 6, so they run steps 1 to 3 after the tool-definition review, before the
    summary; `--report` with a PR runs them at Phase 6's usual point. In any mode, a
    fork PR (`isCrossRepository`) → `needs the maintainer's live test`.
-5. **Deploy and probe** (default mode). In a worker the `lane-conductor` skill started:
-   report `LANE <X> INSTANCE REQUEST`, wait for the grant, run 5b and 5d-5h (the
-   return as the kickoff says), then `LANE <X> VERIFIED HEAD <sha>` or
-   `LANE <X> VERIFY FAILED`; the lead owns the hold note, confirm-test and the
-   behind-main assessment. Otherwise post the stage plan, then:
+5. **Deploy and probe** (default mode). Post the stage plan, then:
    - a. Behind main: the gate script with `--from <headRefOid> --to origin/<base-branch>`; empty
      or exempt → continue; otherwise the note's "Behind main" section decides. That
      section merges `origin/<base-branch>` only on a conflict (`DIRTY`), a required up-to-date
@@ -2262,7 +2258,7 @@ Phase 6 starts from PHASE6_START_HEAD. Complete pr-monitor's Step 4 follow-up ch
 the push was skipped. A successful push here counts as a push made during
 pr-monitor's run.
 
-### Phase 6: PR Monitor (inline — ends at merge-ready)
+### Phase 6: PR Monitor (inline — ends at a settled readiness verdict)
 
 **Skip this phase entirely in comment mode.** The pipeline is reviewing a PR it isn't
 responsible for — there are no pushed fixes to monitor, no bot comments to resolve, and
@@ -2280,9 +2276,10 @@ and OpenAI ("Dispatch mode"), Phase 6 checks and reports only: no edits, commits
 pushes, replies, thread resolutions, PR comments, or merge-ready inbox posts. This
 restriction overrides the action instructions below and in pr-monitor.
 
-**Phase 6 ends at merge-ready, not when Phases 1-5 do.** Phases 1-5 are "complete and
+**Phase 6 ends at a settled readiness verdict, not when Phases 1-5 do.** Phases 1-5 are "complete and
 move on" steps. Phase 6 is a monitoring loop that outlives the pipeline: it runs until
-pr-monitor's Step 5 verdict is merge-ready with its inbox delivery settled, the user
+pr-monitor's Step 5 verdict is either merge-ready or ready for review — on hold,
+and its inbox delivery has settled; the user
 says stop, or the PR merges or closes. A blocked verdict keeps it running.
 
 **Invoke the pr-monitor skill** (call the Skill tool with `skill: "pr-monitor"`) and
@@ -2300,8 +2297,8 @@ follow ALL steps through Step 5, including:
   In OpenCode, follow pr-monitor's **OpenCode loop scheduling** procedure for the
   post-push wake, adaptive intervals and exact loop ownership. End the OpenCode
   turn after arming so its timer can resume the same inline session.
-- **Step 5**: Keep monitoring while the verdict is blocked; stop once it is
-  merge-ready with its inbox delivery settled
+- **Step 5**: Keep monitoring while the verdict is blocked; stop once either a
+  merge-ready or held verdict has its inbox delivery settled
 
 As part of this phase, the primary agent also ensures PR visibility for non-inline
 findings: except private security findings, any deferred finding or beyond-diff
@@ -2347,10 +2344,10 @@ Ship check complete:
 - Verification: <ran at <headRefOid> (image <digest>, run <id>) | local probes at <headRefOid> | current (<headRefOid>) | stale since <Head> | no profile | profile unreadable | no artifact change | exempt (<classes>) | artifact change (<n> files) | local change (<n> files) | needs the maintainer's live test | blocked (<reason>) | skipped | not selected>
 - Triage:       N flagged findings triaged across all phases — M fixed, J dismissed, K deferred (L pre-existing gaps, U unevidenced or low-cost)
 - Pushed:       <head SHA from "Push the fixes", or "not pushed: <reason>">
-- PR Monitor:   CI status, N bot comments resolved
+- PR Monitor:   CI status, N bot comments resolved; <merge-ready | ready for review — on hold: reason | blocked>; Inbox result and exact notice identity when available
 - Deferred:     <list each with flag category, or "none">
 - Dismissed:    N across phases — includes fresh-eyes pauses code-quality dismissed and proof-of-dismissal lines from each phase (or "none")
-- Verdict:      ship / ship-with-minor-fixes / needs-changes
+- Verdict:      ship / ship-with-minor-fixes / needs-changes / ready for review — on hold: <reason>
 ```
 
 The `Prose:` line's counts add up: A + R + D + H + F equals N, the sum of P on
@@ -2444,7 +2441,7 @@ decided, except:
   HEAD): inter-phase triage step 5 listed it, and such a run asks nothing.
 
 After outputting this report, **continue the Phase 6 monitoring loop while the verdict
-is blocked**; a merge-ready verdict with its inbox delivery settled ends Phase 6, as
+is blocked**; either a merge-ready or held verdict with its inbox delivery settled ends Phase 6, as
 pr-monitor's Step 5 says.
 
 ### Comment mode

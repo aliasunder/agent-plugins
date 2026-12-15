@@ -741,7 +741,7 @@ restore stale state. Check actual tool output and the list before reporting succ
 **Stopping and one-shot runs:**
 
 - User stop or a merged/closed PR stops only this run's identified loop.
-- A merge-ready snapshot whose inbox delivery has settled (Step 5) also stops only this
+- A merge-ready or held snapshot whose inbox delivery has settled (Step 5) also stops only this
   run's identified loop. A blocked snapshot keeps it armed.
 - A one-shot invocation arms no continuous loop. If it pushes a fix, use a temporary
   `3m` follow-up with `mode=one-shot-follow-up`. Stop that loop at the start of its
@@ -767,7 +767,7 @@ seconds. A sleep interrupted by new user input is steering, not a stop request;
 respond and resume monitoring unless the user says to stop. Count the elapsed
 time reported by each sleep, not its requested duration. Then re-run Step 2
 in full. **Do not end the turn with a final response while the verdict is blocked**
-— that stops the timed checks. A merge-ready verdict whose inbox delivery has
+— that stops the timed checks. A merge-ready or held verdict whose inbox delivery has
 settled (Step 5) ends monitoring, so end the turn then. If `clock.sleep` is also unavailable, run Step 2
 immediately and say that continuous monitoring cannot run in this session;
 never claim a background check was scheduled.
@@ -791,7 +791,7 @@ If `ScheduleWakeup` genuinely errors in Claude Code (tool not found, permission 
 
 ## Step 5: Final report
 
-**Merge-ready prerequisites -- ALL must be true before that verdict:**
+**Readiness prerequisites -- ALL must be true before either verdict:**
 - All CI checks passing (or only known-flaky / unrelated failures); a check queued or
   in progress on the head is not passing
 - No missing required approvals or merge conflicts; mergeability is known
@@ -917,6 +917,20 @@ If `ScheduleWakeup` genuinely errors in Claude Code (tool not found, permission 
   "Verification (conditional)" section in default mode; a `--report` run reports the
   gap and stops.
 
+After all readiness prerequisites pass, a merge hold changes the verdict to
+`ready for review — on hold: <reason>` (a held verdict). A hold waives no prerequisite.
+
+- **User hold:** a hold stated in user context persists until the user explicitly
+  lifts it; green CI never lifts it.
+- **Body warning:** a PR body opening with a do-not-merge warning holds the verdict
+  until the warning is confirmed removed and no user hold remains.
+- **Unchanged hold:** reuse the reason verbatim from the existing notice or checkpoint.
+
+For a new, changed or lifted hold, follow the Inbox reference's withdrawal and fresh
+verdict procedure before replacing an existing notice. Add `--hold "<reason>"` to a
+held notice; after the hold lifts, post the plain notice without `--hold`.
+Report-only runs write no notices.
+
 **Blocked verdict withdrawal:** If a blocker invalidates a prior notice for the
 current head and this run may write to the Inbox, follow the withdrawal steps in
 `${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md` before reporting. A head move
@@ -943,7 +957,8 @@ PR #<number> status:
 - Tool Definitions: <the ship-check skill's "Tool Definitions:" line, when the Tool text entry ran a review>
 - Docs review: <the ship-check skill's "Docs review:" line, when the Docs text entry ran a review>
 - Security audit: <the ship-check skill's coverage state; this chat report only, never posted>
-- Verdict: merge-ready / blocked by [specific blocker]
+- Verdict: merge-ready / ready for review — on hold: <reason> / blocked by [specific blocker]
+- Inbox: <helper result and exact notice identity when available; hold reason when held>
 ```
 
 The `Docs:` line is the one ship-check's Reporting section defines, computed the same
@@ -952,29 +967,29 @@ the `Growth:` line, computed as that section says, its trust rule and error line
 included; from this skill's folder the script is
 `${CLAUDE_SKILL_DIR}/../ship-check/scripts/function-growth.ts`.
 
-At a fresh merge-ready verdict, read `${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md`
+At a fresh merge-ready or held verdict, read `${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md`
 for posting and delivery before the checkpoint and report.
 
-**Run the `checkpoint` skill on EVERY merge-ready verdict when available, except in report-only mode,**
+**Run the `checkpoint` skill on EVERY merge-ready or held verdict when available, except in report-only mode,**
 in a standalone run and in ship-check's Phase 6 alike: after the inbox helper, before
 the report. It records the merge-ready head, the exact notice identity when printed,
-the helper's result and the merge still waiting on the maintainer in this session's
+the helper's result, exact verdict and hold reason when held, and the merge still waiting on the maintainer in this session's
 log, its history row and the PR's card,
 so the next session reads the PR's current state. It creates the log when the session has none.
 - Wrong: editing the session log's sections by hand before the verdict, so the
   skill's card reconciliation never runs. Right: run `checkpoint` itself.
 
-**A merge-ready verdict ends monitoring once its inbox delivery has settled.**
+**Either readiness verdict ends monitoring once its inbox delivery has settled.**
 Once settled, end the report with
-`Monitoring stopped at merge-ready. A push from this
-session, or "check", restarts it.`, then:
+`Monitoring stopped at merge-ready. A push from this session, or "check", restarts it.`
+For a held verdict, instead end with `Monitoring stopped at ready for review — on hold: <reason>. A push from this session, "hold lifted", or "check" restarts it.`, then:
 - in Claude Code, arm no `ScheduleWakeup` and end the turn;
 - in Codex, end the turn;
 - in OpenCode, stop this run's identified loop (**OpenCode loop scheduling**).
 
 Monitoring restarts when this session pushes again (Step 4 is mandatory after every
-push, and Steps 2 to 5 follow it), when the user asks for a check or invokes
-`/pr-monitor`, or when a lane lead relays new feedback. A merge after the stop is
+push, and Steps 2 to 5 follow it), when the user says the hold is lifted, asks for a check or invokes
+`/pr-monitor`, or when new feedback arrives. A merge after the stop is
 cleaned up when the user says the PR merged or when a later session's `land-task`
 finds it landed.
 
@@ -1005,7 +1020,7 @@ keep monitoring after a blocked Step 5 snapshot — whether invoked via `/loop` 
   a status query that does not include the `reviewThreads` GraphQL call and all three
   2d endpoints, you are narrowing. If new findings, handle via Steps 3-4.
 - **Stop the loop only when:**
-  - The verdict is merge-ready and its inbox delivery has settled (Step 5)
+  - The verdict is merge-ready or ready for review — on hold, and its inbox delivery has settled (Step 5)
   - The user explicitly says stop (or said "check once" / "one-shot" at invocation)
   - The PR is merged or closed
 - **When the PR is merged, run the `land-task` skill (where installed) before
@@ -1014,13 +1029,13 @@ keep monitoring after a blocked Step 5 snapshot — whether invoked via `/loop` 
 - **Never auto-terminate while the verdict is blocked** — not after clean checks with
   a bot run still in progress, not after silence, not because the user hasn't
   responded. The user may be away and expects a blocked PR to keep being watched
-  until it is merge-ready.
+  until a readiness verdict has settled delivery.
 
 ### Pipeline context
 
 When invoked as part of a pipeline (e.g., ship-check Phase 6), the pipeline's other
 phases being complete does NOT mean monitoring is done. Phase 6 outlives the pipeline:
-continue monitoring until the verdict is merge-ready with its delivery settled, the
+continue monitoring until either readiness verdict has its delivery settled, the
 user explicitly says stop, or the PR is merged/closed.
 
 If you feel pressure to "wrap up" because a reporting template exists — a blocked
