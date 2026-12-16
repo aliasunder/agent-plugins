@@ -720,6 +720,8 @@ the pipeline pushes nothing).
    `git diff <reviewed-sha>..HEAD --stat`. An empty or trivial delta (typo-level docs
    edits, lockfile churn) needs no action — state that the delta was checked and its
    commit range.
+   A delta that changes tool text is never trivial, whether or not a tool list is
+   committed.
 3. **Dispatch a delta review when the delta is substantive** — any new or changed
    logic, API shape, config/CI behavior, tests, or restructured docs. Scope the dispatch to
    the delta diff only. In the phase template:
@@ -769,6 +771,32 @@ the pipeline pushes nothing).
    gates decide whether tool text or a document changed. Each tracks its own review
    commit (the tool-review commit that section's step 9 records, the docs-review
    commit the docs section's step 9 records), separate from the reviewed SHA.
+
+   The round question, for both re-reviews, in local runs on a branch too; for the docs
+   re-review read "tool-review commit" as "docs-review commit" and the `Tool Definitions:` line as
+   the `Docs review:` line:
+
+   - **From the second re-review, the user decides whether the round's fixes get
+     another review** (in local mode, from the first; see By mode). Count, in this
+     session, the re-reviews that dispatched a reviewer (a `not dispatched` or
+     reorder-only round is not one; sweep dispatches belong to their round); the
+     first such re-review in a session is round 1. From round 2, after the user's answers
+     to the round's findings and its sweep, when the user accepted at least one fix, ask
+     once: fix and run one more re-review, or fix with no further re-review. When
+     the user accepted no fix, ask nothing and record the round.
+     - With no further re-review, record the fix commit as the tool-review commit
+       when its parent is the round's `HEAD_SHA` (with the round's merge base), so
+       the commit holds only this round's fixes, and add
+       `accepted unreviewed: <tools> at <SHA>` to the summary line. The next
+       verdict check then finds no tool text changed since that commit, and the
+       `Tool Definitions:` line does not hold the verdict.
+     - When the parent differs, record the round's `HEAD_SHA` instead and tell the user
+       the fixes could not skip their review, so the next verdict reviews them.
+     - A later edit to those tools is reviewed as usual. Carry the
+       `accepted unreviewed:` field forward until then, and drop each tool from it
+       once a re-review dispatch reads it.
+     - NEVER offer a task-board card for a re-review finding or fix.
+
 7. **Run the security readiness check** in "Security audit (conditional)" after
    steps 3-6 and their fixes, even when no profile previously triggered. Its
    profile evidence is separate from the general reviewed SHA.
@@ -1334,31 +1362,9 @@ step of the numbered list above and "re-review step N" a step of this list.
    git grep -l '"inputSchema"' OLD_MERGE_BASE -- <every listed path>
    ```
    The gates pass when either set of commands finds a changed tool list.
-- **From the second re-review, the user decides whether the round's fixes get
-  another review** (in local mode, from the first; see By mode). Count, in this
-  session, the re-reviews that dispatched a reviewer (a `not dispatched` or
-  reorder-only round is not one; sweep dispatches belong to their round); the
-  first such re-review in a session is round 1. From round 2, after the user's answers
-  to the round's findings and its sweep, when the user accepted at least one fix, ask
-  once: fix and run one more re-review, or fix with no further re-review. When
-  the user accepted no fix, ask nothing and record the round.
-  - With no further re-review, record the fix commit as the tool-review commit
-    when its parent is the round's `HEAD_SHA` (with the round's merge base), so
-    the commit holds only this round's fixes, and add
-    `accepted unreviewed: <tools> at <SHA>` to the summary line. The next
-    verdict check then finds no tool text changed since that commit, and the
-    `Tool Definitions:` line does not hold the verdict.
-  - When the parent differs, record the round's `HEAD_SHA` instead and tell the user
-    the fixes could not skip their review, so the next verdict reviews them.
-  - A later edit to those tools is reviewed as usual. Carry the
-    `accepted unreviewed:` field forward until then, and drop each tool from it
-    once a re-review dispatch reads it.
-  - NEVER offer a task-board card for a re-review finding or fix.
 - No recorded tool-review commit, or one git cannot find (the gate's `git diff`
   reports a bad object, or the script exits 2 with "not a commit") → run the step in
   full and say so in the summary.
-- In "Pre-merge delta review" step 2, a delta that changes tool text is never
-  trivial.
 
 
 When the gates list a changed tool list, read `${CLAUDE_SKILL_DIR}/references/tool-definition-review.md`
