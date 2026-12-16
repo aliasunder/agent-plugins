@@ -285,7 +285,7 @@ main list for steps 3 to 9 and of `SKILL.md` for steps 1, 2 and 9's record rule.
      per class. Sweep findings NEVER start another sweep in this round.
 7. **Commit and record.** From the second re-review (in local mode, from the
    first), ask the round question (the "From the second re-review, the user
-   decides…" bullet below) after the sweep's answers. Then apply every accepted
+   decides…" bullet, "Pre-merge delta review" step 6 in `SKILL.md`) after the sweep's answers. Then apply every accepted
    fix and commit once. Re-review step 8 records HEAD_SHA, the commit before
    these fixes, so the next re-review reads them; the round question's
    no-further-review answer records the fix commit instead. In the same

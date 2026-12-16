@@ -133,7 +133,7 @@ trailer supplements it with the phase and the agent's actual model, not the
 dispatching session's. The orchestrator uses the same trailer with component
 `design-pass` on a commit that applies only approved design-pass proposals
 ("Design pass" → When it runs), with component `docs-review` on each commit
-of the docs review's triage fixes ("Docs review (conditional)", step 7), and with
+of the docs review's triage fixes (`references/docs-review.md`, step 7), and with
 component `triage` on every other inter-phase triage fix commit, so the docs
 reviewer can tell a fact the pipeline removed from one the author removed.
 
@@ -498,8 +498,8 @@ disposition.
      sibling surfaces and adjacent claims of the same class in the same commit, with
      the regression test for a production bug test-audit reported. Once applied,
      count it as a triage fix (step 6). The tool-definition and docs re-reviews
-     hold a `Fix` instead of applying it ("The re-review", step 5, in each
-     section).
+     hold a `Fix` instead of applying it ("The re-review", step 5, in
+     `references/tool-definition-review.md` and `references/docs-re-review.md`).
    - `Recommended fix` (the fix described, returned when the run may not edit):
      list it under Deferred with the change it describes, and ask nothing about it.
      Never count it as fixed.
@@ -523,17 +523,17 @@ disposition.
      answer when there is one, and act on the new result by its bullet in this list.
 
    Six kinds of finding go to the user without exception:
-   - an unintended tool-text change ("Tool-definition review (conditional)", step 8);
+   - an unintended tool-text change (`references/tool-definition-review.md`, step 8);
    - a broken or removed tool-list file (the same section, step 4);
    - a removed tool the PR title or body (in local mode, the range's commit
      messages) does not mention (the same section, step 4);
    - every tool-definition re-review finding, class-sweep instances included
-     ("The re-review", steps 5 to 7);
+     ("The re-review", steps 5 to 7, in `references/tool-definition-review.md`);
    - every docs re-review finding, and every first-review docs finding whose class
      the user decides: a trim, cut or merge without the project's `- Trims: apply`
      opt-in, a lost
      lead or emphasis, an orphaned section, or a fact the author's own commits
-     dropped ("Docs review (conditional)", step 7). A trim, cut or merge of a passage
+     dropped (`references/docs-review.md`, step 7). A trim, cut or merge of a passage
      `passage-growth.ts` lists is not one of them: you settle it ("Settling a long
      passage");
    - a design-pass proposal that "Design pass", step 5, reserves for the user:
@@ -770,14 +770,15 @@ the pipeline pushes nothing).
    Run both re-reviews even when step 2 of this section found the delta trivial — their own
    gates decide whether tool text or a document changed. Each tracks its own review
    commit (the tool-review commit that section's step 9 records, the docs-review
-   commit the docs section's step 9 records), separate from the reviewed SHA.
+   commit `references/docs-review.md` step 9 records), separate from the reviewed SHA.
 
    The round question, for both re-reviews, in local runs on a branch too; for the docs
    re-review read "tool-review commit" as "docs-review commit" and the `Tool Definitions:` line as
    the `Docs review:` line:
 
    - **From the second re-review, the user decides whether the round's fixes get
-     another review** (in local mode, from the first; see By mode). Count, in this
+     another review** (in local mode, from the first; see By mode in
+     `references/tool-definition-review.md` and `references/docs-review.md`). Count, in this
      session, the re-reviews that dispatched a reviewer (a `not dispatched` or
      reorder-only round is not one; sweep dispatches belong to their round); the
      first such re-review in a session is round 1. From round 2, after the user's answers
@@ -1345,7 +1346,9 @@ Run it whenever the step runs again in this session on the same branch: before
 every merge-ready verdict (see "Pre-merge delta review"), and on any later
 `/ship-check`. From the step's last summary line, take the tool-review commit as
 TOOL_REVIEW_SHA and its merge base as OLD_MERGE_BASE. Below, "main step N" is a
-step of the numbered list above and "re-review step N" a step of this list.
+step of the numbered list above (steps 1 and 2, and step 9's record rule) or of
+`references/tool-definition-review.md` (steps 3 to 9), and "re-review step N" a step of
+this list (steps 1 and 2) or of that file (steps 3 to 8).
 
 1. Recompute MERGE_BASE and HEAD_SHA as in main step 1.
 2. Run main step 2's gates over the branch's edits since the last review:
@@ -1365,7 +1368,6 @@ step of the numbered list above and "re-review step N" a step of this list.
 - No recorded tool-review commit, or one git cannot find (the gate's `git diff`
   reports a bad object, or the script exits 2 with "not a commit") → run the step in
   full and say so in the summary.
-
 
 When the gates list a changed tool list, read `${CLAUDE_SKILL_DIR}/references/tool-definition-review.md`
 in full from its top, again after a compaction, and run "The re-review" from its step 3. When they
@@ -1554,7 +1556,7 @@ new pinned head; reuse unaffected evidence with the inspected delta and reason.
 Security fixes invalidate affected coverage; unrelated polish does not. After a
 round's fixes, one re-audit of the affected profiles at the new head restores
 coverage; a fix inside a capped class records its SHA in the `capped` state
-instead (step 6).
+instead (`references/security-audit.md`, step 6).
 
 Report exactly one coverage state: `audited: <profiles, each SHA and base>`,
 `capped: <class card>, <profile> at <SHA>; fixes since: <SHAs or none>`,
@@ -1614,7 +1616,8 @@ any mode and the step in default mode.
    reason says "judge the hunk" may be recorded as `exempt (comment, judged)` only when
    `Exempt:` lists `comment` and every changed line is plainly a comment, and never when a shebang, a parser
    directive (`# syntax=`) or a `#` inside a word changed; deploy when unsure.
-   `local change` runs steps 3 and 4, then step 6 in place of step 5.
+   `local change` runs steps 3 and 4, then step 6 in place of step 5
+   (`references/verification.md`).
    A non-zero exit withholds the verdict with the script's error.
 When step 2 reports `artifact change` or `local change`, and again after a compaction, read
 `${CLAUDE_SKILL_DIR}/references/verification.md` in full before step 3; `no artifact change` and
@@ -1842,8 +1845,9 @@ pr-monitor's Step 5 says.
 ### Comment mode
 
 In a `--comment` run, after Phase 5, the design, tool-definition and docs triage and the
-security checkpoint, read `${CLAUDE_SKILL_DIR}/references/comment-mode.md` for the final
-summary's template. No triage or question follows it.
+security checkpoint, read "The final summary" in
+`${CLAUDE_SKILL_DIR}/references/comment-mode.md` for its template. No triage or question
+follows it.
 
 ## Options
 
@@ -1858,11 +1862,11 @@ The user can customize the pipeline:
   By mode); `--skip code-quality` does not skip them
 - `/ship-check --only design-pass` — run one design pass now, on the whole PR
 - `/ship-check --skip tool-definitions` — skip the tool-definition review and its
-  re-review (see "Tool-definition review (conditional)" → By mode)
+  re-review (see By mode in `references/tool-definition-review.md`)
 - `/ship-check --only tool-definitions` — run only the tool-definition review; it
   still dispatches nothing when no tool-list file changed
 - `/ship-check --skip docs-review` — skip the docs review and its re-review (see
-  "Docs review (conditional)" → By mode)
+  By mode in `references/docs-review.md`)
 - `/ship-check --only docs-review` — run only the docs review; it still dispatches
   nothing when no document a person reads changed
 - `/ship-check --skip security-audit` — waive initial/delta audits explicitly; record skipped by request, never audited

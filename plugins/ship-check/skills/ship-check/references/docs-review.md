@@ -83,7 +83,7 @@ below means the folder that holds this `references/` folder.
    |---|---|---|
    | `contradicts code`, `contradicts another document` | A defect | `Fix` when small: at the fact's home and in every copy |
    | `dropped fact`, removed by the pipeline | A defect | `Fix`: restore it at its home |
-   | `dropped fact`, removed by the author | The user decides | Only the author knows whether it was meant, as an unintended tool-text change (the tool-definition step, step 8) |
+   | `dropped fact`, removed by the author | The user decides | Only the author knows whether it was meant, as an unintended tool-text change (`references/tool-definition-review.md`, step 8) |
    | `lost lead or emphasis`, `orphaned section` | The user decides | Restoring a cut or a lead is a design choice on the document |
    | `order`, `second home`, `wrong reader`, `wrong section`, `format`, `generated copy stale` | `complex fix` | The matrix's rows apply; a `wrong reader` move lands in the destination document with a pointer left behind |
    | `trim`, `cut`, `merge` of a passage `passage-growth.ts` lists | You decide | "Settling a long passage", with the reviewer's replacement as the start of your cut |

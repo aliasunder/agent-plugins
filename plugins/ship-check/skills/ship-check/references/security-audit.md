@@ -34,7 +34,7 @@ that skill unless it names this file.
    report separately from the general reviewed SHA. Security fixes invalidate
    affected evidence: apply every triaged fix from a round and commit, then run
    ONE re-audit of the affected profiles at the new head, and run the readiness
-   check below before an unqualified verdict. Newly reported findings never
+   check ("Modes and readiness" in `SKILL.md`) before an unqualified verdict. Newly reported findings never
    invalidate coverage; fixes do. A finding the auditor marks as the uncovered
    half of a known card stays in the ranked table and goes through triage like
    any other; triage records it on that card.
@@ -49,6 +49,6 @@ that skill unless it names this file.
    run one covering re-audit of the affected profiles whose dispatch names the
    class card in `Known cards:`; card the class with what a bounded fix would
    need; start no further audit round for that mechanism. Coverage then reads
-   `capped` (below). A later fix inside the carded class records its SHA in that
+   `capped` ("Modes and readiness" in `SKILL.md`). A later fix inside the carded class records its SHA in that
    state and starts no round; a fix outside the class re-audits its affected
-   profile as the readiness rule says.
+   profile as the readiness rule in "Modes and readiness" (`SKILL.md`) says.

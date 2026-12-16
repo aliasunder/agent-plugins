@@ -39,8 +39,8 @@ The steps of the docs review's re-review, which "Docs review (conditional)" → 
 6. **Commit and record.** When By mode's Round question column says so, ask
    the round question after the user's answers to this round's findings: the
    "From the second re-review, the user decides whether the round's fixes get
-   another review" bullet in "Tool-definition review (conditional)" → The
-   re-review, read with "docs-review commit" for "tool-review commit" and
+   another review" bullet in "Pre-merge delta review", step 6, read with
+   "docs-review commit" for "tool-review commit" and
    `accepted unreviewed: <documents> at <SHA>` in this step's summary line.
    Then apply every accepted fix and commit once, beside the two commits a long
    passage takes, and run main step 8's post-fix check on the result. For that

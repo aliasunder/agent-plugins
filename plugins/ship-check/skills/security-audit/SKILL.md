@@ -161,7 +161,7 @@ Scratch: <this auditor's probe directory path from step 2>
 Known advisories:
 <one line per advisory: GHSA ID | state | severity | summary, or the error text from step 3>
 Known cards:
-<one line per card: ^block-id — description, or "none"; a class card a cap recorded (ship-check's Security audit step 6) is one of them>
+<one line per card: ^block-id — description, or "none"; a class card a cap recorded (ship-check's `references/security-audit.md`, step 6) is one of them>
 Project context: <supplied security contracts, grants and known-issue details | none supplied; describe the surface, never a search for the next case of a mechanism already reported or carded>
 Other auditor's scope: <other profile and selected surface | no parallel auditor; unaudited: other profile and surfaces>
 Audit your profile of this repository per your preloaded repo-security-review skill.
