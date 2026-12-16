@@ -116,8 +116,15 @@ needs to the comma-separated list, such as `Bash(git *)`.
   whatever the prompt asks for. Turn off pushing in that clone first:
   `git remote set-url --push origin no-push`.
 
-The maintainer runs this command through a launcher described in her local
-instructions, which saves the report and reports an outcome status.
+The maintainer's local instructions describe maintained launchers that save a
+report and an outcome status. These additional reviewer slots require Bun:
+
+| Launcher form | Checkout behavior |
+| --- | --- |
+| `codex-headless.ts --plugin-checkout <checkout>/plugins/ship-check` | The prompt dispatches a named reviewer, whose generated role preloads the draft skills |
+| `opencode-headless.ts --plugin-checkout <checkout>/plugins/ship-check --agent ship-check--<reviewer>` | The child loads draft skills and the selected existing reviewer's body |
+
+Both support the maintained ship-check and plan-check reviewers and preserve native hooks and permissions. Verify checkout provenance in the saved evidence.
 
 Before adding a review phase or a reviewer for a class of miss, edit the existing
 reviewer's instructions with the fix that would make it catch the miss, then run
