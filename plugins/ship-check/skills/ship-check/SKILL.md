@@ -1556,54 +1556,10 @@ code too. Record inspected scope and reason when no profile applies. Apply the
 mode rules below before launching any auditor; skipped or unselected audits do
 not dispatch.
 
-#### Pin, dispatch and triage
-
-1. Record full `REVIEW_BASE` and `HEAD` SHAs and inspect `git status --porcelain`.
-   Relevant uncommitted source cannot be covered by committed HEAD. Mark the audit
-   `blocked` with the paths and next action (pin those changes in a commit); NEVER
-   commit automatically in comment/report mode or imply HEAD covers dirty files.
-2. Read the bundled security-audit skill's Dispatcher guidance and steps 2-3.
-   Use this review's pinned HEAD instead of its standalone default branch.
-   Create one clean detached checkout and one scratch directory PER auditor (one
-   per selected profile, plus each second auditor the guidance names), verifying
-   each SHA and clean status before dispatch. Separate
-   checkouts isolate dependency installs as well as probes. Collect known
-   advisories/cards once per run and record lookup failures with their error text.
-3. Dispatch one fresh `ship-check:security-auditor` per selected profile
-   (`ship-check--security-auditor` in OpenCode), plus any second auditor, through
-   the route the Dispatcher guidance resolves, with every field from the bundled
-   dispatch template. Set `Review base:` to REVIEW_BASE and `Selected surface:` to
-   the complete paths/dependencies. With one profile, `Other auditor's scope:` says
-   `no parallel auditor; unaudited: <other profile and surfaces>`.
-4. Merge and spot-check reports as security-audit step 5 says. Triage privately
-   before fixing, following Inter-phase triage within this run's permitted
-   operations. The auditor always reports only. Before Push the fixes, the
-   orchestrator applies permitted fixes and commits without pushing; monitoring
-   routes fixes through pr-monitor's commit/push and follow-up steps. Comment/report runs keep recommendations
-   private and apply nothing. Missing roles, unfinished results or material
-   "Could not check" scope block coverage; name the missing check and next action.
-5. Keep each profile's audit SHA, review base, examined paths/dependencies and
-   report separately from the general reviewed SHA. Security fixes invalidate
-   affected evidence: apply every triaged fix from a round and commit, then run
-   ONE re-audit of the affected profiles at the new head, and run the readiness
-   check below before an unqualified verdict. Newly reported findings never
-   invalidate coverage; fixes do. A finding the auditor marks as the uncovered
-   half of a known card stays in the ranked table and goes through triage like
-   any other; triage records it on that card.
-   Stop owned processes and use security-audit step 8 for EACH checkout. Retain
-   only needed probe evidence, naming its paths in the private record.
-6. **Stop after two one-mechanism rounds.** When two consecutive audit rounds
-   return only new edge cases of one mechanism (findings whose `Where:` lines
-   fall in the same function at the audit SHA and whose `Fix:` lines or fix
-   diffs touch the same guard), the next step is the cap, not another round.
-   Offer it to the user; under a delegated run, decide it with the model guide's
-   advisor and log the consult. Taking the cap means: commit this round's fixes;
-   run one covering re-audit of the affected profiles whose dispatch names the
-   class card in `Known cards:`; card the class with what a bounded fix would
-   need; start no further audit round for that mechanism. Coverage then reads
-   `capped` (below). A later fix inside the carded class records its SHA in that
-   state and starts no round; a fix outside the class re-audits its affected
-   profile as the readiness rule says.
+When a profile is selected, and again after a compaction, read
+`${CLAUDE_SKILL_DIR}/references/security-audit.md` in full ("Pin, dispatch and triage") before
+the first checkout or dispatch. When the runtime left `${CLAUDE_SKILL_DIR}` unreplaced, put the folder this `SKILL.md` was read
+from in its place.
 
 #### Modes and readiness
 
@@ -1690,67 +1646,10 @@ any mode and the step in default mode.
    directive (`# syntax=`) or a `#` inside a word changed; deploy when unsure.
    `local change` runs steps 3 and 4, then step 6 in place of step 5.
    A non-zero exit withholds the verdict with the script's error.
-3. **Current?** Apply pr-monitor Step 5's verification check. Current →
-   `current (<headRefOid>)`, done; otherwise `stale since <Head>` (the evidence's
-   `Head:` SHA), or no evidence yet; both go on to step 4.
-4. **Mode.** In `--report`, `--comment` and local modes, end here with the
-   classification; deploy, ask and write nothing. Comment and local modes have no
-   Phase 6, so they run steps 1 to 3 after the tool-definition review, before the
-   summary; `--report` with a PR runs them at Phase 6's usual point. In any mode, a
-   fork PR (`isCrossRepository`) → `needs the maintainer's live test`.
-5. **Deploy and probe** (default mode). Post the stage plan, then:
-   - a. Behind main: the gate script with `--from <headRefOid> --to origin/<base-branch>`; empty
-     or exempt → continue; otherwise the note's "Behind main" section decides. That
-     section merges `origin/<base-branch>` only on a conflict (`DIRTY`), a required up-to-date
-     branch (`BEHIND`) or a base change the PR depends on; being behind alone is NOT a
-     reason to merge or to deploy again, so with none of the three, continue at the
-     current head. After a merge, the step re-enters once CI, the bots and the delta
-     review have run on the new head, and the same section judges whether the new head
-     needs another deploy or takes a judged `Reuse:` line, written to this session's
-     log (never the PR body); when unsure, deploy.
-   - b. Confirm local HEAD equals `headRefOid`. Take Phase 4's stand-in table; when
-     artifact files changed since the head Phase 4 audited, dispatch
-     `ship-check:test-auditor` with `Stand-in audit:`, the Phase 4 template's
-     `Audit paths:` lines and `Range: <that head>..<headRefOid>`.
-   - c. Reserve the instance per the note's reservation section (peers per the
-     peer-messaging skill, the hold note to the user's mailbox, its waits).
-   - d. Record the live image with the profile's `Confirm:` command and read the before
-     values on it, in a probe subagent that returns outcome rows.
-   - e. Snapshot `gh run list` for each `Workflows:` entry; nothing queued or running →
-     run `Deploy:`, bind the new run and the image to `headRefOid` as the note's
-     "Deploy and binding" section says.
-   - f. Read the after values and probe each audit boundary in the probe subagent; then
-     the note's post-probe re-read. Any other run or any change →
-     `blocked (<what moved>)`, return rule, stop.
-   - g. Write the evidence section the note describes, with a fresh body read, a
-     splice under the profile's `Evidence:` heading and a re-read; no raw output,
-     vault content or container inspect JSON in the body. The PR body is public,
-     so its section carries only `Head: <full SHA>`, the
-     `| Probe | Before | After |` table and the "On the instance" paragraph, and it
-     ends there. Write the internal records to this session's log (the session log
-     the checkpoint skill keeps; run that skill to create the log when the session
-     has none), NEVER the PR body: the `Stand-in audit:` lines
-     (Phase 4's table with each check rewritten as its outcome), any `Reuse:` line
-     and any `Verification skipped at` line.
-     - Wrong: a `Stand-in audit:` block or a `Reuse:` line in the PR body.
-     - Right: the PR section ends at the "On the instance" paragraph, and the
-       session log holds the stand-in audit and any reuse or skipped-retest line.
-   - h. The return rule; tell peers and the mailbox the instance is free.
-
-   When the profile's `Confirm before:` lists a command (`deploy`, `force-deploy`,
-   `body-write`), ask the user before running it. With no `Confirm before:` line,
-   run every command without asking: a clear check (nothing queued, no peer hold,
-   no foreign `:test` build) is the go-ahead, and the user is never a gate on a
-   test deploy. A profile command marked *unverified* stops the step at that
-   command and asks; never run it unasked.
-6. **Local route** (`local change`): no deploy. Probe each `probe locally` row of the
-   stand-in table in a subagent with throwaway local resources, write the PR's
-   evidence section with `Image: none (local probes)`, and write each row's outcome
-   in the note's words (`probed locally`, `read from source`) as the `Stand-in audit:`
-   lines in this session's log, NEVER the PR body (5g's Wrong/Right pair applies).
-   Record a boundary that cannot be probed as `unverified: <why>`, a deferred finding
-   that holds the verdict.
-7. **Report** the `Verification:` line (Reporting).
+When step 2 reports `artifact change` or `local change`, and again after a compaction, read
+`${CLAUDE_SKILL_DIR}/references/verification.md` in full before step 3; `no artifact change` and
+`exempt` end the step here with that summary. When the runtime left `${CLAUDE_SKILL_DIR}` unreplaced, put the folder this `SKILL.md` was read
+from in its place.
 
 ### Push the fixes
 
