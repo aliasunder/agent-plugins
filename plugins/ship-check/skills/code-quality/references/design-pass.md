@@ -70,12 +70,21 @@ in the code uses the skip's words.
 | Did a later mechanism make an earlier one redundant? | The earlier one protects a named case the later one does not |
 | Do several pieces exist to handle one ordering or timing case? Would changing the order make the case impossible, and remove the pieces with it? Propose the reorder and list every piece it removes | An external contract the code or docs name fixes the order |
 | Is one condition set in one place (the server listening, shutdown, a mode) awaited in several modules, each through its own resolver released by its own call? Propose moving the wait into the module that already serializes the work it gates, and list the resolvers, release functions and tracking it removes (observed: three "wait for listen" gates across three files, each a `Promise.withResolvers` released by its own `startPdfPass`, replaced by one hold inside the queue that served the work) | The modules await different conditions, and the code says which |
-| When the project states layering rules or a module structure (AGENTS.md or similar), does each new function sit where they put it? A module that imports a sibling of its own kind, such as one command importing another, breaks a structure that puts shared code in shared modules | The project states neither |
-| Could two mechanisms for one concern be one? | Merging would add an abstraction that removes no existing duplication |
+| When the project states layering rules or a module structure (AGENTS.md or similar), does each new function sit where they put it? A module that imports a sibling of its own kind, such as one command importing another, breaks a structure that puts shared code in shared modules. When code breaks a placement rule the project states, propose the move first; propose changing the rule only when no place fits, flagged `needs design decision` | The project states neither |
+| Could two mechanisms for one concern be one? | Merging would add an abstraction that removes no existing duplication; or the two are supported alternatives the project offers side by side (an older way kept for compatibility, two sign-in kinds, two formats), which the removability question below keeps separable, so a merge that couples them is never proposed. Two internal mechanisms for one job stay mergeable |
 | Is anything left from a superseded approach, or left unused by a removal: dead code, an unused parameter, unreachable branches or catches, stale comments or docs? | A named input or path reaches it |
 | Does each touched document section still serve its document's reader? Judge the section as it stands at HEAD, whatever commit each sentence arrived in: one subject per section, each fact in the one document that owns its mechanism, a length and depth that match its sibling sections, and no sentence whose only reader is the review that asked for it. Code-level detail (a data structure, a log message name, a limit the reader cannot change, a step order) belongs in a code comment or the architecture section that owns the mechanism, never in a README or security document | The document is a reference the reader looks up entry by entry (a settings table, an option or error list) and the change adds its entry in the reference's own format |
-| Does each guard, check, catch and option earn its place? Weigh how often its case occurs and what failing there costs against what the piece costs on every run, whether or not its case occurs | Its case is common in supported use; or failing there loses data, breaks security, gives wrong output that nobody sees, publishes, releases or deletes something that is hard to undo, or leaves the user without the recovery the guard's own message gives, and no other layer already enforces the case. This skip does not cover a piece that, on every run, throws away or repeats work an earlier run already did and could reuse (deletes a cache or index the run then rebuilds in full, recomputes every entry to catch a rare change), to cover a rare case: propose it, naming what failing there costs and what the piece costs on every run. Checking the input the run receives (validating each item, one lookup per call) is not such a piece, however large the input |
+| What is each mechanism the change adds for, in one sentence? If its failure simply stopped the program, the request or the run, which guards, retries, fallbacks and log lines would go with it? Propose the stop and list every piece it removes | Part of the work succeeds without the value or the result the mechanism supplies: a path that accepts a valid caller or completes a job (then the function that needs the value reads it, and its guards stay); refusing, denying or failing is not work going on. Or the failure would lose data, break security, give wrong output that nobody sees, publish, release or delete something that is hard to undo, or leave the user without the recovery the guard's own message gives; a log line that only names the failure is not such a recovery. This skip never covers a value fixed for the life of the process that nothing in the file succeeds without: that value is read once at start, a failed read that stops the start is the proposal, whatever a comment says a throw would cost, and this sentence outranks the guard row's skip |
+| Is one value read, resolved or computed in two places: at start and again per call, or in two functions? Propose the one read, where the mechanism's consumers all see it | The two reads see different values by design, and the code says when |
+| Is one distinction (a kind, a mode, a flag, a shape of record) tested in three or more functions? What does the check stand in for? Look first for a record type whose rows mean different things by kind (an app for one kind, a single sign-in for the other), or a type whose values do, and propose splitting the record or type, with the tests that go | Every row or value of the type means one thing, documented or not, and each test selects behaviour that one meaning requires. A documented difference between the two meanings of one record type never meets this skip |
+| When the change adds a second way of doing something beside an older one (two token paths, two sign-in kinds, two formats), what would removing either touch? Evidence: `git worktree add` a scratch copy under `/tmp` by absolute path, link the project's dependencies (`ln -s <repo>/node_modules <copy>/node_modules`), run the project's type checker once on the unchanged copy and stop if it fails, then delete one way and run it again; count the errors outside the removed way's files and its pass-through wiring, and report the count. A denied setup or a failing baseline is an incomplete experiment, never coupling evidence | The older way is removed in the same change. A count of zero is reported and proposes nothing; a count above zero proposes the move that confines the way, flagged `needs design decision` |
+| Does each guard, check, catch and option earn its place? Weigh how often its case occurs and what failing there costs against what the piece costs on every run, whether or not its case occurs | Its case, the failure the piece handles and not the event during which it runs, is common in supported use; or failing there loses data, breaks security, gives wrong output that nobody sees, publishes, releases or deletes something that is hard to undo, or leaves the user without the recovery the guard's own message gives, and no other layer already enforces the case. This skip does not cover a piece that, on every run, throws away or repeats work an earlier run already did and could reuse (deletes a cache or index the run then rebuilds in full, recomputes every entry to catch a rare change), to cover a rare case: propose it, naming what failing there costs and what the piece costs on every run. Checking the input the run receives (validating each item, one lookup per call) is not such a piece, however large the input |
 | Did the change leave a function harder to change next time? Read each function read procedure step 5 added to the inventory. Judge the function as code: did the change give it a second job, or leave it a sequence a reader cannot hold? When it did, propose moving the behaviour this change added into its own stage or helper, named for what it does | Every listed or read function still does one job a reader can hold, the added behaviour included: a rise in the number alone is never a finding. A lint the function passes through a disable directive is not a skip: the block is measured with directives ignored |
+
+**Precedence between the mechanism question and the guard row:** a piece the mechanism
+question (the first row) proposes to remove is not judged again by the guard row, and a
+piece the guard row's skip keeps is never proposed by the first row, except under that
+row's final sentence, which outranks the guard row's skip.
 
 **The rest of a function already past the budget before the change**, everything
 but the behaviour the change added, is not the growth proposal's business. When the
@@ -116,6 +125,14 @@ through past reviews:
     check at the same boundary already enforces the case, propose the removal
     and name that layer: the skip does not apply, even when an admin can bypass
     the layer.
+- For a distinction the third question found, a proposal that gives it a file, a type
+  or a helper (a `kind` module, an exhaustive switch, a shared `isX` helper) keeps the
+  fault: it means the cause was not asked for. Propose the helper only when the split
+  is impossible. The duplication question's merges are not this case.
+- A comment that merely describes or rationalises the current limit ("holds one value",
+  "only the first caller", "a throw here would be a 500") does not clear the piece;
+  judge the mechanism as if that comment were absent. A contract the docs or the
+  signature state independently of the piece still counts as evidence.
 
 **Pragmatic bar.** In a design pass this bar replaces "Report everything":
 
@@ -124,7 +141,9 @@ through past reviews:
 - A proposal must leave the code or the document smaller or clearer now. A new
   abstraction must remove duplication that exists today. Removing dead code, an
   unused parameter or an option that changes no output always meets this bar,
-  however small. A document proposal names the sentences it cuts, moves or
+  however small. A fix that takes the general form at the same size (a `Map` keyed by
+  the thing cached in place of a single slot keyed by one value) meets it although it
+  removes no lines, because it removes a limit the next caller would hit. A document proposal names the sentences it cuts, moves or
   merges and the document or comment each moved fact goes to.
 - A growth proposal (the growth question's row) is the one proposal that may add a
   stage or helper without removing duplication. It names the function's one
@@ -139,7 +158,9 @@ through past reviews:
 
 | The proposal removes or merges | Flag category |
 | --- | --- |
-| A piece that protects against a case: a guard, check, catch, guard clause or option | `needs design decision`, even when it is also duplication, dead code, or code that existed before the change (say so in the proposal) |
+| A piece that protects against a case: a guard, check, catch, guard clause or option | `needs design decision`, even when it is also duplication, dead code, or code that existed before the change (say so in the proposal); this row wins over every row below |
+| A move that confines one of two supported ways (the removability question) | `needs design decision` |
+| A fix to the general form at the same size, or a move to the place a stated rule requires | `complex fix` |
 | Duplication or dead code with no protective role | `complex fix` |
 | Document text that outgrew its siblings, repeats another document, or carries detail its reader cannot act on | `complex fix` |
 | Code that existed before the change | `pre-existing gap` |
