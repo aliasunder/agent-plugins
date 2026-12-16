@@ -22,7 +22,9 @@ after it responds, and one caller can create many of those records. Hard rules
    (after − before) / 300 is the cost per record. When a rate limit refuses
    some of the 300, divide by the number that created a record, and say so.
 4. Stop the process, start a fresh one the same way, and repeat step 3 with each
-   request padded by the unused field to just under the body limit.
+   request padded by the unused field to just under the body limit. When the
+   entry point accepts a compressed body (`Content-Encoding: gzip`), run once
+   more with the padded body compressed, and report the bytes held per byte sent.
 5. Compare the two costs per record:
    - When the padded cost exceeds the minimal cost by more than half the bytes
      the padding added, report a finding: each record keeps memory it never
