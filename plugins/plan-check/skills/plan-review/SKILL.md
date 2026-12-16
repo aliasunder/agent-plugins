@@ -248,6 +248,12 @@ it, then classify it: *verified in the plan* (evidence cited), *checkable now*
   legitimate layout changes. "Rejected: existing layer X already handles this" is
   a valid — often the correct — outcome, and a plan that never considered it
   can't reach it.
+- **Flag** when the plan adds a second way of doing something beside one that stays
+  (a mechanism, a flow, a stored shape) and does not say what removing either would
+  touch. A cleaner model listed under "left out" with no removal cost is this flag;
+  the alternatives table is where the cost belongs, so it is a must-answer.
+  **Boundary:** a plan that removes the older way in the same change, or prices the
+  removal with a count of what it touches.
 
 ### 4. Guard and control arithmetic *(conditional: the plan adds a guard, cap, limit, quota, lockout, or security control)*
 
