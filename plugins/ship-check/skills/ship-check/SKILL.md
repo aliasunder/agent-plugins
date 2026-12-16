@@ -241,46 +241,10 @@ review-and-comment. Each phase posts findings as inline PR review comments via `
 instead of editing files. Phase 6 (pr-monitor) is skipped entirely — the pipeline is
 reviewing a PR it isn't responsible for.
 
-### Behavior changes
-
-| Aspect | Default mode | Comment mode |
-|--------|-------------|--------------|
-| Findings | Phases commit code fixes and return prose proposals; the orchestrator decides the proposals and pushes | Post as inline PR review comments, prose included |
-| Fresh-eyes (Phase 2) | Pauses flow into code-quality | Pauses flow into code-quality (no change — fresh-eyes never posts) |
-| Phase 6 | Runs (monitoring loop) | Skipped |
-| Phase sequencing | Sequential (each sees prior fixes) | Sequential (each sees prior findings to avoid duplicates) |
-| Test-audit | Writes missing tests | Reports coverage gaps as comments |
-| Design pass | First pass after Phase 5, final pass before the first merge-ready verdict, at most one extra pass offered later; triage may apply small design fixes | First pass only; one PR-level comment with every proposal (see "Design pass"); nothing applied |
-| Tool-definition review | Triage, may fix; re-review before each merge-ready verdict | One PR-level comment with the reviewer reports' Defects and Unintended text changes lists (see "Tool-definition review (conditional)"); no re-review |
-| Docs review | Triage, may fix claims, homes, order and format; you settle each long passage; other trims go to the user; re-review before each merge-ready verdict | One PR-level comment with the reviewer reports' Findings lists (see "Docs review (conditional)"); no re-review |
-| Security audit | Conditional checkpoint after design/tool-definition/docs triage; private triage and fixes before the one push | Same checkpoint, report only; nothing about the audit is posted |
-| Verification | Last in Phase 6 before the first merge-ready verdict; deploys and probes (see "Verification (conditional)") | Gate classification only, in the summary; nothing deployed, asked or written |
-| Inter-phase triage | Runs `triage-finding` on every flagged finding before any fix of its own and before the next phase; fixes what it returns as `Fix` | Evaluates flagged findings, may post additional comments; `triage-finding` asks nothing |
-
-### Dispatch prompt addition
-
-When `--comment` is active, prepend this block to the posting phases' dispatch
-prompts (Phases 1 and 3-5). Phase 2 remains report-only and never posts. The phase
-prompt's `PR #<number>` gives the skills their PR_NUMBER. The design,
-tool-definition and docs passes keep their own report-only dispatches; the
-orchestrator posts their findings.
-
-```
-COMMENT MODE: Do NOT edit any files, commit, or push. Instead, collect all findings
-and post them as a single GitHub PR review with inline comments. Follow the "Comment
-mode" section in your preloaded skill for the gh api template. Skip the API call
-only when you have 0 findings and 0 dismissals; with dismissals alone, post the
-body-only review your skill describes.
-Keep security findings private, including beyond-diff findings, and post nothing
-about the security audit; this overrides the posting rules above.
-Repo: OWNER_REPO
-Append a footer to the review body AND every inline comment body using the
-runtime-specific model label from the Attribution section:
-\n\n---\n*🔍 ship-check · PHASE_NAME · YOUR_MODEL_ID*
-```
-
-In Codex agent mode, put the populated `Attribution model ID` line from the
-Attribution section before this block.
+When `--comment` is active, and again after a compaction, read
+`${CLAUDE_SKILL_DIR}/references/comment-mode.md` in full before the first dispatch: its "Behavior
+changes" table and "Dispatch prompt addition" block. When the runtime left `${CLAUDE_SKILL_DIR}` unreplaced, put the folder this `SKILL.md` was read
+from in its place.
 
 ### Verify the tree stays clean
 
