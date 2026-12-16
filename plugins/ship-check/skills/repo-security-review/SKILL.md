@@ -144,7 +144,8 @@ what needs a credential or a crafted input file.
 - Rate limits on every endpoint reachable without credentials, including
   credential guessing against the protected endpoints themselves.
 - Resource growth a caller without credentials can drive: memory, disk, log
-  volume, stored records.
+  volume, stored records. Measure the memory a held record keeps (Step 3,
+  item 9); a size cap in the code does not show it.
 - Response headers: framing, `nosniff`, CSP, `Cache-Control` on pages that carry
   secrets, `Referrer-Policy`.
 - Open redirects, including redirects on error paths.
@@ -234,10 +235,23 @@ NEVER point the process at the user's real data or config.
    then extrapolate the rest by arithmetic and show the arithmetic. Wrap probes
    that could hang (regex backtracking, deep nesting, huge parses) in a time
    limit, such as `timeout 30 <command>` or the runtime's own timer.
-9. Save each probe script as `<scratch>/probe-<purpose>.<ext>` and keep its
-   output beside it. The report lists them.
-10. Stop every process you started: `kill <pid>`, then run the `lsof` command
-    from item 7 again and confirm nothing listens on the port.
+9. **Measure the memory each held record costs.** Run this at every entry
+   point in your surface that keeps something from a request after it responds
+   (a pending sign-in or consent request, a session, a cache, rate-limit or
+   replay entry, a queued job) when one caller can create many of them. A size
+   cap on the kept fields does NOT settle it: a kept string can be a slice of
+   the request body and keep the whole body alive. Read the cost from the
+   running process, never from the code: read
+   `${CLAUDE_SKILL_DIR}/references/held-memory.md` and follow its steps before
+   item 10.
+
+   Skip the measurement when nothing outlives the response, or when one caller
+   can hold only a fixed handful (one per credential or account); write that
+   reason in "Checked and found sound". 300 requests stay inside item 8's cap.
+10. Save each probe script as `<scratch>/probe-<purpose>.<ext>` and keep its
+    output beside it. The report lists them.
+11. Stop every process you started: `kill <pid>`, then run the `lsof` command
+    from item 7 again and confirm nothing listens on any port you started.
 
 Some findings need a real account with an outside service, a second machine, or
 a listener other hosts can reach. Do NOT reproduce those. Write
