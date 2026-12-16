@@ -18,7 +18,9 @@ Read this when the ship-check skill's "The final prose read" says the read is du
    })
    ```
 2. **Findings** go where a re-review's do (The re-review, step 5). Apply
-   the accepted ones in one commit, then run main step 8's post-fix check on it.
+   the accepted ones in one commit, then run main step 8's post-fix check on it
+   (`${CLAUDE_SKILL_DIR}/references/docs-review.md`, read in full before this step when a
+   fresh `MERGE_BASE..HEAD_SHA` docs gate lists a document).
    The read does not change the recorded docs-review commit.
 3. **A failed dispatch** is retried once on the run's model. It is advice, so a
    second failure is written in the summary line and never holds the verdict.

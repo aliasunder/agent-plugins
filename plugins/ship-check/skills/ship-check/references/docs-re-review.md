@@ -19,7 +19,9 @@ The steps of the docs review's re-review, which "Docs review (conditional)" → 
    order is emphasis, so the tool text rule that exempts reorders does not
    apply here. A changed word that carries a fact (a name, a number, a condition,
    a command) dispatches too.
-4. Dispatch as in main steps 3 to 6, with `Since: DOCS_REVIEW_SHA` and the
+4. Before this step, read `${CLAUDE_SKILL_DIR}/references/docs-review.md` in full when a
+   fresh `MERGE_BASE..HEAD_SHA` docs gate lists a document. Dispatch as in main steps 3 to 6
+   (step 3 in `SKILL.md`, steps 4 to 6 in that file), with `Since: DOCS_REVIEW_SHA` and the
    `Decided:` line built from the records in the session log the last
    summary line's `decided:` field names, only the ones that hold the user's words
    (main step 9). Dispatch only the documents this

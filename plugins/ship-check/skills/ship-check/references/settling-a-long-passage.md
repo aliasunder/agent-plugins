@@ -37,7 +37,9 @@ needed.
    - When no advisor can run, take a version the script does not list.
 
 Make both commits before the push, so reviewers and bots see one change. Record each
-decision under `agent:` (step 9) and on the `Docs:` line. A run that may not edit makes
+decision under `agent:` (step 9 in `${CLAUDE_SKILL_DIR}/references/docs-review.md`, read in
+full before this step when a fresh `MERGE_BASE..HEAD_SHA` docs gate lists a document) and on
+the `Docs:` line. A run that may not edit makes
 no commit: it reports the cut as a recommendation and leaves the passage unsettled.
 
 - Wrong: a setup section four times as long as the ones beside it is listed. You read it,
