@@ -24,10 +24,10 @@ session posts its own notice; a queue coordinator does not replace it.
    `selected notice identity:` with canonical JSON before sending.
 
    ```sh
-   bun ~/.agents/scripts/peer-messaging/notify-merge-ready.ts --withdraw --repo <owner/name> --pr <number> --sha <announced SHA>
+   peer merge-ready --withdraw --repo <owner/name> --pr <number> --sha <announced SHA>
    ```
 
-   In Codex, run the helper outside its sandbox, as with `peer.ts mailbox`.
+   In Codex, run the helper outside its sandbox, as with `peer mailbox`.
 3. If the initial lookup reports no match or several matches, confirm which notice
    belongs to the verdict you are withdrawing. Rerun with both its
    `--sha <announced SHA>` and `--notice-id '<canonical notice identity>'`.
@@ -53,7 +53,7 @@ there. On the verdict (in Phase 6, once the pre-merge delta review covers the cu
 head), run the user's local helper if it exists and put its output line in the report:
 
 ```sh
-bun ~/.agents/scripts/peer-messaging/notify-merge-ready.ts --repo <owner/name> --pr <number> --sha <head SHA>
+peer merge-ready --repo <owner/name> --pr <number> --sha <head SHA>
 ```
 
 - For a held verdict, add `--hold "<reason>"`. The helper accepts a normalized,
