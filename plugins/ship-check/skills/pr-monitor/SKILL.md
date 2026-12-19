@@ -639,7 +639,8 @@ Do NOT go to Step 5 without completing at least one follow-up pass after the las
    ScheduleWakeup(delaySeconds: 180, reason: "waiting for bot reviews after push",
      prompt: "/pr-monitor")
    ```
-   In Codex, use the active-turn `clock.sleep` procedure below. In OpenCode, use
+   In Codex, use the active-turn `clock.sleep` procedure in
+   `${CLAUDE_SKILL_DIR}/references/waiting-without-schedulewakeup.md`. In OpenCode, use
    **OpenCode loop scheduling** below: arm a `3m` follow-up after this push.
 
 3. On wake: **re-run Step 2 in full** — all five checks (2a through 2e), including
@@ -759,21 +760,8 @@ same session, including ship-check's inline Phase 6 session.
 
 ### If ScheduleWakeup is not available
 
-**Codex:** ScheduleWakeup is not a Codex tool. Stay in the active turn and use
-`clock.sleep({ duration_ms: 50000 })` in repeated intervals until at least 180
-seconds have elapsed since the last push. Send a concise commentary update
-between waits so the user is not left without an update for more than 60
-seconds. A sleep interrupted by new user input is steering, not a stop request;
-respond and resume monitoring unless the user says to stop. Count the elapsed
-time reported by each sleep, not its requested duration. Then re-run Step 2
-in full. **Do not end the turn with a final response while the verdict is blocked**
-— that stops the timed checks. A merge-ready or held verdict whose inbox delivery has
-settled (Step 5) ends monitoring, so end the turn then. If `clock.sleep` is also unavailable, run Step 2
-immediately and say that continuous monitoring cannot run in this session;
-never claim a background check was scheduled.
-
 **Claude Code:** ScheduleWakeup is available in normal sessions. Use the
-fallback below **only when the ScheduleWakeup tool call itself returns an
+fallback **only when the ScheduleWakeup tool call itself returns an
 error** — not when you reason it "shouldn't be needed" or "the pipeline is
 finishing." If in doubt, call it — a rejected tool call is cheap, a missed bot
 comment is not.
@@ -782,12 +770,8 @@ Never substitute your own judgment for this step. "CI was already green before I
 and "bots already commented" are not reasons to skip — bots re-analyze the entire PR
 after every push.
 
-If `ScheduleWakeup` genuinely errors in Claude Code (tool not found, permission denied):
-- Run an **immediate re-check** (Step 2) right after pushing -- this catches fast bots.
-- If no new comments yet, tell the user: *"Bot reviews typically take 2-5 minutes. Run
-  `/loop /pr-monitor` for continuous monitoring, or say 'check' when you want me to
-  look again."*
-- When the user responds, re-run Step 2.
+**In Codex, or when the ScheduleWakeup call errors in Claude Code,** read
+`${CLAUDE_SKILL_DIR}/references/waiting-without-schedulewakeup.md` before waiting.
 
 ## Step 5: Final report
 
@@ -989,9 +973,20 @@ For a held verdict, instead end with `Monitoring stopped at ready for review —
 
 Monitoring restarts when this session pushes again (Step 4 is mandatory after every
 push, and Steps 2 to 5 follow it), when the user says the hold is lifted, asks for a check or invokes
-`/pr-monitor`, or when new feedback arrives. A merge after the stop is
-cleaned up when the user says the PR merged or when a later session's `land-task`
-finds it landed.
+`/pr-monitor`, or when new feedback arrives.
+
+**A merge after the stop needs no watching.** On a configured Agent Console, the
+merge reaches the session that owns the PR's merge-ready notice as an automatic
+message naming the PR and its merge commit; run `land-task` when it arrives. The
+owner is the session that posted the notice, or a session that took the PR over by
+re-running `peer merge-ready` for the same commit. NEVER arm a wake or loop after a
+readiness verdict to watch for the merge.
+- Wrong: scheduling a wake every 30 minutes after merge-ready to see whether the PR merged.
+- Right: ending the turn at merge-ready, then running `land-task` when the merge message arrives.
+
+Without that message (no configured Console, or the notice's session has ended), the
+merge is cleaned up when the user says the PR merged or when a later session's
+`land-task` finds it landed.
 
 A **blocked** verdict keeps monitoring (Continuous monitoring, below): pending checks,
 an unanswered finding, a `triage-finding` question awaiting the user, a stale
