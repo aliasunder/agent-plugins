@@ -150,8 +150,8 @@ safeguard stops a run whose call reads like its reasoning.
   - `persist-credentials: false` on `actions/checkout` — prevents the token from
     leaking to subsequent steps
   - Deploy workflows need `concurrency:` blocks to prevent overlapping deploys
-  - `if:` conditions can't see step-level `env:` — GitHub evaluates `if:` before
-    the step runs on the runner
+  - `if:` conditions can't read `secrets`, and a job's `if:` can't read `env`
+    either. A step's `if:` can read `env`, the step's own `env:` included
 - **Filesystem security** (when code reads/writes/indexes files from a directory tree):
   - Path traversal: are user-controlled or externally-sourced paths validated with
     `realpath()` containment checks, not just lexical prefix matching? A symlink

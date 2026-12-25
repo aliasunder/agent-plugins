@@ -178,8 +178,8 @@ an `if:` scoping bug is a description-vs-implementation mismatch. Also check:
   The trigger: a workflow with >1 event in `on:` and steps/jobs without `if:`
   guards on `github.event_name`. Trace each step's purpose and ask "does this
   make sense when triggered by [other event]?"
-- `if:` conditions reference variables that are actually visible at evaluation time
-  (GitHub evaluates `if:` before the step runs — step-level `env:` is not visible)
+- `if:` conditions reference only contexts GitHub provides there: no `if:` can read
+  `secrets`, and only a step's `if:` can read `env` (its own `env:` included)
 - **Action pinning inconsistency**: if some actions in the workflow are pinned to
   commit SHAs and others use mutable tags (`v2`, `@main`), the unpinned ones are
   a D1 mismatch — the workflow's security posture is inconsistent. Check all
