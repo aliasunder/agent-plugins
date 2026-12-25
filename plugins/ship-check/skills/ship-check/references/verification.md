@@ -28,7 +28,7 @@ folder that holds this `references/` folder.
      `ship-check:test-auditor` with `Stand-in audit:`, the Phase 4 template's
      `Audit paths:` lines and `Range: <that head>..<headRefOid>`.
    - c. Reserve the instance per the note's reservation section (peers per the
-     peer-messaging skill, the hold note to the user's mailbox, its waits).
+     peer-messaging skill, the release hold, its waits).
    - d. Record the live image with the profile's `Confirm:` command and read the before
      values on it, in a probe subagent that returns outcome rows.
    - e. Snapshot `gh run list` for each `Workflows:` entry; nothing queued or running →
@@ -50,7 +50,10 @@ folder that holds this `references/` folder.
      - Wrong: a `Stand-in audit:` block or a `Reuse:` line in the PR body.
      - Right: the PR section ends at the "On the instance" paragraph, and the
        session log holds the stand-in audit and any reuse or skipped-retest line.
-   - h. The return rule; tell peers and the mailbox the instance is free.
+   - h. The return rule; then remove the release hold, which tells the subscribed
+     sessions. Message a session that asked you directly, and post again in the
+     vault-note channel when you posted the notice there. Post nothing to the
+     user's Inbox.
 
    When the profile's `Confirm before:` lists a command (`deploy`, `force-deploy`,
    `body-write`), ask the user before running it. With no `Confirm before:` line,
