@@ -5,6 +5,10 @@ Read this when `SKILL.md`'s "Verification (conditional)" step 2 reports `artifac
 this file names is in that skill unless it names this file. `${CLAUDE_SKILL_DIR}` below means the
 folder that holds this `references/` folder.
 
+When the profile says `Kind: per-pr`, the project has no shared instance. Read the rules note's
+"A profile of kind per-pr" section before step 3: it names the parts of steps 3 and 5 that do not
+apply and what replaces them. NEVER reserve, wait for or read a live image for such a profile.
+
 3. **Current?** Apply pr-monitor Step 5's verification check. Current →
    `current (<headRefOid>)`, done; otherwise `stale since <Head>` (the evidence's
    `Head:` SHA), or no evidence yet; both go on to step 4.
