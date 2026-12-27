@@ -86,7 +86,7 @@ peer merge-ready --repo <owner/name> --pr <number> --sha <head SHA>
   only for an existing active notice for the repo, PR and SHA with the same hold. After an uncertain send, the next
   eligible pass checks the Inbox for the notice. Use the delivery outcomes below
   to report whether delivery settled.
-- Codex runs it outside its sandbox, as it does `cmux`.
+- Codex runs it outside its sandbox.
 
 Report the `posted (<id>)` or `already posted (<id>)` result and, when present,
 record the canonical JSON from the separate `notice identity:` line. A read mark,
@@ -109,6 +109,6 @@ starting with `posted (` or `already posted (`, when no helper exists, or when t
 run is report-only and posts nothing.
 A nonzero exit, including `ownership not confirmed`, is undelivered even when
 the first line says `already posted`. Report `post failed`, `inbox unreadable` or
-`cmux unavailable` as undelivered and mark the snapshot blocked. Follow the
+`no Agent Console is configured` as undelivered and mark the snapshot blocked. Follow the
 parent skill's monitoring and stop rules. If the run continues, retry on its next
 eligible pass.
