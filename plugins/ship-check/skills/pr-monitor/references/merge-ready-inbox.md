@@ -13,7 +13,8 @@ session posts its own notice; a queue coordinator does not replace it.
    or check the Console Inbox and Timeline. Use the SHA the notice announced,
    which can differ from the local or GitHub head. Takeover sessions and sessions
    on the other machine can withdraw a notice for a PR the user authorized them
-   to resume. Skip a notice already confirmed withdrawn.
+   to resume. A queue coordinator can withdraw one whose merge would do harm while its
+   session is busy or has ended. Skip a notice already confirmed withdrawn.
    After possible submission, inspect or retry **only** the exact ID printed by
    that attempt. If the ID is lost, report uncertainty and skip the lookup. Never
    run the posting command to discover an ID.
@@ -43,21 +44,37 @@ before posting a replacement. If withdrawal is uncertain, retain the exact-ID re
 above and do not post a competing row. After confirmed withdrawal, run Steps 2–5
 and reach a fresh verdict before posting.
 
+## Hold for a merge order
+
+Put the verdict on hold when another pull request has to merge first because the two clash, or when a
+test or a budget that this pull request needs is still open.
+
+- **Reason:** what comes first, and what this session does then: `PR 981 first: both change the search
+  index; then I update this one`.
+- **Lifting it:** this session lifts the hold once that has happened, without words from the user.
+  Update the branch when it conflicts, withdraw the held notice, reach a fresh verdict, and post without
+  `--hold`.
+- **Hearing of the other merge:** ask the session that owns that pull request to message this one.
+- **NOT a reason to hold:**
+  - The pull request is built on another one's branch. Link both with `gh stack link` instead.
+  - A step follows after the merge. Post the plain verdict and tell the user the step one time.
+
 ## Post after a fresh readiness verdict
 
 Only runs authorized to post use this command.
 
-**Post EVERY merge-ready or held verdict to the user's inbox, never to chat alone,** in a
-standalone run and in ship-check's Phase 6 alike: the user finds the PRs to merge
-there. On the verdict (in Phase 6, once the pre-merge delta review covers the current
-head), run the user's local helper if it exists and put its output line in the report:
+**Post EVERY merge-ready or held verdict with the command below, never to chat alone,**
+in a standalone run and in ship-check's Phase 6 alike: the Console's "To merge" list,
+where the user finds the PRs to merge, shows only posted verdicts. On the verdict (in
+Phase 6, once the pre-merge delta review covers the current head), run the user's local
+helper if it exists and put its output line in the report:
 
 ```sh
 peer merge-ready --repo <owner/name> --pr <number> --sha <head SHA>
 ```
 
-- For a held verdict, add `--hold "<reason>"`. The helper accepts a normalized,
-  non-empty reason. Before the first held post, confirm the configured owner has
+- For a held verdict, add `--hold "<reason>"`; once the hold is lifted, post without it.
+  The helper accepts a normalized, non-empty reason. Before the first held post, confirm the configured owner has
   loaded the parser revision that supports hold; source checkout alone is not
   adoption. If unconfirmed, report delivery blocked.
 - The held text is `READY-FOR-REVIEW (merge on hold) — PR #<n> in <repo> at <sha>: <same evidence>, every review finding answered. Hold: <reason>`. It omits `Merging is yours.`

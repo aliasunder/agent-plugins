@@ -908,12 +908,12 @@ After all readiness prerequisites pass, a merge hold changes the verdict to
   lifts it; green CI never lifts it.
 - **Body warning:** a PR body opening with a do-not-merge warning holds the verdict
   until the warning is confirmed removed and no user hold remains.
+- **Order hold:** another pull request, a test or a budget has to come first. Follow "Hold
+  for a merge order" in the Inbox reference.
 - **Unchanged hold:** reuse the reason verbatim from the existing notice or checkpoint.
 
-For a new, changed or lifted hold, follow the Inbox reference's withdrawal and fresh
-verdict procedure before replacing an existing notice. Add `--hold "<reason>"` to a
-held notice; after the hold lifts, post the plain notice without `--hold`.
-Report-only runs write no notices.
+For a new, changed or lifted hold, follow the Inbox reference before replacing an
+existing notice. Report-only runs write no notices.
 
 **Blocked verdict withdrawal:** If a blocker invalidates a prior notice for the
 current head and this run may write to the Inbox, follow the withdrawal steps in
