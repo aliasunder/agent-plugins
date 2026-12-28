@@ -254,6 +254,16 @@ it, then classify it: *verified in the plan* (evidence cited), *checkable now*
   the alternatives table is where the cost belongs, so it is a must-answer.
   **Boundary:** a plan that removes the older way in the same change, or prices the
   removal with a count of what it touches.
+- **Flag** when the plan removes, blocks or turns off something that works today and
+  does not say what that part does for the owner now. This includes a part that
+  another service adds: a CDN's injected script, a scheduled job, a vendor's
+  default. The plan names the part's job and the live configuration that shows
+  whether anything depends on it: the setting that was read, the rules that were
+  listed, the consumers that were counted. Documentation says what a feature can
+  do, not what this owner has set, so a plan that cites only documentation still
+  gets this finding. It is a must-answer, and it names the setting to read.
+  **Boundary:** a removal whose consumers the plan already counted (a search for
+  callers, a usage query).
 
 ### 4. Guard and control arithmetic *(conditional: the plan adds a guard, cap, limit, quota, lockout, or security control)*
 
@@ -264,6 +274,14 @@ it, then classify it: *verified in the plan* (evidence cited), *checkable now*
 - **Who pays when it fires?** If tripping the control is cheap for an attacker
   and expensive for the owner (lockout, data loss, manual recovery), the control
   is a denial vector, not a defense. That is a **blocker**, not a nitpick.
+- **What still gets through?** Name the cheapest path to the asset the control
+  protects that still works with the control in place, step by step, from the
+  surfaces the plan and the code name. When that path gives an attacker the same
+  result as before the control, the plan says so in those words and weighs the
+  nearest option that would close it. A plan that only lists the path gets a
+  must-answer.
+  **Boundary:** a remaining path that the plan leaves open for a measured or
+  sourced reason.
 - **Boundary:** controls that only constrain the owner's own automation (a
   local-only sweep, a soft warning) get the same arithmetic but a lower default
   severity — the failure mode is annoyance, not lockout.

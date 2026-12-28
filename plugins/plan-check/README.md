@@ -29,9 +29,11 @@ have to be examined before implementation; that is this plugin's entire job.
 2. **Premise and assumption audit** — quote, classify (verified / checkable now /
    deferred), block on deferred go/no-go unknowns, flag sourceless constraints
 3. **Alternatives and the do-nothing baseline** — one option means no comparison;
-   what do existing layers already cover?
+   what do existing layers already cover; what does a part the plan removes do for
+   its owner today, by the live settings?
 4. **Guard/control arithmetic** *(conditional)* — cheapest unauthorized trigger
-   path computed with the plan's own numbers; who pays when it fires
+   path computed with the plan's own numbers; who pays when it fires; what an
+   attacker can still do with the control in place
 5. **Concurrent writers and async state** — every other writer of touched state;
    proxy-for-truth conflations; what survives the reset
 6. **Scope and proportionality** — post-incident overcompensation, the accepted
