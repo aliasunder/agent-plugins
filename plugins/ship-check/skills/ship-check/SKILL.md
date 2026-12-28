@@ -413,6 +413,13 @@ as "Decide the prose proposals" below says, at the same point. A report with not
 flagged and no prose proposal needs no triage. Phase 2
 (fresh-eyes) produces pauses, not findings — no triage needed.
 
+**State what you decided on each report before you act on it,** in one block: a
+`Triage: <report>` line, then one line per finding or proposal with the decision, its
+evidence and its reason. A report that needs no triage, Phase 2's included, gets
+`Triage: <report>, no findings`. This holds in every mode, before the review's own PR
+comments too. In Claude Code, print the block with `cat <<'EOF'`: chat text beside a tool
+call can reach the user as a short summary only.
+
 ### Procedure
 
 Call **sequential thinking** for each flagged finding. This is not optional: the call
