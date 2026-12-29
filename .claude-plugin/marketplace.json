@@ -23,7 +23,7 @@
     {
       "name": "plan-check",
       "source": "./plugins/plan-check",
-      "description": "Pre-implementation plan review. A fresh-eyes agent (plan-reviewer) plus the plan-review skill: premise audit, alternatives comparison, guard/control arithmetic, concurrent-writer analysis, and verification-plan safety — before any code exists.",
+      "description": "Design advice and plan review before any code exists. The design-advisor agent answers five questions about the whole result before a design is chosen; the plan-reviewer agent critiques the written plan with the plan-review skill: premise audit, alternatives comparison, guard/control arithmetic, concurrent-writer analysis, and verification-plan safety.",
       "version": "1.2.1",
       "keywords": [
         "plan-review",

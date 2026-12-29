@@ -54,6 +54,7 @@ plugins/
     .claude-plugin/
       plugin.json             # Plugin manifest
     agents/
+      design-advisor.md       # Advice on a design before it is chosen: five questions about the whole result (report only, no skill)
       plan-reviewer.md        # Fresh-eyes plan critique agent
     skills/
       plan-review/            # Premise audit, alternatives, guard arithmetic,
@@ -134,7 +135,7 @@ only when that run still misses it.
 ## Conventions
 
 - **Kebab-case** for all directory and file names
-- **Agent frontmatter** requires: `name`, `description`, `model`, `color`; optional: `tools`, `skills`
+- **Agent frontmatter** requires: `name`, `description`, `model`, `color`; optional: `tools`, `skills` (an agent whose whole method stands in its own file has none)
 - **Skill directories** contain `SKILL.md` with `name` and `description` in frontmatter
 - **Plugin manifests** use semver versioning
 - Agent `tools:` fields are allowlists — omit to give all tools, list explicitly to restrict

@@ -17,7 +17,7 @@ Personal plugin marketplace for Claude Code and Claude Cowork — review agents,
 | Plugin | Description |
 |--------|-------------|
 | [ship-check](plugins/ship-check/) | Post-implementation review pipeline: eight dedicated review agents (pr-reviewer, code-quality-reviewer, test-auditor, bug-checker, fresh-eyes, tool-definition-reviewer, docs-reviewer, security-auditor) plus eleven skills: the pipeline orchestrator and one each for PR review, code quality (including a whole-PR design pass that proposes removing duplicated logic and redundant guards, and asks whether a function the change added or made more complex, past the project's ESLint complexity limit, now does more than one job), test audit, bug hunting, stranger reads, MCP tool-definition review, docs review, PR monitoring, repository security audits, and the auditor method |
-| [plan-check](plugins/plan-check/) | Pre-implementation plan review: a fresh-eyes agent (plan-reviewer) plus the plan-review skill — premise audit, alternatives comparison, guard/control arithmetic, concurrent-writer analysis, mechanism-cost proportionality, and verification-plan safety before any code exists |
+| [plan-check](plugins/plan-check/) | Before any code exists: design-advisor, an agent that advises on a design before it is chosen, and plan-reviewer, a fresh-eyes agent that critiques the written plan with the plan-review skill — premise audit, alternatives comparison, guard/control arithmetic, concurrent-writer analysis, mechanism-cost proportionality, and verification-plan safety |
 
 ## Structure
 

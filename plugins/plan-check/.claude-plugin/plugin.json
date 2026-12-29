@@ -1,5 +1,5 @@
 {
   "name": "plan-check",
   "version": "1.2.1",
-  "description": "Pre-implementation plan review. A fresh-eyes agent that critiques implementation plans before any code exists — premise audit, alternatives comparison, guard/control arithmetic, concurrent-writer analysis, and verification-plan safety. The upstream counterpart to ship-check, which reviews mechanisms after they are built."
+  "description": "Design advice and plan review before any code exists. One agent advises on a design before it is chosen; a second, with fresh eyes, critiques the written plan — premise audit, alternatives comparison, guard/control arithmetic, concurrent-writer analysis, and verification-plan safety. The upstream counterpart to ship-check, which reviews mechanisms after they are built."
 }

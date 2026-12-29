@@ -1,6 +1,6 @@
 # plan-check
 
-Pre-implementation plan review — the upstream counterpart to
+Design advice and plan review before implementation — the upstream counterpart to
 [ship-check](../ship-check/). Ship-check reviews the mechanism after it is built;
 plan-check examines whether it was the right mechanism to build, while the cost of
 being wrong is still a rewrite of a markdown file.
@@ -19,8 +19,32 @@ have to be examined before implementation; that is this plugin's entire job.
 
 | Component | Type | Role |
 |-----------|------|------|
+| `design-advisor` | Agent | Advice on a design before it is chosen: five fixed questions, answered as an owner of the whole result. Report only. |
 | `plan-reviewer` | Agent | Fresh-eyes critique of a plan, task note, or plan-mode output. Findings only — never edits, never implements. |
 | `plan-review` | Skill | The methodology: 8 review dimensions, severity ladder, output contract. Usable standalone/inline on surfaces without agents. |
+
+## Design advice
+
+`design-advisor` comes before the plan is written. An advisor that is asked "which
+option?" tends to weigh the risks of each and to pick the cautious one, even when that
+leaves half of the work with the owner. So this agent answers the same five questions
+each time:
+
+1. **The outcome** — what the owner wants in the end, and which option gets there
+2. **Who does the rest** — what each option leaves over each time it runs, and whether
+   an agent or a script can take it
+3. **The risk in proportion** — likelihood, worst case, recovery, risks already
+   accepted, and the usual safeguard
+4. **Open facts** — each with the test that settles it now
+5. **Recommendation** — the smallest version that gives the whole outcome, the strongest
+   other option, and what is left out and why
+
+Give it a brief with the owner's own words, the options and the facts for and against
+each. Leave out the option you prefer:
+
+> Use the design-advisor agent on briefs/my-feature.md
+
+The session that asks decides on each point of the advice.
 
 ## Review dimensions
 
