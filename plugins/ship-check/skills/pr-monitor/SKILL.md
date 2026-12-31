@@ -328,9 +328,10 @@ threads"), so each fix reply names a commit the PR already has.
      cap", at the end of item 4). From the round after the cap, a valid finding
      whose small fix changes nothing a user can see (wording, a comment, a name, a
      formatting choice) goes on the list of left-out findings (Step 5), with a reason on
-     the merits and never the round count; behavior defects are still fixed. So are a test that changes what is asserted, a name,
-     comment or message that says something untrue, and a doc sentence that is wrong by the
-     next bullet's test.
+     the merits and never the round count; with no such reason, fix it. Behavior defects
+     are still fixed. So are a test that changes what is asserted, a name, comment or
+     message that says something untrue, and a doc sentence that is wrong by the next
+     bullet's test.
    - **A doc sentence is wrong only when it misleads its reader.** The ship-check
      skill's "Copy and claims" holds the test: name the document's reader, the case
      they meet and what they would do differently. When one has no answer, the
@@ -434,7 +435,7 @@ threads"), so each fix reply names a commit the PR already has.
    deferred or dismissed.
 
    **The review cap.** From the round after the cap, item 1's second bullet applies:
-   no-impact small fixes are reported, not made. Count a PR's bot review rounds: one
+   no-impact small fixes go on the list, not into the PR, when a reason holds. Count a PR's bot review rounds: one
    bot's batch of review comments on one pushed head (its inline and PR-level
    comments posted within a few minutes) is a round, so two bots reviewing the same
    push are two rounds. The default cap is **4** rounds: in 11
@@ -443,7 +444,7 @@ threads"), so each fix reply names a commit the PR already has.
    raise it while a round still finds behavior defects; lower it when the late
    rounds are all wording. Write an override as `cap=<N>: <reason>` in the report,
    so the next wake keeps it. Past the cap, item 4's sweep fixes only the siblings
-   item 1 still fixes past the cap; no-impact siblings are reported with the finding.
+   item 1 still fixes past the cap; no-impact siblings go on the list with the finding.
 
    **The step-back.** After two consecutive fix rounds (a bot round or an audit round,
    then its fixes, then the next round) whose new findings fall in the same function
