@@ -52,7 +52,7 @@ docs reviews, and bots. Wording proposals with one shared reason share an entry.
 | Right, or not decided, and nothing acts on it: logged, mentioned, declined, or put on a card by you | An entry |
 | Wrong | An entry marked `wrong`, with your evidence |
 | Turned down by the user, a standing instruction included | An entry marked `user`, with the user's quoted, dated words. NEVER mark a decision of your own this way |
-| Waiting for the user, or deferred by the user | `Deferred` only |
+| Waiting for the user or another session, or deferred by the user | `Deferred` only |
 | Already done, by the commit or PR that you cite | Its reply or triage line only |
 | Dismissed by the reviewer that found it | Its own report only. In an `--inline` run you are that reviewer, so your dismissals are entries |
 | About security | NEVER on this list. It stays in the private record, and the user hears of it in chat only |
@@ -63,8 +63,8 @@ Only the user's quoted words and a trim held for the docs review close a point f
 What a reviewer does with the `Cuts:` list stands in its own skill.
 
 - When a reviewer reports a listed point again, compare its evidence with the entry. New
-  evidence reopens the entry; the same evidence leaves it, with no second triage and no second
-  judge.
+  evidence reopens the entry, and it is unjudged when you leave the point out again. The same
+  evidence leaves the entry as it is, with no second triage and no second judge.
 - When a reviewer commits a change that you left out, decide that commit like any other. Once
   you keep it, the entry goes. When it goes against an entry marked `user`, take back only that
   change, in your own triage commit.
@@ -74,16 +74,20 @@ What a reviewer does with the `Cuts:` list stands in its own skill.
 | Run | When the judge reads the list |
 | --- | --- |
 | Default, `--inline`, `--fork` | At the start of "Pre-merge delta review", step 6. After its fixes, run steps 2 to 5 again before you go on |
-| `pr-monitor` on its own | Before the first merge-ready or held verdict. After its fixes, run that skill's Steps 3 and 4 again |
+| `pr-monitor` on its own | Before each merge-ready or held verdict, within the two runs. After its fixes, run that skill's Steps 3 and 4 again |
 | Local on a branch, or a run without Phase 6 | After the fixes from the phases and the docs review, before the re-reviews, the security checkpoint and the push |
 
-**Two runs at most for one PR.** The second reads the entries that came after the first. An
-entry added later stays `not judged`. Write each run into the session log beside the list.
+**Two runs at most for one PR.** Start the second when an entry came or was reopened after the
+first: before a verdict, or before the push in a run without Phase 6. It also takes the entries
+of a failed run. An entry that is unjudged after the second run stays `not judged`. Write each
+run into the session log beside the list.
 
-1. **Complete the list from the records first, never from memory.** Go through each review
-   report's written triage, the plan's review record and the "Not changing this" replies on the
-   PR, and add each finding that the table above gives an entry. When this session cannot see
-   an earlier review, name it on the block's `Not seen:` line.
+1. **Complete the list from the records first, never from memory.** Take the list,
+   the judge's answers and the number of runs from the logs of earlier sessions on this PR.
+   Then go through each review report's written triage, the plan's review record and the
+   replies on the PR that say "Not changing this" or "This is intentional", and add each
+   finding that the table above gives an entry. When this session cannot see an earlier review,
+   name it on the block's `Not seen:` line.
 2. **With no unjudged entry, skip steps 3 to 5.** An entry marked `user` needs no judge and
    never goes to one.
 3. **Write two files in your scratch folder, with the unjudged entries only.** The findings file
@@ -116,8 +120,9 @@ entry added later stays `not judged`. Write each run into the session log beside
    - **`right after all`:** decide it again as a right finding.
    - **`wrong reason`:** check the reason that the judge gives, then put it in the entry.
    - **A point that the list does not mention:** triage it like any other finding.
-   - **A fix for a finding that the PR already answers with "Not changing this":** once the fix
-     is pushed, post the corrected answer in the same place, as `pr-monitor` Step 3 words it.
+   - **A fix for a finding that the PR already answers with "Not changing this" or "This is
+     intentional":** once the fix is pushed, post the corrected answer in the same place, as
+     `pr-monitor` Step 3 words it.
 
 **A failed run is sent once more, and that is still one run.** When it fails again, the verdict
 goes on and the block says `Judge: failed (<error>)`. NEVER judge your own reasons in its place,
@@ -142,6 +147,7 @@ Not seen: <each earlier review whose record this session could not read>
   user's words in place of reason and answer.
 - **Wrong findings** are a count. Name one only when no judge read it. One that the judge called
   `right after all` is not among them: count it with the A or the B points.
-- **With nothing left out,** the block is `Left out: none (<number> findings read in the records)`.
+- **When the list never had an entry,** the block is
+  `Left out: none (<number> findings read in the records)`, with `Not seen:` when it applies.
 - **NEVER post the block on the PR.** A bot's finding, in a thread or a review body, keeps its own
   answer there.

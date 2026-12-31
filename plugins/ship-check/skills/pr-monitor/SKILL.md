@@ -381,8 +381,8 @@ threads"), so each fix reply names a commit the PR already has.
    ```
 
 3. If `triage-finding` returned `Fix` for it, or, without that skill, if it is valid,
-   a defect or evidenced handling, and not a small no-impact fix past the
-   review cap (all three as item 1 defines them): **make the code fix**.
+   a defect or evidenced handling as item 1 defines them, and not on the
+   left-out list by its second bullet: **make the code fix**.
    Before writing it, read what the unit it lands in is responsible for and who it
    serves (the function's docstring, the module's header, the doc section's lead);
    a fix that does not fit that sentence goes to the unit that owns it, or changes
@@ -487,6 +487,7 @@ threads"), so each fix reply names a commit the PR already has.
      }) { comment { id } }
    }'
    ```
+   If the table in `left-out-findings.md` (Step 5) gives a finding an entry, write it now.
    - **Valid finding** -- reply with the pushed commit that carries the fix, then what changed:
      *"Fixed in [short SHA]: [brief description of the change and why].\n\n---\n🔍 ship-check · pr-monitor · MODEL_ID"*
    - **A finding whose reply would have to explain what a sentence the PR added means**
@@ -502,8 +503,7 @@ threads"), so each fix reply names a commit the PR already has.
      *"Already handled in [PR or commit]."*, *"The maintainer approved deferring this to
      a follow-up change."* for a deferral the user approved, or *"The maintainer decided
      not to change this: [reason]."* for a valid finding the user dismissed. A pending
-     finding gets no reply and stays unresolved. If the table in
-     `left-out-findings.md` (Step 5) gives a finding an entry, write it now.
+     finding gets no reply and stays unresolved.
    - **No-impact finding past the cap** (item 1's second bullet) -- reply and then
      resolve the thread, with the same footer:
      *"Not changing this: [who meets it, and why it costs them nothing]."*
