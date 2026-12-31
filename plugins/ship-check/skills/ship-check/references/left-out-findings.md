@@ -74,7 +74,7 @@ What a reviewer does with the `Cuts:` list stands in its own skill.
 | --- | --- |
 | Default, `--inline`, `--fork` | At the start of "Pre-merge delta review", step 6. After its fixes, run steps 2 to 5 again before you go on |
 | `pr-monitor` on its own | Before the first merge-ready or held verdict. After its fixes, run that skill's Steps 3 and 4 again |
-| Local on a branch | After the docs review's fixes, before the security checkpoint and the push |
+| Local on a branch, or a run without Phase 6 | After the fixes from the phases and the docs review, before the re-reviews, the security checkpoint and the push |
 
 **Two runs at most for one PR.** The second reads the entries that came after the first. An
 entry added later stays `not judged`. Write each run into the session log beside the list.
@@ -94,8 +94,13 @@ entry added later stays `not judged`. Write each run into the session log beside
    reviewers, which load their own method.
 
    ```
-   description: "Left-out findings review — <resolved model> / <resolved effort>"
-   prompt: "<the line that Execution puts at the start of every reviewer dispatch>\n\nReview the findings that a change leaves out. Report only: edit, commit, push and post nothing, and start no other agent.\nRepository root: <repository root>\nBase: <merge base, full SHA>\nHead: <HEAD, full SHA>\nFindings: <absolute path>\nReasons: <absolute path>\nProject rules: <the project's AGENTS.md or CLAUDE.md | none>\nDocs guide: <path | none>\n\nFor each finding, in this order:\n1. Read it and open the code or text at its place, the whole function or section. Decide for yourself whether it is right and what the change would be. Do this for all findings before you open the reasons.\n2. Read its reason. Check each fact in it at the source.\n3. Answer with one of these:\n   - `holds`: the reason is true, and a maintainer who reads the code would accept it.\n   - `wrong reason`: the choice is right, but its reason is false, beside the point or only about effort. Give the reason that holds.\n   - `fix`: no reason holds. Name who is better off with the change, how much it matters to them, and the change with its files and lines.\n\nWhat counts as a reason:\n<the bullets under "What counts as a reason" above, word for word>\n\nFor an entry marked `wrong` in the reasons file, the reason is the evidence that the finding is wrong. Answer `wrong finding` or `right after all`.\n\nReturn for each finding its number, the answer, the evidence as file:line or a command with its output, and one or two sentences. Then name each other thing in the files you opened that a maintainer would question and the list does not mention, at most three, each with who is harmed. None is a good answer."
+   Agent({
+     subagent_type: "<the agent type that sets the resolved effort, such as task-effort-high>",
+     model: "<resolved model>",
+     effort: "<resolved effort>",
+     description: "Left-out findings review — <resolved model> / <resolved effort>",
+     prompt: "<the line that Execution puts at the start of every reviewer dispatch>\n\nReview the findings that a change leaves out. Report only: edit, commit, push and post nothing, and start no other agent.\nRepository root: <repository root>\nBase: <merge base, full SHA>\nHead: <HEAD, full SHA>\nFindings: <absolute path>\nReasons: <absolute path>\nProject rules: <the project's AGENTS.md or CLAUDE.md | none>\nDocs guide: <path | none>\n\nFor each finding, in this order:\n1. Read it and open the code or text at its place, the whole function or section. Decide for yourself whether it is right and what the change would be. Do this for all findings before you open the reasons.\n2. Read its reason. Check each fact in it at the source.\n3. Answer with one of these:\n   - `holds`: the reason is true, and a maintainer who reads the code would accept it.\n   - `wrong reason`: the choice is right, but its reason is false, beside the point or only about effort. Give the reason that holds.\n   - `fix`: no reason holds. Name who is better off with the change, how much it matters to them, and the change with its files and lines.\n\nWhat counts as a reason:\n<the bullets under "What counts as a reason" above, word for word>\n\nFor an entry marked `wrong` in the reasons file, the reason is the evidence that the finding is wrong. Answer `wrong finding` or `right after all`.\n\nReturn for each finding its number, the answer, the evidence as file:line or a command with its output, and one or two sentences. Then name each other thing in the files you opened that a maintainer would question and the list does not mention, at most three, each with who is harmed. None is a good answer."
+   })
    ```
 
    When it returns, check that it edited nothing: `git status --porcelain` prints nothing and
