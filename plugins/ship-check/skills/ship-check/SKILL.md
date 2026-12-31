@@ -1217,7 +1217,7 @@ be offered once per PR when a later delta adds a function or conditional branch
    snapshot's `Cuts:` line. Fresh-eyes and the tool-definition cold read never
    receive it. A finding that would restore a listed cut is never applied:
    - a phase or delta agent leaves the fix unmade and reports the finding, as the
-     pr-review, bug-check and code-quality skills' `Cuts:` rules say;
+     pr-review, code-quality, test-audit and bug-check skills' `Cuts:` rules say;
    - triage never applies it;
    - a bot thread in pr-monitor Step 3 gets the existing reply "The maintainer
      decided not to change this: [reason]".

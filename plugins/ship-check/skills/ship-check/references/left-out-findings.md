@@ -125,8 +125,10 @@ Not seen: <each earlier review whose record this session could not read>
   each of the A and C points. A point counts once. Name the B points in a few words after the
   list. Leave out `Not seen:` when every record was read.
 - **`<answer>`:** `holds`; `wrong reason, replaced`; `fix, kept because <your checked reason>`;
-  `not judged`; or, for a C point, the user's words in place of reason and answer.
-- **Wrong findings** are a count. Name one only when the judge answered `right after all`.
+  `right after all, kept because <your checked reason>`; `not judged`; or, for a C point, the
+  user's words in place of reason and answer.
+- **Wrong findings** are a count. Name one only when no judge read it. One that the judge called
+  `right after all` is not among them: count it with the A or the B points.
 - **With nothing left out,** the block is `Left out: none (<number> findings read in the records)`.
 - **NEVER post the block on the PR.** A bot's finding, in a thread or a review body, keeps its own
   answer there.

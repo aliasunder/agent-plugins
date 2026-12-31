@@ -39,8 +39,8 @@ list for you to decide.
 
 A finding can be right and still stay out of the change. Later reviewers are not told
 that it was left out, so they can report it again. Before the merge-ready verdict, one
-fresh agent checks the reason for each finding left out, and the final report lists the
-findings, the reasons and that agent's answers. The effort of a fix never counts as a
+fresh agent checks the session's reasons for what it left out, and the final report lists
+the findings, the reasons and that agent's answers. The effort of a fix never counts as a
 reason.
 
 Phase 6 (pr-monitor) runs inline in the orchestrator — it needs user interaction
