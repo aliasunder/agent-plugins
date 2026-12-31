@@ -52,6 +52,7 @@ docs reviews, and bots. Wording proposals with one shared reason share an entry.
 | Wrong | An entry marked `wrong`, with your evidence |
 | Turned down by the user, a standing instruction included | An entry marked `user`, with the user's quoted, dated words. NEVER mark a decision of your own this way |
 | Waiting for the user, or deferred by the user | `Deferred` only |
+| Already done, by the commit or PR that you cite | Its reply or triage line only |
 | Dismissed by the reviewer that found it | Its own report only. In an `--inline` run you are that reviewer, so your dismissals are entries |
 | About security | NEVER on this list. It stays in the private record, and the user hears of it in chat only |
 
@@ -80,8 +81,8 @@ entry added later stays `not judged`. Write each run into the session log beside
 
 1. **Complete the list from the records first, never from memory.** Go through each review
    report's written triage, the plan's review record and the "Not changing this" replies on the
-   PR, and add each finding that nothing acted on. When this session cannot see an earlier
-   review, name it on the block's `Not seen:` line.
+   PR, and add each finding that the table above gives an entry. When this session cannot see
+   an earlier review, name it on the block's `Not seen:` line.
 2. **With no unjudged entry, or only entries marked `user`, skip steps 3 to 5.**
 3. **Write two files in your scratch folder.** The findings file holds the number, the place,
    the reviewer's words and what stays. The reasons file holds the number, the mark `wrong`

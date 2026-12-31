@@ -502,8 +502,8 @@ threads"), so each fix reply names a commit the PR already has.
      *"Already handled in [PR or commit]."*, *"The maintainer approved deferring this to
      a follow-up change."* for a deferral the user approved, or *"The maintainer decided
      not to change this: [reason]."* for a valid finding the user dismissed. A pending
-     finding gets no reply and stays unresolved. Put each finding that nothing acts on on
-     the list of left-out findings now (Step 5 names its file).
+     finding gets no reply and stays unresolved. If the table in
+     `left-out-findings.md` (Step 5) gives a finding an entry, write it now.
    - **No-impact finding past the cap** (item 1's second bullet) -- reply and then
      resolve the thread, with the same footer:
      *"Not changing this: [who meets it, and why it costs them nothing]."*
