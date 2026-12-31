@@ -435,16 +435,17 @@ threads"), so each fix reply names a commit the PR already has.
    deferred or dismissed.
 
    **The review cap.** From the round after the cap, item 1's second bullet applies:
-   no-impact small fixes go on the list, not into the PR, when a reason holds. Count a PR's bot review rounds: one
-   bot's batch of review comments on one pushed head (its inline and PR-level
-   comments posted within a few minutes) is a round, so two bots reviewing the same
-   push are two rounds. The default cap is **4** rounds: in 11
+   no-impact small fixes go on the list, not into the PR, when a reason holds. Count a
+   PR's bot review rounds: one bot's batch of review comments on one pushed head (its
+   inline and PR-level comments posted within a few minutes) is a round, so two bots
+   reviewing the same push are two rounds. The default cap is **4** rounds: in 11
    sampled PRs, the median last round that changed behavior was round 3. Every Step 5
-   report states the round count and the cap in force. Override the default on a PR when you give the reason in that report:
-   raise it while a round still finds behavior defects; lower it when the late
-   rounds are all wording. Write an override as `cap=<N>: <reason>` in the report,
-   so the next wake keeps it. Past the cap, item 4's sweep fixes only the siblings
-   item 1 still fixes past the cap; no-impact siblings go on the list with the finding.
+   report states the round count and the cap in force. Override the default on a PR when
+   you give the reason in that report: raise it while a round still finds behavior
+   defects; lower it when the late rounds are all wording. Write an override as
+   `cap=<N>: <reason>` in the report, so the next wake keeps it. Past the cap, item 4's
+   sweep fixes only the siblings item 1 still fixes past the cap; no-impact siblings go
+   on the list with the finding.
 
    **The step-back.** After two consecutive fix rounds (a bot round or an audit round,
    then its fixes, then the next round) whose new findings fall in the same function
@@ -944,7 +945,7 @@ PR #<number> status:
 - Tool Definitions: <the ship-check skill's "Tool Definitions:" line, when the Tool text entry ran a review>
 - Docs review: <the ship-check skill's "Docs review:" line, when the Docs text entry ran a review>
 - Security audit: <the ship-check skill's coverage state; this chat report only, never posted>
-- Left out: <the block from that file>
+- Left out: <the block from that file; a report-only run omits it>
 - Verdict: merge-ready / ready for review — on hold: <reason> / blocked by [specific blocker]
 - Inbox: <helper result and exact notice identity when available; hold reason when held>
 ```

@@ -115,12 +115,12 @@ Print this block in the final report, in the message that the user reads:
 
 ```
 Left out: <A> stay, <B> fixed after the judge, <C> turned down by the user; <W> findings were wrong
-Judge: <model / effort>, <N> reasons read at <short SHA>: <h> hold, <r> wrong reason (replaced), <f> fix
+Judge: <model / effort>, <N> reasons read at <short SHA>: <h> hold, <r> wrong reason (replaced), <f> fix, <w> wrong finding, <o> right after all
 Not seen: <each earlier review whose record this session could not read>
 - <what was asked, in plain words> — stays because <reason>. Checked: <file:line, or command and result>. Judge: <answer>
 ```
 
-- **Lines:** one `Judge:` line for each run, and one line for each of the A and C points. A point
+- **Lines:** one `Judge:` line for each run, whose five numbers add up to `<N>`, and one line for each of the A and C points. A point
   counts once. Name the B points in a few words after the list. Leave out `Not seen:` when every
   record was read.
 - **`<answer>`:** `holds`; `wrong reason, replaced`; `fix, kept because <your checked reason>`;
