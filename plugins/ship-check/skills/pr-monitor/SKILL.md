@@ -248,8 +248,8 @@ inside a busy turn.
 
 When the run's permitted operations are report only (a `--report` run, or a
 ship-check whose orchestrator's own model is outside Anthropic and OpenAI), this
-step edits, pushes, replies and resolves nothing and lists each fix as a
-recommendation with its exact change.
+step edits, pushes, replies and resolves nothing, keeps no list of left-out findings, and
+lists each fix as a recommendation with its exact change.
 
 Before the first local edit on a formerly merge-ready PR, read and follow the
 withdrawal steps in `${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md`. Skip
@@ -328,8 +328,9 @@ threads"), so each fix reply names a commit the PR already has.
      cap", at the end of item 4). From the round after the cap, a valid finding
      whose small fix changes nothing a user can see (wording, a comment, a name, a
      formatting choice) goes on the list of left-out findings (Step 5), with a reason on
-     the merits and never the round count; behavior defects are still fixed. So are a test that changes what is asserted and any
-     name, comment, doc or message that says something untrue.
+     the merits and never the round count; behavior defects are still fixed. So are a test that changes what is asserted, a name,
+     comment or message that says something untrue, and a doc sentence that is wrong by the
+     next bullet's test.
    - **A doc sentence is wrong only when it misleads its reader.** The ship-check
      skill's "Copy and claims" holds the test: name the document's reader, the case
      they meet and what they would do differently. When one has no answer, the

@@ -20,12 +20,17 @@ its effort, and an audit finding keeps its own rules.
   CI or live-test round, a conflict with another branch, a change that is otherwise finished.
 - **"The plan says so", "it was like this before" and "an earlier review passed it" do not
   count by themselves.** Give the reason behind them.
-- **That nobody, or hardly anyone, is harmed counts** when the entry says who would meet the
-  case and what it would cost them. Upkeep of handling for a case that nobody meets counts too.
-- **A name, comment, message or document that says something untrue misleads each of its
-  readers,** so "it works" is no reason to leave it.
-- **A right fix that is too large for this change goes to the user,** with its counted sites
-  and your recommendation.
+- **That nobody, or hardly anyone, is harmed counts** when the reason says who would meet the
+  case and what it would cost them. Upkeep of code or text for a case that nobody meets counts
+  too.
+- **A name, comment or message that says something untrue misleads each of its readers,** so "it
+  works" is no reason to leave it.
+- **A document sentence stays** when nobody can name its reader, the case they meet and what they
+  would do differently because of it.
+- **A project rule, or approved copy in the docs guide, counts** when the reason quotes it.
+
+A right fix that is too large for this change goes to the user, with its counted sites and your
+recommendation.
 
 Wrong: "The script keeps its name: a rename touches eight places and gains nothing."
 Right: renaming the script, because it now boots both images and its name says one.
@@ -53,13 +58,14 @@ docs reviews, and bots. Wording proposals with one shared reason share an entry.
 **NEVER tell a later reviewer that a point is decided, settled, declined or not to be raised.**
 Pass on what was fixed, what waits for the user, and what the user decided, in quoted words.
 Only the user's quoted words and a trim held for the docs review close a point for a reviewer.
-The `Cuts:` list keeps its own rule: the reviewer reports the finding and leaves the fix unmade.
+What a reviewer does with the `Cuts:` list stands in its own skill.
 
 - When a reviewer reports a listed point again, compare its evidence with the entry. New
   evidence reopens the entry; the same evidence leaves it, with no second triage and no second
   judge.
 - When a reviewer commits a change that you left out, decide that commit like any other. Once
-  you keep it, the entry goes. Undo a commit that goes against an entry marked `user`.
+  you keep it, the entry goes. When it goes against an entry marked `user`, take back only that
+  change, in your own triage commit.
 
 ## The judge
 
@@ -80,16 +86,13 @@ entry added later stays `not judged`. Write each run into the session log beside
 3. **Write two files in your scratch folder.** The findings file holds the number, the place,
    the reviewer's words and what stays. The reasons file holds the number, the mark `wrong`
    when the entry has it, the reason and what you checked. Do not say which ones you doubt.
-4. **Dispatch one agent** with the Ordinary review class's model and effort (Execution). NEVER
-   use one of this plugin's reviewers, which load their own method.
-   - **Claude Code:** an agent type that sets the effort, such as `task-effort-high`; with none
-     installed, `general-purpose` with an explicit `effort`.
-   - **Codex:** `spawn_agent` with `fork_turns: "none"` and explicit `model` and `reasoning_effort`.
-   - **OpenCode:** `subagent` with a general agent, `model: "<provider/model#variant>"` and `background: false`.
+4. **Dispatch one agent** as Execution says: the Ordinary review class's model and effort, and
+   the agent type under "A dispatch with no role of its own". NEVER use one of this plugin's
+   reviewers, which load their own method.
 
    ```
    description: "Left-out findings review — <resolved model> / <resolved effort>"
-   prompt: "How to use the sequential-thinking tool in this run: use it only for short notes. In each call, list the facts you checked and your decision, one line each. Never paste your reasoning or your thinking into it.\n\nReview the findings that a change leaves out. Report only: edit, commit, push and post nothing, and start no other agent.\nRepository root: <repository root>\nBase: <merge base, full SHA>\nHead: <HEAD, full SHA>\nFindings: <absolute path>\nReasons: <absolute path>\nProject rules: <the project's AGENTS.md or CLAUDE.md | none>\nDocs guide: <path | none>\n\nFor each finding, in this order:\n1. Read it and open the code or text at its place, the whole function or section. Decide for yourself whether it is right and what the change would be. Do this for all findings before you open the reasons.\n2. Read its reason. Check each fact in it at the source.\n3. Answer with one of these:\n   - `holds`: the reason is true, and a maintainer who reads the code would accept it.\n   - `wrong reason`: the choice is right, but its reason is false, beside the point or only about effort. Give the reason that holds.\n   - `fix`: no reason holds. Name who is better off with the change, how much it matters to them, and the change with its files and lines.\n\nWhat counts as a reason:\n- Effort never counts: the number of files or lines, one more test, review or CI round, a conflict with another branch, a change that is otherwise finished.\n- 'The plan says so', 'it was like this before' and 'an earlier review passed it' do not count by themselves.\n- That nobody, or hardly anyone, is harmed counts when the reason says who would meet the case and what it would cost them. Upkeep of code or text for a case that nobody meets counts too.\n- A name, comment, message or document that says something untrue misleads each of its readers, so 'it works' is no reason to leave it.\n- A project rule or approved copy in the docs guide counts when you find it there.\n\nFor an entry marked `wrong` in the reasons file, the reason is the evidence that the finding is wrong. Answer `wrong finding` or `right after all`.\n\nReturn for each finding its number, the answer, the evidence as file:line or a command with its output, and one or two sentences."
+   prompt: "<the line that Execution puts at the start of every reviewer dispatch>\n\nReview the findings that a change leaves out. Report only: edit, commit, push and post nothing, and start no other agent.\nRepository root: <repository root>\nBase: <merge base, full SHA>\nHead: <HEAD, full SHA>\nFindings: <absolute path>\nReasons: <absolute path>\nProject rules: <the project's AGENTS.md or CLAUDE.md | none>\nDocs guide: <path | none>\n\nFor each finding, in this order:\n1. Read it and open the code or text at its place, the whole function or section. Decide for yourself whether it is right and what the change would be. Do this for all findings before you open the reasons.\n2. Read its reason. Check each fact in it at the source.\n3. Answer with one of these:\n   - `holds`: the reason is true, and a maintainer who reads the code would accept it.\n   - `wrong reason`: the choice is right, but its reason is false, beside the point or only about effort. Give the reason that holds.\n   - `fix`: no reason holds. Name who is better off with the change, how much it matters to them, and the change with its files and lines.\n\nWhat counts as a reason:\n<the bullets under "What counts as a reason" above, word for word>\n\nFor an entry marked `wrong` in the reasons file, the reason is the evidence that the finding is wrong. Answer `wrong finding` or `right after all`.\n\nReturn for each finding its number, the answer, the evidence as file:line or a command with its output, and one or two sentences."
    ```
 5. **Act on each answer. The decision stays yours.**
    - **`fix`:** make the change, or keep your choice with a reason on the merits that you have

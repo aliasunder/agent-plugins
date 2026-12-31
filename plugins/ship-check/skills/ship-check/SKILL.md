@@ -510,19 +510,18 @@ disposition.
    - `Recommended fix` (the fix described, returned when the run may not edit):
      list it under Deferred with the change it describes, and ask nothing about it.
      Never count it as fixed.
-   - A logged dismissal (`False positive (logged)` or `Logged: not worth doing`):
-     count it under Dismissed with its evidence. In a run that may edit, it and a right
-     `Mentioned` finding go on the list in `references/left-out-findings.md`.
+   - A logged dismissal (`False positive (logged)` or `Logged: not worth doing`) or
+     `Mentioned` (one line in triage-finding's report): in a run that may edit, put it on
+     the list in `references/left-out-findings.md`, and count it there only. In any other
+     run, count it under Dismissed with its evidence.
    - `Already done` (with the PR, commit or log it cites): count it under
      Dismissed with that citation.
-   - `Mentioned` (one line in triage-finding's report, with no card and no
-     question): count it under Dismissed with that line.
    - A question to the user, which triage-finding asks itself: wait for the user's
      answer before dispatching the next phase. Never ask that question again
      yourself, in the final summary included. The answer comes back as a result.
-     Count a user-approved deferral under Deferred and a user-approved dismissal
-     under Dismissed, regardless of the label returned by triage-finding. Any other
-     result follows its bullet in this list.
+     Count a user-approved deferral under Deferred and put a user-approved dismissal
+     on that list, whatever label triage-finding returned. Any other result follows its
+     bullet in this list.
    - `Pending` (another session that is running now holds a card for the same
      problem, marked `[/]` on the project's task board; triage-finding has sent
      that session the finding): list it under Deferred, naming that session, and do
@@ -614,8 +613,8 @@ user about it.
    | Reword | The finding is right and its wording is not: too long, past the reader's depth, or unlike its neighbours |
    | Decline | The text is approved copy in the guide, a recorded decision of the user covers it, a project rule rejects the proposal, or the document's reader would lose something they use or gain nothing |
 
-   - **A decline quotes its ground.** That you wrote the current text, or that an earlier
-     agent edit, a plan or a commit message says so, is not a ground.
+   - **A decline quotes its ground.** That you wrote the current text is not one;
+     `references/left-out-findings.md`, "What counts as a reason", holds the rest.
    - **Approved copy is declined, never asked about,** with one exception: when the
      proposal shows it promising behavior the code does not deliver, triage it as a
      flagged finding, because the user approved that wording.
@@ -823,7 +822,7 @@ the pipeline pushes nothing).
 
    | Review | Task class | Portable Codex model | Portable Claude model | Portable effort |
    |---|---|---|---|---|
-   | PR review, fresh-eyes, code-quality, test-audit, tool-definition review, docs review with its continuations and re-reviews | Ordinary review | `gpt-6.1-sol` | `opus` | `high` |
+   | PR review, fresh-eyes, code-quality, test-audit, tool-definition review, docs review with its continuations and re-reviews, the judge of left-out findings | Ordinary review | `gpt-6.1-sol` | `opus` | `high` |
    | The final prose read, once per PR ("Docs review (conditional)" → The final prose read) | Final prose read | `gpt-6.1-sol` | `fable` (Fable 5.1; the run's model when Fable is at its usage limit, noted in the `Docs review:` line) | `high` |
    | Bug-check, including delta bug-check, and security-auditor | Adversarial review | `gpt-6.1-sol` | `opus` | `xhigh` |
    | PR review explicitly scoped to security/adversarial analysis | Adversarial review | `gpt-6.1-sol` | `opus` | `xhigh` |
@@ -897,26 +896,16 @@ review runs were stopped; without a notes-only instruction, 10 of 11 were.
 |---|---|
 | Codex | Keep the dedicated `agent_type`; use `fork_turns: "none"`, explicit `model` and `reasoning_effort`. Prepend `Attribution model ID: <resolved exact model>` to the prompt. |
 | Claude | Keep the dedicated `subagent_type`; pass supported `model` and `effort`. If the exposed tool lacks effort, use a verified setting on that same dedicated role only when it matches the intended effort. Otherwise report that the dispatch cannot express the choice. Never substitute a generic effort role. |
-| OpenCode | Use native `subagent({ agent: "ship-check--bug-checker", description, prompt, model: "<verified provider/model#variant>", background: false })`, selecting the exact role for each phase. Resolve and label model/variant as described below. Never replace the dedicated reviewer role. |
+| OpenCode | Use native `subagent({ agent: "ship-check--bug-checker", description, prompt, model: "<verified provider/model#variant>", background: false })`, selecting the exact role for each phase. Resolve and label model/variant as `references/opencode-dispatch.md` says. Never replace the dedicated reviewer role. |
 
-OpenCode V2 uses native `subagent({ agent, description, prompt, model, background: false })`
-with the exact dedicated role ID and a concrete `provider/model#variant` reference.
-Choose model and effort deliberately from the shared model guide for every
-dispatch; generated reviewer roles remain model-free. Use a non-Anthropic,
-non-OpenAI model in OpenCode and never Grok. Verify the concrete model ID and
-native variant through `tools.opencode.models` (Code Mode permission action
-`opencode_models`), following pagination or exact-ID lookup before declaring a
-choice absent. Label the actual supported variant; never guess that a vendor's
-variant means `high` or `xhigh`. Stop on an explicit unsupported choice.
+**A dispatch with no role of its own** (the final prose read, a long passage's advisor, the
+judge of left-out findings) goes to an agent type that sets the effort, such as
+`task-effort-high`: on `general-purpose` a lost `effort` field goes unnoticed. With no such
+type installed, use `general-purpose` with `effort`, and report the effort as unconfirmed.
+Codex and OpenCode use a general agent with the table's other controls.
 
-The models tool enumerates configured provider models and supported variants;
-it does not identify the parent's current model or variant. Do not infer parent
-identity from catalog/provider order, config or self-description. A requested
-parent match, inheritance or effort-only change that must retain the parent
-model requires trusted runtime/caller metadata naming that identity. If it is
-unavailable, stop and request a concrete model reference. Default selection
-chooses an eligible model deliberately from the guide and catalog. Omit controls
-only for deliberate inheritance whose required values are verified.
+In OpenCode, read `${CLAUDE_SKILL_DIR}/references/opencode-dispatch.md` before the first
+dispatch: it holds the choice and check of model and variant.
 
 For example, the Codex Phase 1 call is:
 
@@ -1743,7 +1732,7 @@ Ship check complete:
 - Tool Definitions: <complete | partial | failed | not dispatched: reason | skipped | not selected> — N reviews in <first file's name>, P lines proofread in M files at <HEAD_SHA, full> (merge base <MERGE_BASE, full>), K defects, J unintended changes <"not cold" for --inline/--fork; "re-review since <SHA>" for a re-review>; when present: classes: <name> (<tool>): <test>[ — swept at <HEAD_SHA read> (merge base <MERGE_BASE>)] | …; re-review round <n>; accepted unreviewed: <tools> at <SHA>
 - Security audit: <audited: profiles, per-profile SHA/base | capped: class card, profile at SHA; fixes since | not triggered: inspected scope and reason | skipped by request | not selected | blocked: reason and next action>
 - Verification: <ran at <headRefOid> (image <digest>, run <id>) | local probes at <headRefOid> | current (<headRefOid>) | stale since <Head> | no profile | profile unreadable | no artifact change | exempt (<classes>) | artifact change (<n> files) | local change (<n> files) | needs the maintainer's live test | blocked (<reason>) | skipped | not selected>
-- Triage:       N flagged findings triaged across all phases — M fixed, J dismissed, K deferred (L pre-existing gaps, U unevidenced or low-cost)
+- Triage:       N flagged findings triaged across all phases — M fixed, J left out, already done or dismissed, K deferred (L pre-existing gaps, U unevidenced or low-cost)
 - Pushed:       <head SHA from "Push the fixes", or "not pushed: <reason>">
 - PR Monitor:   CI status, N bot comments resolved; <merge-ready | ready for review — on hold: reason | blocked>; Inbox result and exact notice identity when available
 - Deferred:     <list each with flag category, or "none">

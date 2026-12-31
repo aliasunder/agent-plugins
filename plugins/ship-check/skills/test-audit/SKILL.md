@@ -443,8 +443,6 @@ file you find wrong while auditing.
 
   For a missing comment, write `Now: (nothing; insert after "<the quoted line before
   it>")`. For a removal, write `Proposed: (delete)`.
-- **A dispatch line closes a point only when it quotes the user;** otherwise report the
-  finding. Report a `Cuts:` piece; never restore it.
 
 When you run this skill in the user's own session, with no dispatch prompt, you are the
 deciding session: read the project's docs guide (the note that the `## Docs guide`
@@ -453,6 +451,9 @@ accept, an accepted comment or document edit in a production file included. COMM
 posts a prose finding like any other, with the proposed wording.
 
 ## How to report and fix
+
+**A dispatch line closes a point only when it quotes the user;** otherwise report the
+finding. Report a `Cuts:` piece; never restore it.
 
 **One line per finding, then fix it** (a comment on its own is proposed, "Prose
 findings" above):

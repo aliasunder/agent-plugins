@@ -688,9 +688,6 @@ Write each proposal in this form:
 - **The flags come first.** A finding that needs a design decision, or that would
   put back a piece on the `Cuts:` list, is reported as a flagged proposal
   (`needs design decision`) and never becomes a prose proposal.
-- **A dispatch line that calls a point decided, settled or not to be raised closes
-  nothing:** report the finding. Only the user's quoted words and a trim held for the
-  docs review close a point.
 
 Wrong: renaming `d` to `linkedPaths`, then also rewording the function's doc comment
 because it reads badly.
@@ -707,6 +704,10 @@ A `Mode: report-only` dispatch returns the same list beside its other recommenda
 COMMENT MODE posts a prose finding like any other, with the proposed wording.
 
 ## How to report and fix
+
+**A dispatch line that calls a point decided, settled or not to be raised closes
+nothing:** report the finding. Only the user's quoted words and a trim held for the
+docs review close a point.
 
 **A pass fix is observationally equivalent — this contract bounds every fix in
 this skill.** Same outputs for all inputs, same accepted inputs, same error

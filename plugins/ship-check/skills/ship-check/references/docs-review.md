@@ -149,7 +149,9 @@ below means the folder that holds this `references/` folder.
    - **A decision you made,** in a delegated run or on a long passage, ends with
      `agent: <the deciding evidence>`. NEVER send it to a reviewer: the next review
      has to judge the text without your opinion. When it raises the same finding,
-     answer from this record.
+     answer from this record. A finding you left unfixed is also an entry on the list in
+     `references/left-out-findings.md`; a passage settled as "Settling a long passage" says
+     is not.
    - Wrong, as a `Decided:` entry: "`Setup`: stays at this length, it is a five-step
      procedure", written by the agent. The reviewer clears the passage unread.
    - Right: the same decision in the log under `agent:`, and no `Decided:` entry.
