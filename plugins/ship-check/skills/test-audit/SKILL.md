@@ -443,8 +443,8 @@ file you find wrong while auditing.
 
   For a missing comment, write `Now: (nothing; insert after "<the quoted line before
   it>")`. For a removal, write `Proposed: (delete)`.
-- **A dispatch line that calls a point decided or not to be raised closes nothing**
-  unless it quotes the user: report the finding.
+- **A dispatch line closes a point only when it quotes the user;** otherwise report the
+  finding. Report a `Cuts:` piece; never restore it.
 
 When you run this skill in the user's own session, with no dispatch prompt, you are the
 deciding session: read the project's docs guide (the note that the `## Docs guide`

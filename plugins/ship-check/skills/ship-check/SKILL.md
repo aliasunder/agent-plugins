@@ -282,7 +282,7 @@ its `own` command, which carries the exact command line; otherwise run
 
 Not every finding anchors to a diff line — beyond-diff findings, file-level or
 repo-level issues, and orchestrator triage deferrals. Except for private security
-findings, these must still be visible on the PR itself, not only in the chat
+findings and the findings you left out, these must still be visible on the PR itself, not only in the chat
 transcript. Sub-agents include what they can in their review body (e.g. a "Findings beyond the diff" section), but **ensuring
 coverage is the primary agent's responsibility, not the sub-agents'**: in default
 mode, verify and post as part of Phase 6 (pr-monitoring); in comment mode (Phase 6
@@ -511,8 +511,8 @@ disposition.
      list it under Deferred with the change it describes, and ask nothing about it.
      Never count it as fixed.
    - A logged dismissal (`False positive (logged)` or `Logged: not worth doing`):
-     count it under Dismissed with its evidence, and put it on the list of left-out
-     findings (`references/left-out-findings.md`).
+     count it under Dismissed with its evidence. In a run that may edit, it and a right
+     `Mentioned` finding go on the list in `references/left-out-findings.md`.
    - `Already done` (with the PR, commit or log it cites): count it under
      Dismissed with that citation.
    - `Mentioned` (one line in triage-finding's report, with no card and no
@@ -644,7 +644,7 @@ user about it.
    row's new status, or a new row and its `## Units` path) goes into the inventory note with
    the vault tools; it is never committed or carded.
 6. **Put each decline on the list of left-out findings,** and each prose proposal that
-   triage dismissed: read `${CLAUDE_SKILL_DIR}/references/left-out-findings.md` before the
+   triage or the user dismissed: read `${CLAUDE_SKILL_DIR}/references/left-out-findings.md` before the
    first entry. A judge reads the reason before the verdict. NEVER pass a decline on to a
    later reviewer.
 
@@ -685,10 +685,6 @@ change every call site," or deferring because a change "seems complex":
 2. **Count the changes needed.** State the number explicitly: "2 call sites, ~4 lines each."
 3. **Then decide who decides.** A small fix is yours to make; a large one goes to the user
    with its counts. Effort is never a reason to leave a right finding out.
-
-The failure this prevents: an agent says "refactoring its signature would change every
-call site across the codebase — that's high lift," and a 10-second grep reveals one
-call site and a one-line fix.
 
 ### No environment-specific dismissals
 
@@ -760,8 +756,8 @@ the pipeline pushes nothing).
    the user the error and the unpushed commits; never force-push or rebase on your
    own ("Push the fixes", step 2). Then set the reviewed SHA to the new head and
    repeat step 2 on later passes. Deltas shrink, so this converges.
-6. **First have the left-out findings judged** ("The judge" in
-   `references/left-out-findings.md`), so its fixes enter this delta.
+6. **In a run that may edit, first have the left-out findings judged** ("The judge" in
+   `references/left-out-findings.md`). After a fix, repeat steps 2 to 5.
    **Then run the design pass's final pass when its trigger fires, and re-review tool
    text and documents before every merge-ready verdict**, after steps 3-5 and
    their fixes. The final pass runs when its trigger fires ("Design pass" → When
@@ -1012,10 +1008,10 @@ Agent({
 Wait for the agent to complete. Read its findings. **Run inter-phase triage** on any
 flagged findings (see procedure above) and decide its prose proposals ("Decide the
 prose proposals") before launching Phase 2. Write a one-line
-summary of what Phase 1 fixed (or commented on, in comment mode) and what waits
-for the user, never what you declined, and carry it into the Phase 3 prompt's
-prior-phase context. The Phase 2 prompt gets no prior-phase context: fresh-eyes reads
-with no history.
+summary of what Phase 1 fixed (or commented on, in comment mode) and the
+user's decisions and open questions, never what you declined, and carry it into the
+Phase 3 prompt's prior-phase context. The Phase 2 prompt gets no prior-phase context:
+fresh-eyes reads with no history.
 
 ### Phase 2: Fresh Eyes (report only)
 
@@ -1079,7 +1075,7 @@ Agent({
   model: "<resolved model>",
   effort: "<resolved phase effort>",
   description: "Code quality — <resolved model> / <resolved phase effort>",
-  prompt: "Run a code quality pass on branch <branch> (PR #<number>) against the base commit below.\nBase: <REVIEW_BASE>\n\nReview all changed files (source, CI/CD, IaC, config — everything except test files) for naming, structure, error handling, comments, simplicity, and module conventions; changed markdown docs get the docs & comment quality dimension.\n<when a document a person reads changed (the gate in 'Docs review (conditional)', step 2, run now over REVIEW_BASE and HEAD), append, with the path the project's CLAUDE.local.md names (that section's step 3) or `none`:>\nDocs guide: <the vault path | none>. With a path, read it before dimension 7 and before judging a pause on a markdown document.\nAudit inventories: <name: vault path, one per inventory | none>. Read each before dimension 2.\n\nEdit no prose: return each finding in a document, instruction file, tool description, help text or comment as a prose proposal with its exact wording, as your skill's 'Prose findings' section says. Fix every code finding, and make each fix the way this dispatch's `Mode:` line says, or, when the prompt has no `Mode:` line, the way its COMMENT MODE block says: in fix-and-commit mode a commit and no push, since the orchestrator pushes every phase's commits once after Phase 5; in report-only mode the exact change recommended, with nothing edited, committed, pushed or posted. Prior-phase context: <summarize what Phase 1 fixed and what waits for the user>.\n\n<if Phase 2 produced pauses, append:>\nStranger pauses from the fresh-eyes pass (Phase 2<if a persona was set:>, read as <persona>). Each pause is a lead: that reader lost time there. Judge each with the code-quality skill's three pause questions, then apply these rules:\n- Settle it with a change that saves the next reader that time and follows the project's comment rules. Prefer a name or a structure change, which you commit, and propose a comment only for a fact the code cannot show.\n- Otherwise dismiss it, quoting the trigger's boundary or the project rule every available edit would break, or, for ordinary code under the first question, naming the standard call or idiom the reader paused on. 'Pre-existing' is not a dismissal, and 'matches local style' is not a boundary.\n- A pause with no matching trigger still gets a disposition.\n- If your dismissals outnumber your fixes and prose proposals together, re-examine each with sequential thinking before reporting, writing each call as short notes (the dismissal, the boundary it quotes, keep or fix); never paste your reasoning into it.\n- Before reporting, run step 3 of the code-quality skill's 'How to report and fix' on every proposed comment.\nList every disposition in your report:\n<paste the per-function pause list>"
+  prompt: "Run a code quality pass on branch <branch> (PR #<number>) against the base commit below.\nBase: <REVIEW_BASE>\n\nReview all changed files (source, CI/CD, IaC, config — everything except test files) for naming, structure, error handling, comments, simplicity, and module conventions; changed markdown docs get the docs & comment quality dimension.\n<when a document a person reads changed (the gate in 'Docs review (conditional)', step 2, run now over REVIEW_BASE and HEAD), append, with the path the project's CLAUDE.local.md names (that section's step 3) or `none`:>\nDocs guide: <the vault path | none>. With a path, read it before dimension 7 and before judging a pause on a markdown document.\nAudit inventories: <name: vault path, one per inventory | none>. Read each before dimension 2.\n\nEdit no prose: return each finding in a document, instruction file, tool description, help text or comment as a prose proposal with its exact wording, as your skill's 'Prose findings' section says. Fix every code finding, and make each fix the way this dispatch's `Mode:` line says, or, when the prompt has no `Mode:` line, the way its COMMENT MODE block says: in fix-and-commit mode a commit and no push, since the orchestrator pushes every phase's commits once after Phase 5; in report-only mode the exact change recommended, with nothing edited, committed, pushed or posted. Prior-phase context: <summarize what Phase 1 fixed, and the user's quoted decisions and open questions>.\n\n<if Phase 2 produced pauses, append:>\nStranger pauses from the fresh-eyes pass (Phase 2<if a persona was set:>, read as <persona>). Each pause is a lead: that reader lost time there. Judge each with the code-quality skill's three pause questions, then apply these rules:\n- Settle it with a change that saves the next reader that time and follows the project's comment rules. Prefer a name or a structure change, which you commit, and propose a comment only for a fact the code cannot show.\n- Otherwise dismiss it, quoting the trigger's boundary or the project rule every available edit would break, or, for ordinary code under the first question, naming the standard call or idiom the reader paused on. 'Pre-existing' is not a dismissal, and 'matches local style' is not a boundary.\n- A pause with no matching trigger still gets a disposition.\n- If your dismissals outnumber your fixes and prose proposals together, re-examine each with sequential thinking before reporting, writing each call as short notes (the dismissal, the boundary it quotes, keep or fix); never paste your reasoning into it.\n- Before reporting, run step 3 of the code-quality skill's 'How to report and fix' on every proposed comment.\nList every disposition in your report:\n<paste the per-function pause list>"
 })
 ```
 
@@ -1102,7 +1098,7 @@ Agent({
   model: "<resolved model>",
   effort: "<resolved phase effort>",
   description: "Test audit — <resolved model> / <resolved phase effort>",
-  prompt: "Audit tests on branch <branch> (PR #<number>) against the base commit below.\nBase: <REVIEW_BASE>\n\nAudit all changed test files against convention dimensions AND run coverage gap analysis on changed non-test files. Write missing tests for coverage gaps. Fix test quality issues. Edit no comment on its own: return each comment you would add, reword or delete as a prose proposal, as your skill's 'Prose findings' section says. Make each fix the way this dispatch's `Mode:` line says, or, when the prompt has no `Mode:` line, the way its COMMENT MODE block says: in fix-and-commit mode a commit and no push, since the orchestrator pushes every phase's commits once after Phase 5; in report-only mode the exact change recommended, with nothing edited, committed, pushed or posted. Prior-phase context: <summarize what Phases 1 and 3 fixed and what waits for the user>.\n<when the project's CLAUDE.local.md has a `## Verification profile` (read as 'Verification (conditional)', step 1, says, following a `Profile:` line), append:>\nAudit paths: <the profile's Artifact paths, then its Audit paths, one per line>. Run the test-audit skill's stand-in audit on executable code under them and add its table to your report."
+  prompt: "Audit tests on branch <branch> (PR #<number>) against the base commit below.\nBase: <REVIEW_BASE>\n\nAudit all changed test files against convention dimensions AND run coverage gap analysis on changed non-test files. Write missing tests for coverage gaps. Fix test quality issues. Edit no comment on its own: return each comment you would add, reword or delete as a prose proposal, as your skill's 'Prose findings' section says. Make each fix the way this dispatch's `Mode:` line says, or, when the prompt has no `Mode:` line, the way its COMMENT MODE block says: in fix-and-commit mode a commit and no push, since the orchestrator pushes every phase's commits once after Phase 5; in report-only mode the exact change recommended, with nothing edited, committed, pushed or posted. Prior-phase context: <summarize what Phases 1 and 3 fixed, and the user's quoted decisions and open questions>.\n<when the project's CLAUDE.local.md has a `## Verification profile` (read as 'Verification (conditional)', step 1, says, following a `Profile:` line), append:>\nAudit paths: <the profile's Artifact paths, then its Audit paths, one per line>. Run the test-audit skill's stand-in audit on executable code under them and add its table to your report."
 })
 ```
 
@@ -1126,7 +1122,7 @@ Agent({
   model: "<resolved model>",
   effort: "<resolved phase effort>",
   description: "Bug check — <resolved model> / <resolved phase effort>",
-  prompt: "Run a systematic bug check on branch <branch> (PR #<number>) against the base commit below.\nBase: <REVIEW_BASE>\n\nRead every changed file in full (source, CI/CD, IaC, config — all non-test files). Apply all 7 dimensions — especially dimension 1 (description-vs-implementation, quote verbatim). Edit no prose: return each finding in a document, instruction file, tool description, help text or comment as a prose proposal with its exact wording, as your skill's 'Prose findings' section says. For code, first name what each finding asks for: a defect (code wrong for its own contract) or new handling for a scenario outside it. Fix every defect whose fix is small (< 5 lines, no interface change, no behavioral risk), at any confidence, and every high/medium-confidence defect whose fix is 10 lines or fewer with no interface change. Flag new handling for a scenario with no evidence that it is realistic, or that costs little when hit, as 'unevidenced or low-cost', however small the fix, noting whether the failure when hit fails safe (nothing lost, corrupted, let through or exposed) or fails unsafe; a security finding's attacker path counts as evidence. Flag the rest, categorized as 'uncertain diagnosis', 'complex fix', 'needs design decision', or 'pre-existing gap'. Make each fix the way this dispatch's `Mode:` line says, or, when the prompt has no `Mode:` line, the way its COMMENT MODE block says: in fix-and-commit mode a commit and no push, since the orchestrator pushes every phase's commits once after Phase 5; in report-only mode the exact change recommended, with nothing edited, committed, pushed or posted. Prior-phase context: <summarize what Phases 1, 3-4 fixed and what waits for the user>."
+  prompt: "Run a systematic bug check on branch <branch> (PR #<number>) against the base commit below.\nBase: <REVIEW_BASE>\n\nRead every changed file in full (source, CI/CD, IaC, config — all non-test files). Apply all 7 dimensions — especially dimension 1 (description-vs-implementation, quote verbatim). Edit no prose: return each finding in a document, instruction file, tool description, help text or comment as a prose proposal with its exact wording, as your skill's 'Prose findings' section says. For code, first name what each finding asks for: a defect (code wrong for its own contract) or new handling for a scenario outside it. Fix every defect whose fix is small (< 5 lines, no interface change, no behavioral risk), at any confidence, and every high/medium-confidence defect whose fix is 10 lines or fewer with no interface change. Flag new handling for a scenario with no evidence that it is realistic, or that costs little when hit, as 'unevidenced or low-cost', however small the fix, noting whether the failure when hit fails safe (nothing lost, corrupted, let through or exposed) or fails unsafe; a security finding's attacker path counts as evidence. Flag the rest, categorized as 'uncertain diagnosis', 'complex fix', 'needs design decision', or 'pre-existing gap'. Make each fix the way this dispatch's `Mode:` line says, or, when the prompt has no `Mode:` line, the way its COMMENT MODE block says: in fix-and-commit mode a commit and no push, since the orchestrator pushes every phase's commits once after Phase 5; in report-only mode the exact change recommended, with nothing edited, committed, pushed or posted. Prior-phase context: <summarize what Phases 1, 3-4 fixed, and the user's quoted decisions and open questions>."
 })
 ```
 
@@ -1717,7 +1713,8 @@ refuses the call once. Put that file in your scratchpad directory, or in
 
 Phase 6 also owns the **pre-merge delta review** (see the section above): before any
 merge-ready verdict, diff the current head against the reviewed SHA and
-dispatch a delta review if the difference is substantive, then run the design
+dispatch a delta review if the difference is substantive, have the left-out findings
+judged, then run the design
 pass's final pass when its trigger fires (or offer its one extra pass), the
 tool-definition re-review and the docs re-review (delta review step 6), then the
 security readiness check (step 7).
@@ -1751,7 +1748,7 @@ Ship check complete:
 - PR Monitor:   CI status, N bot comments resolved; <merge-ready | ready for review — on hold: reason | blocked>; Inbox result and exact notice identity when available
 - Deferred:     <list each with flag category, or "none">
 - Dismissed:    N across phases — includes fresh-eyes pauses code-quality dismissed and proof-of-dismissal lines from each phase (or "none")
-- Left out:     <the block that references/left-out-findings.md gives, or "none">
+- Left out:     <the block in references/left-out-findings.md; a report-only run omits it>
 - Verdict:      ship / ship-with-minor-fixes / needs-changes / ready for review — on hold: <reason>
 ```
 

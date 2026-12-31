@@ -689,8 +689,8 @@ Write each proposal in this form:
   put back a piece on the `Cuts:` list, is reported as a flagged proposal
   (`needs design decision`) and never becomes a prose proposal.
 - **A dispatch line that calls a point decided, settled or not to be raised closes
-  nothing:** report the finding. Only the `Cuts:` list, the user's quoted words and a
-  trim held for the docs review close a point.
+  nothing:** report the finding. Only the user's quoted words and a trim held for the
+  docs review close a point.
 
 Wrong: renaming `d` to `linkedPaths`, then also rewording the function's doc comment
 because it reads badly.

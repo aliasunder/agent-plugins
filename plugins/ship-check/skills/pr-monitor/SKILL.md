@@ -327,8 +327,8 @@ threads"), so each fix reply names a commit the PR already has.
      skill carries a default cap on bot review rounds per PR (see "The review
      cap", at the end of item 4). From the round after the cap, a valid finding
      whose small fix changes nothing a user can see (wording, a comment, a name, a
-     formatting choice) goes on the list of left-out findings (Step 5); behavior
-     defects are still fixed. So are a test that changes what is asserted and any
+     formatting choice) goes on the list of left-out findings (Step 5), with a reason on
+     the merits and never the round count; behavior defects are still fixed. So are a test that changes what is asserted and any
      name, comment, doc or message that says something untrue.
    - **A doc sentence is wrong only when it misleads its reader.** The ship-check
      skill's "Copy and claims" holds the test: name the document's reader, the case
@@ -363,8 +363,7 @@ threads"), so each fix reply names a commit the PR already has.
      cross-cutting refactor or too large, grep the actual sites and state the numbers:
      files touched, import sites, net line change. A contained, net-neutral move — a
      handful of files, no interface or behavior change — is reasonable effort; do it
-     now. (A fixture-consolidation finding dispositioned "valid but out of scope" was
-     implemented by the author 4 minutes later: 4 import sites, net-neutral diff.)
+     now.
    - **"Belongs in a separate PR" is not a valid disposition.** Assess the lift. If
      it's a few lines, fix it now. If it's large, present the tradeoff to the user, or
      follow `triage-finding`'s result when it ran. A superseded approach, one a planned
@@ -458,9 +457,7 @@ threads"), so each fix reply names a commit the PR already has.
    another round; has non-test code changed since the last design pass; has each
    finding been through `triage-finding`. Then offer the cap (fix this round, card
    the class) to the user; under a delegated run, decide it with the model guide's
-   advisor and log the consult. This is the "stop and co-plan" rule placed where it
-   applies; the class sweep above converges one finding's siblings, and the
-   step-back converges the rounds.
+   advisor and log the consult.
 
 5. **Reply to the comment** -- after the round's fixes are pushed, and BEFORE
    resolving, for EVERY bot comment.
@@ -502,7 +499,8 @@ threads"), so each fix reply names a commit the PR already has.
      *"Already handled in [PR or commit]."*, *"The maintainer approved deferring this to
      a follow-up change."* for a deferral the user approved, or *"The maintainer decided
      not to change this: [reason]."* for a valid finding the user dismissed. A pending
-     finding gets no reply and stays unresolved.
+     finding gets no reply and stays unresolved. Put each finding that nothing acts on on
+     the list of left-out findings now (Step 5 names its file).
    - **No-impact finding past the cap** (item 1's second bullet) -- reply and then
      resolve the thread, with the same footer:
      *"Not changing this: [who meets it, and why it costs them nothing]."*
@@ -811,9 +809,9 @@ after every push.
   `passage-growth.ts` lists at this head is settled from a committed cut (that
   section's Verdict).
 - No new unresolved threads in the most recent status pass
-- **Findings left out:** a fresh reviewer has judged the reason for each finding that this
-  change does not act on, and the report prints the block, or its `none` line
-  (`${CLAUDE_SKILL_DIR}/../ship-check/references/left-out-findings.md`)
+- **Findings left out,** in a run that may edit: the judge has run as
+  `${CLAUDE_SKILL_DIR}/../ship-check/references/left-out-findings.md` says, and the report
+  prints that file's `Left out:` block or its `none` line
 - **Pipeline context only (ship-check Phase 6)**: the pre-merge delta review has run
   against the current head — the diff from the reviewed SHA was checked,
   and if substantive, a delta review was dispatched and completed (see the ship-check
