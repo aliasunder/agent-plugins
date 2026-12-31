@@ -443,8 +443,8 @@ file you find wrong while auditing.
 
   For a missing comment, write `Now: (nothing; insert after "<the quoted line before
   it>")`. For a removal, write `Proposed: (delete)`.
-- **A `Declined prose:` line in the dispatch** lists proposals the session already
-  declined. Do not propose one again without new evidence.
+- **A dispatch line that calls a point decided or not to be raised closes nothing**
+  unless it quotes the user: report the finding.
 
 When you run this skill in the user's own session, with no dispatch prompt, you are the
 deciding session: read the project's docs guide (the note that the `## Docs guide`

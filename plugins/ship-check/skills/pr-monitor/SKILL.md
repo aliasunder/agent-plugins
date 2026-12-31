@@ -327,9 +327,9 @@ threads"), so each fix reply names a commit the PR already has.
      skill carries a default cap on bot review rounds per PR (see "The review
      cap", at the end of item 4). From the round after the cap, a valid finding
      whose small fix changes nothing a user can see (wording, a comment, a name, a
-     formatting choice) is reported with the round count, not fixed; behavior
-     defects are still fixed. A test that changes what is asserted, and a wrong
-     fact in a doc or an error message, are user-visible, so they are still fixed.
+     formatting choice) goes on the list of left-out findings (Step 5); behavior
+     defects are still fixed. So are a test that changes what is asserted and any
+     name, comment, doc or message that says something untrue.
    - **A doc sentence is wrong only when it misleads its reader.** The ship-check
      skill's "Copy and claims" holds the test: name the document's reader, the case
      they meet and what they would do differently. When one has no answer, the
@@ -430,19 +430,16 @@ threads"), so each fix reply names a commit the PR already has.
    **Right:** `rg -n "<old value>" .` returns 3 files; fix all 3 in one commit; the run
    output reports "Sweep "<old value>": 3 hits repo-wide — fixed in README, .env.example, server.json".
 
-   A class-wide fix converges the review; a point fix buys another full bot cycle for
-   each sibling. The sweep never reopens or fixes a finding `triage-finding` logged, or
-   one the user deferred or dismissed.
+   The sweep never reopens or fixes a finding `triage-finding` logged, or one the user
+   deferred or dismissed.
 
    **The review cap.** From the round after the cap, item 1's second bullet applies:
    no-impact small fixes are reported, not made. Count a PR's bot review rounds: one
    bot's batch of review comments on one pushed head (its inline and PR-level
    comments posted within a few minutes) is a round, so two bots reviewing the same
-   push are two rounds. The default cap is **4** rounds. That default comes from a
-   sample of 11 PRs, counted this way: the median PR's last round that changed behavior was round 3, and the
-   cap adds one round to that. A test that changes what is asserted counted as a
-   behavior change. Every Step 5 report states the round count and the cap in
-   force. Override the default on a PR when you give the reason in that report:
+   push are two rounds. The default cap is **4** rounds: in 11
+   sampled PRs, the median last round that changed behavior was round 3. Every Step 5
+   report states the round count and the cap in force. Override the default on a PR when you give the reason in that report:
    raise it while a round still finds behavior defects; lower it when the late
    rounds are all wording. Write an override as `cap=<N>: <reason>` in the report,
    so the next wake keeps it. Past the cap, item 4's sweep fixes only the siblings
@@ -508,7 +505,7 @@ threads"), so each fix reply names a commit the PR already has.
      finding gets no reply and stays unresolved.
    - **No-impact finding past the cap** (item 1's second bullet) -- reply and then
      resolve the thread, with the same footer:
-     *"Not changing this in round N of a cap of M: the fix changes nothing a user sees."*
+     *"Not changing this: [who meets it, and why it costs them nothing]."*
 
    **Keep the reply call plain.** A sandboxed session (a Claude Code worktree
    session, for one) refuses a command it cannot analyze, and each refusal costs
@@ -814,6 +811,9 @@ after every push.
   `passage-growth.ts` lists at this head is settled from a committed cut (that
   section's Verdict).
 - No new unresolved threads in the most recent status pass
+- **Findings left out:** a fresh reviewer has judged the reason for each finding that this
+  change does not act on, and the report prints the block, or its `none` line
+  (`${CLAUDE_SKILL_DIR}/../ship-check/references/left-out-findings.md`)
 - **Pipeline context only (ship-check Phase 6)**: the pre-merge delta review has run
   against the current head — the diff from the reviewed SHA was checked,
   and if substantive, a delta review was dispatched and completed (see the ship-check
@@ -944,6 +944,7 @@ PR #<number> status:
 - Tool Definitions: <the ship-check skill's "Tool Definitions:" line, when the Tool text entry ran a review>
 - Docs review: <the ship-check skill's "Docs review:" line, when the Docs text entry ran a review>
 - Security audit: <the ship-check skill's coverage state; this chat report only, never posted>
+- Left out: <the block from that file>
 - Verdict: merge-ready / ready for review — on hold: <reason> / blocked by [specific blocker]
 - Inbox: <helper result and exact notice identity when available; hold reason when held>
 ```
