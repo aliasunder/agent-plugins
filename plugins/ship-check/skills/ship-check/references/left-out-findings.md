@@ -83,10 +83,12 @@ entry added later stays `not judged`. Write each run into the session log beside
    report's written triage, the plan's review record and the "Not changing this" replies on the
    PR, and add each finding that the table above gives an entry. When this session cannot see
    an earlier review, name it on the block's `Not seen:` line.
-2. **With no unjudged entry, or only entries marked `user`, skip steps 3 to 5.**
-3. **Write two files in your scratch folder.** The findings file holds the number, the place,
-   the reviewer's words and what stays. The reasons file holds the number, the mark `wrong`
-   when the entry has it, the reason and what you checked. Do not say which ones you doubt.
+2. **With no unjudged entry, skip steps 3 to 5.** An entry marked `user` needs no judge and
+   never goes to one.
+3. **Write two files in your scratch folder, with the unjudged entries only.** The findings file
+   holds the number, the place, the reviewer's words and what stays. The reasons file holds the
+   number, the mark `wrong` when the entry has it, the reason and what you checked. Do not say
+   which ones you doubt.
 4. **Dispatch one agent** as Execution says: the Ordinary review class's model and effort, and
    the agent type under "A dispatch with no role of its own". NEVER use one of this plugin's
    reviewers, which load their own method.
