@@ -97,6 +97,9 @@ entry added later stays `not judged`. Write each run into the session log beside
    description: "Left-out findings review — <resolved model> / <resolved effort>"
    prompt: "<the line that Execution puts at the start of every reviewer dispatch>\n\nReview the findings that a change leaves out. Report only: edit, commit, push and post nothing, and start no other agent.\nRepository root: <repository root>\nBase: <merge base, full SHA>\nHead: <HEAD, full SHA>\nFindings: <absolute path>\nReasons: <absolute path>\nProject rules: <the project's AGENTS.md or CLAUDE.md | none>\nDocs guide: <path | none>\n\nFor each finding, in this order:\n1. Read it and open the code or text at its place, the whole function or section. Decide for yourself whether it is right and what the change would be. Do this for all findings before you open the reasons.\n2. Read its reason. Check each fact in it at the source.\n3. Answer with one of these:\n   - `holds`: the reason is true, and a maintainer who reads the code would accept it.\n   - `wrong reason`: the choice is right, but its reason is false, beside the point or only about effort. Give the reason that holds.\n   - `fix`: no reason holds. Name who is better off with the change, how much it matters to them, and the change with its files and lines.\n\nWhat counts as a reason:\n<the bullets under "What counts as a reason" above, word for word>\n\nFor an entry marked `wrong` in the reasons file, the reason is the evidence that the finding is wrong. Answer `wrong finding` or `right after all`.\n\nReturn for each finding its number, the answer, the evidence as file:line or a command with its output, and one or two sentences. Then name each other thing in the files you opened that a maintainer would question and the list does not mention, at most three, each with who is harmed. None is a good answer."
    ```
+
+   When it returns, check that it edited nothing: `git status --porcelain` prints nothing and
+   HEAD is the commit in the prompt. Otherwise stop, as "Verify the tree stays clean" says.
 5. **Act on each answer. The decision stays yours.**
    - **`fix`:** make the change, or keep your choice with a reason on the merits that you have
      now checked at the code. The report then shows both views. Take the answer to
@@ -107,6 +110,8 @@ entry added later stays `not judged`. Write each run into the session log beside
    - **`right after all`:** decide it again as a right finding.
    - **`wrong reason`:** check the reason that the judge gives, then put it in the entry.
    - **A point that the list does not mention:** triage it like any other finding.
+   - **A fix for a finding that the PR already answers with "Not changing this":** once the fix
+     is pushed, post the corrected answer in the same place, as `pr-monitor` Step 3 words it.
 
 **A failed run is sent once more, and that is still one run.** When it fails again, the verdict
 goes on and the block says `Judge: failed (<error>)`. NEVER judge your own reasons in its place,
