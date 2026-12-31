@@ -227,8 +227,10 @@ When a merge is needed, apply these exceptions before taking it on:
 If this run will merge the base into a formerly merge-ready PR, first follow
 `${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md`'s withdrawal steps. Merge the
 base into the PR branch (never rebase: a merge needs no force push and keeps every
-commit ID). If the merge conflicts, abort it (`git merge --abort`) and ask the
-maintainer. Otherwise push and run Step 4's follow-up check.
+commit ID). If the merge conflicts, resolve it: keep what both sides do, regenerate
+generated files instead of merging them, and run the affected tests. Abort it
+(`git merge --abort`) and ask the maintainer only when both sides' behaviour cannot
+stay. Then push and run Step 4's follow-up check.
 
 In OpenCode, complete the required Step 3 work this pass is authorized to perform.
 If checks or approvals remain pending, follow Step 5's **Blocked verdict withdrawal**.
@@ -908,8 +910,9 @@ After all readiness prerequisites pass, a merge hold changes the verdict to
   lifts it; green CI never lifts it.
 - **Body warning:** a PR body opening with a do-not-merge warning holds the verdict
   until the warning is confirmed removed and no user hold remains.
-- **Order hold:** another pull request, a test or a budget has to come first. Follow "Hold
-  for a merge order" in the Inbox reference.
+- **Order hold:** this pull request would break something without another one, or a test or
+  a budget has to come first. A shared file or a conflict is no reason. Follow "Hold for a
+  merge order" in the Inbox reference.
 - **Unchanged hold:** reuse the reason verbatim from the existing notice or checkpoint.
 
 For a new, changed or lifted hold, follow the Inbox reference before replacing an

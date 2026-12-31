@@ -46,16 +46,18 @@ and reach a fresh verdict before posting.
 
 ## Hold for a merge order
 
-Put the verdict on hold when another pull request has to merge first because the two clash, or when a
-test or a budget that this pull request needs is still open.
+Put the verdict on hold when this pull request would break something for users or data if it merged
+before another one, or when a test or a budget that it needs is still open.
 
-- **Reason:** what comes first, and what this session does then: `PR 981 first: both change the search
-  index; then I update this one`.
+- **Reason:** what comes first, and what breaks without it: `PR 981 first: without it, an older app can
+  no longer sign in`.
 - **Lifting it:** this session lifts the hold once that has happened, without words from the user.
   Update the branch when it conflicts, withdraw the held notice, reach a fresh verdict, and post without
   `--hold`.
 - **Hearing of the other merge:** ask the session that owns that pull request to message this one.
 - **NOT a reason to hold:**
+  - Both change the same files, or conflict with each other. Post the plain verdict. When the other one
+    merges first, take the base in, settle the conflict and reach a fresh verdict.
   - The pull request is built on another one's branch. Link both with `gh stack link` instead.
   - A step follows after the merge. Post the plain verdict and tell the user the step one time.
 
