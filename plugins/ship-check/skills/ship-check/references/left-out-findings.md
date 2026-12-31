@@ -120,9 +120,9 @@ Not seen: <each earlier review whose record this session could not read>
 - <what was asked, in plain words> — stays because <reason>. Checked: <file:line, or command and result>. Judge: <answer>
 ```
 
-- **Lines:** one `Judge:` line for each run, whose five numbers add up to `<N>`, and one line for each of the A and C points. A point
-  counts once. Name the B points in a few words after the list. Leave out `Not seen:` when every
-  record was read.
+- **Lines:** one `Judge:` line for each run, whose five numbers add up to `<N>`, and one line for
+  each of the A and C points. A point counts once. Name the B points in a few words after the
+  list. Leave out `Not seen:` when every record was read.
 - **`<answer>`:** `holds`; `wrong reason, replaced`; `fix, kept because <your checked reason>`;
   `not judged`; or, for a C point, the user's words in place of reason and answer.
 - **Wrong findings** are a count. Name one only when the judge answered `right after all`.
