@@ -683,7 +683,7 @@ change every call site," or deferring because a change "seems complex":
 1. **Grep for actual call sites / usages.** `grep -rn "functionName" --include="*.ts" src/`
 2. **Count the changes needed.** State the number explicitly: "2 call sites, ~4 lines each."
 3. **Then decide who decides.** A small fix is yours to make; a large one goes to the user
-   with its counts. Effort is never a reason to leave a right finding out.
+   with its counts. Reasons that count: `references/left-out-findings.md`.
 
 ### No environment-specific dismissals
 

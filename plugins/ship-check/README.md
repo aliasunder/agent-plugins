@@ -40,8 +40,8 @@ list for you to decide.
 A finding can be right and still stay out of the change. Later reviewers are not told
 that it was left out, so they can report it again. Before the merge-ready verdict, one
 fresh agent checks the orchestrator's reasons for what it left out, and the final report
-lists the findings, the reasons and that agent's answers. The effort of a fix never counts
-as a reason.
+lists the findings, the reasons and that agent's answers. The number of files a fix touches,
+or a conflict with another branch, never counts as a reason.
 
 Phase 6 (pr-monitor) runs inline in the orchestrator — it needs user interaction
 and timed follow-ups until the PR is merge-ready, which agents can't do. `fresh-eyes` can also be dispatched
