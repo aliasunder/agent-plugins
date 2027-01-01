@@ -20,15 +20,16 @@ its effort, and an audit finding keeps its own rules.
 - **Two things NEVER count:** the number of files or places the fix touches, and a conflict
   with another branch or pull request.
 - **Other effort counts only when all three hold,** and the reason names each: the effort is
-  high, the consequence is low (no data loss, no vulnerability, nobody misled), and real use is
-  very unlikely to reach the case.
+  high, the consequence is low (no data loss, no vulnerability), and real use is very unlikely
+  to reach the case.
 - **"The plan says so", "it was like this before" and "an earlier review passed it" do not
   count by themselves.** Give the reason behind them.
 - **That nobody, or hardly anyone, is harmed counts** when the reason says who would meet the
   case and what it would cost them. Upkeep of code or text for a case that nobody meets counts
   too.
-- **A name, comment or message that says something untrue misleads each of its readers,** so "it
-  works" is no reason to leave it.
+- **A name that no longer says what the thing does is a naming finding, and a clear name is
+  worth a rename,** so "it works" is no reason to keep it. Wording in a comment, a message or a
+  document is not judged here: "Decide the prose proposals" in the skill decides it, by its reader.
 - **A document sentence stays** when nobody can name its reader, the case they meet and what they
   would do differently because of it.
 - **A project rule, or approved copy in the docs guide, counts** when the reason quotes it.
