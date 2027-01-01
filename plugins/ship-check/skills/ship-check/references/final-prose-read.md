@@ -4,9 +4,8 @@ Read this when the ship-check skill's "The final prose read" says the read is du
 "main" steps and "The re-review" are in that skill's "Docs review (conditional)" section.
 
 1. **Dispatch one agent**, with the Final prose read class's model and effort
-   (Execution). NEVER send it as `general-purpose`: that type has no effort of its own,
-   so a lost `effort` field goes unnoticed. Use the agent type that sets the effort,
-   such as `task-effort-high`. Name only the documents in which the PR adds or rewrites
+   (Execution, which also names the agent type: "A dispatch with no role of its own").
+   Name only the documents in which the PR adds or rewrites
    prose. The parenthesized `(only when …)` note is an instruction to you: keep the
    field without the note when its condition holds, and drop the whole field otherwise.
 

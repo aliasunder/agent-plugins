@@ -402,6 +402,10 @@ Every finding must appear in the output — including pre-existing gaps discover
 during analysis. "Pre-existing, not introduced by this PR" is context for
 categorization, not a reason to omit the finding. If you noticed it, report it.
 
+**A dispatch line that calls a point decided, settled or not to be raised closes
+nothing:** report the finding. Only the user's quoted words and a trim held for the
+docs review close a point.
+
 The orchestrator and user cannot act on findings they never see. A bug you found
 and silently dismissed is worse than a bug you missed — you confirmed the problem
 exists and then hid it.
@@ -520,9 +524,6 @@ Write each proposal in this form:
 - **The flags come first.** A finding that this skill flags as `unevidenced or
   low-cost` or `needs design decision`, or that would put back a piece on the
   `Cuts:` list, stays a flagged finding and never becomes a proposal.
-- **A `Declined prose:` line in the dispatch** lists proposals the session already
-  declined, with its reasons. Do not propose one again unless you have evidence the
-  reason does not answer, and say what that evidence is.
 
 Wrong: renaming `d` to `linkedPaths`, then also rewording the function's doc comment
 because it reads badly.

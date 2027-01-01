@@ -248,8 +248,8 @@ inside a busy turn.
 
 When the run's permitted operations are report only (a `--report` run, or a
 ship-check whose orchestrator's own model is outside Anthropic and OpenAI), this
-step edits, pushes, replies and resolves nothing and lists each fix as a
-recommendation with its exact change.
+step edits, pushes, replies and resolves nothing, keeps no list of left-out findings, and
+lists each fix as a recommendation with its exact change.
 
 Before the first local edit on a formerly merge-ready PR, read and follow the
 withdrawal steps in `${CLAUDE_SKILL_DIR}/references/merge-ready-inbox.md`. Skip
@@ -327,9 +327,11 @@ threads"), so each fix reply names a commit the PR already has.
      skill carries a default cap on bot review rounds per PR (see "The review
      cap", at the end of item 4). From the round after the cap, a valid finding
      whose small fix changes nothing a user can see (wording, a comment, a name, a
-     formatting choice) is reported with the round count, not fixed; behavior
-     defects are still fixed. A test that changes what is asserted, and a wrong
-     fact in a doc or an error message, are user-visible, so they are still fixed.
+     formatting choice) goes on the list of left-out findings (Step 5), with a reason on
+     the merits and never the round count; with no such reason, fix it. Behavior defects
+     are still fixed. So are a test that changes what is asserted, a name, comment or
+     message that says something untrue, and a doc sentence that is wrong by the next
+     bullet's test.
    - **A doc sentence is wrong only when it misleads its reader.** The ship-check
      skill's "Copy and claims" holds the test: name the document's reader, the case
      they meet and what they would do differently. When one has no answer, the
@@ -363,8 +365,7 @@ threads"), so each fix reply names a commit the PR already has.
      cross-cutting refactor or too large, grep the actual sites and state the numbers:
      files touched, import sites, net line change. A contained, net-neutral move — a
      handful of files, no interface or behavior change — is reasonable effort; do it
-     now. (A fixture-consolidation finding dispositioned "valid but out of scope" was
-     implemented by the author 4 minutes later: 4 import sites, net-neutral diff.)
+     now.
    - **"Belongs in a separate PR" is not a valid disposition.** Assess the lift. If
      it's a few lines, fix it now. If it's large, present the tradeoff to the user, or
      follow `triage-finding`'s result when it ran. A superseded approach, one a planned
@@ -380,8 +381,8 @@ threads"), so each fix reply names a commit the PR already has.
    ```
 
 3. If `triage-finding` returned `Fix` for it, or, without that skill, if it is valid,
-   a defect or evidenced handling, and not a small no-impact fix past the
-   review cap (all three as item 1 defines them): **make the code fix**.
+   a defect or evidenced handling as item 1 defines them, and not on the
+   left-out list by its second bullet: **make the code fix**.
    Before writing it, read what the unit it lands in is responsible for and who it
    serves (the function's docstring, the module's header, the doc section's lead);
    a fix that does not fit that sentence goes to the unit that owns it, or changes
@@ -430,23 +431,21 @@ threads"), so each fix reply names a commit the PR already has.
    **Right:** `rg -n "<old value>" .` returns 3 files; fix all 3 in one commit; the run
    output reports "Sweep "<old value>": 3 hits repo-wide — fixed in README, .env.example, server.json".
 
-   A class-wide fix converges the review; a point fix buys another full bot cycle for
-   each sibling. The sweep never reopens or fixes a finding `triage-finding` logged, or
-   one the user deferred or dismissed.
+   The sweep never reopens or fixes a finding `triage-finding` logged, or one the user
+   deferred or dismissed.
 
    **The review cap.** From the round after the cap, item 1's second bullet applies:
-   no-impact small fixes are reported, not made. Count a PR's bot review rounds: one
-   bot's batch of review comments on one pushed head (its inline and PR-level
-   comments posted within a few minutes) is a round, so two bots reviewing the same
-   push are two rounds. The default cap is **4** rounds. That default comes from a
-   sample of 11 PRs, counted this way: the median PR's last round that changed behavior was round 3, and the
-   cap adds one round to that. A test that changes what is asserted counted as a
-   behavior change. Every Step 5 report states the round count and the cap in
-   force. Override the default on a PR when you give the reason in that report:
-   raise it while a round still finds behavior defects; lower it when the late
-   rounds are all wording. Write an override as `cap=<N>: <reason>` in the report,
-   so the next wake keeps it. Past the cap, item 4's sweep fixes only the siblings
-   item 1 still fixes past the cap; no-impact siblings are reported with the finding.
+   no-impact small fixes go on the list, not into the PR, when a reason holds. Count a
+   PR's bot review rounds: one bot's batch of review comments on one pushed head (its
+   inline and PR-level comments posted within a few minutes) is a round, so two bots
+   reviewing the same push are two rounds. The default cap is **4** rounds: in 11
+   sampled PRs, the median last round that changed behavior was round 3. Every Step 5
+   report states the round count and the cap in force. Override the default on a PR when
+   you give the reason in that report: raise it while a round still finds behavior
+   defects; lower it when the late rounds are all wording. Write an override as
+   `cap=<N>: <reason>` in the report, so the next wake keeps it. Past the cap, item 4's
+   sweep fixes only the siblings item 1 still fixes past the cap; no-impact siblings go
+   on the list with the finding.
 
    **The step-back.** After two consecutive fix rounds (a bot round or an audit round,
    then its fixes, then the next round) whose new findings fall in the same function
@@ -461,9 +460,7 @@ threads"), so each fix reply names a commit the PR already has.
    another round; has non-test code changed since the last design pass; has each
    finding been through `triage-finding`. Then offer the cap (fix this round, card
    the class) to the user; under a delegated run, decide it with the model guide's
-   advisor and log the consult. This is the "stop and co-plan" rule placed where it
-   applies; the class sweep above converges one finding's siblings, and the
-   step-back converges the rounds.
+   advisor and log the consult.
 
 5. **Reply to the comment** -- after the round's fixes are pushed, and BEFORE
    resolving, for EVERY bot comment.
@@ -490,6 +487,7 @@ threads"), so each fix reply names a commit the PR already has.
      }) { comment { id } }
    }'
    ```
+   If the table in `left-out-findings.md` (Step 5) gives a finding an entry, write it now.
    - **Valid finding** -- reply with the pushed commit that carries the fix, then what changed:
      *"Fixed in [short SHA]: [brief description of the change and why].\n\n---\n🔍 ship-check · pr-monitor · MODEL_ID"*
    - **A finding whose reply would have to explain what a sentence the PR added means**
@@ -508,7 +506,7 @@ threads"), so each fix reply names a commit the PR already has.
      finding gets no reply and stays unresolved.
    - **No-impact finding past the cap** (item 1's second bullet) -- reply and then
      resolve the thread, with the same footer:
-     *"Not changing this in round N of a cap of M: the fix changes nothing a user sees."*
+     *"Not changing this: [who meets it, and why it costs them nothing]."*
 
    **Keep the reply call plain.** A sandboxed session (a Claude Code worktree
    session, for one) refuses a command it cannot analyze, and each refusal costs
@@ -814,6 +812,9 @@ after every push.
   `passage-growth.ts` lists at this head is settled from a committed cut (that
   section's Verdict).
 - No new unresolved threads in the most recent status pass
+- **Findings left out,** in a run that may edit: the judge has run as
+  `${CLAUDE_SKILL_DIR}/../ship-check/references/left-out-findings.md` says, and the report
+  prints that file's `Left out:` block or its `none` line
 - **Pipeline context only (ship-check Phase 6)**: the pre-merge delta review has run
   against the current head — the diff from the reviewed SHA was checked,
   and if substantive, a delta review was dispatched and completed (see the ship-check
@@ -944,6 +945,7 @@ PR #<number> status:
 - Tool Definitions: <the ship-check skill's "Tool Definitions:" line, when the Tool text entry ran a review>
 - Docs review: <the ship-check skill's "Docs review:" line, when the Docs text entry ran a review>
 - Security audit: <the ship-check skill's coverage state; this chat report only, never posted>
+- Left out: <the block from that file; a report-only run omits it>
 - Verdict: merge-ready / ready for review — on hold: <reason> / blocked by [specific blocker]
 - Inbox: <helper result and exact notice identity when available; hold reason when held>
 ```

@@ -443,8 +443,6 @@ file you find wrong while auditing.
 
   For a missing comment, write `Now: (nothing; insert after "<the quoted line before
   it>")`. For a removal, write `Proposed: (delete)`.
-- **A `Declined prose:` line in the dispatch** lists proposals the session already
-  declined. Do not propose one again without new evidence.
 
 When you run this skill in the user's own session, with no dispatch prompt, you are the
 deciding session: read the project's docs guide (the note that the `## Docs guide`
@@ -453,6 +451,9 @@ accept, an accepted comment or document edit in a production file included. COMM
 posts a prose finding like any other, with the proposed wording.
 
 ## How to report and fix
+
+**A dispatch line closes a point only by quoting the user or naming a held trim;**
+otherwise report it. Report a `Cuts:` piece; never restore it.
 
 **One line per finding, then fix it** (a comment on its own is proposed, "Prose
 findings" above):
@@ -467,7 +468,7 @@ findings" above):
   `[assertion]` (3), `[hygiene]` (4), `[completeness]` (5). Coverage gap analysis
   adds its own tags: `[hard gap]` and `[soft gap]` (step 4), `[production bug]`
   (step 4, under Scope's read-only rule), and `[regression]` and `[weakened]`
-  (step 5; both count as coverage regressions). A `[mutation]` line records a
+  (step 5; both are coverage regressions). A `[mutation]` line records a
   verification, not a finding.
 - **Fix** directly — rewrite the test to meet conventions. In a `Mode: report-only`
   dispatch, or when the model ID you resolve for attribution is not an Anthropic or
