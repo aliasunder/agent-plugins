@@ -980,18 +980,14 @@ Monitoring restarts when this session pushes again (Step 4 is mandatory after ev
 push, and Steps 2 to 5 follow it), when the user says the hold is lifted, asks for a check or invokes
 `/pr-monitor`, or when new feedback arrives.
 
-**A merge after the stop needs no watching.** On a configured Agent Console, the
-merge reaches the session that owns the PR's merge-ready notice as an automatic
-message naming the PR and its merge commit; run `land-task` when it arrives. The
-owner is the session that posted the notice, or a session that took the PR over by
-re-running `peer merge-ready` for the same commit. NEVER arm a wake or loop after a
-readiness verdict to watch for the merge.
+**A merge or a conflict after the stop needs no watching.** On a configured Agent Console,
+the session that owns the PR's merge-ready notice gets an automatic message when the PR
+merges, and when another merge makes it conflict with main. When one arrives, follow
+`${CLAUDE_SKILL_DIR}/references/after-the-stop.md`: a merge leads to `land-task`, and a
+conflict leads back to Step 2. NEVER arm a wake or loop after a readiness verdict to watch
+for either.
 - Wrong: scheduling a wake every 30 minutes after merge-ready to see whether the PR merged.
 - Right: ending the turn at merge-ready, then running `land-task` when the merge message arrives.
-
-Without that message (no configured Console, or the notice's session has ended), the
-merge is cleaned up when the user says the PR merged or when a later session's
-`land-task` finds it landed.
 
 A **blocked** verdict keeps monitoring (Continuous monitoring, below): pending checks,
 an unanswered finding, a `triage-finding` question awaiting the user, a stale
