@@ -16,8 +16,9 @@ import { parseArgs } from "node:util"
  * - `action`: workflow `uses:` lines that change only the action's version
  * - `comment`: JS or TS files whose transpiled output, `#!` line and "use strict" directives are unchanged
  * - `scripts`: package.json scripts the image build never runs
+ * - `metadata`: a Dockerfile's LABEL instructions, or package.json's `description` and `keywords`
  */
-const EXEMPT_CLASSES = ["dependency", "digest", "action", "comment", "scripts"] as const
+const EXEMPT_CLASSES = ["dependency", "digest", "action", "comment", "scripts", "metadata"] as const
 
 export type ExemptClass = (typeof EXEMPT_CLASSES)[number]
 
@@ -81,6 +82,8 @@ const LIFECYCLE_SCRIPTS: readonly string[] = [
   "postprepare",
   "dependencies",
 ]
+// package.json fields that describe the package to people; neither npm nor Node acts on them.
+const METADATA_FIELDS: readonly string[] = ["description", "keywords"]
 // A changed line of a `-U0` diff body, read after the first hunk header so the `---`/`+++` file headers are skipped.
 const CHANGED_LINE = /^[+-]/
 // A hunk header, `@@ -<start>[,<removed>] +<start>[,<added>] @@`: groups 1 and 2 are the two counts, and a
@@ -109,6 +112,22 @@ const COMMAND_WORD_BREAK = /[^\w:.@/-]+/
 const DIGEST = /@sha256:[0-9a-f]+/
 // A Dockerfile FROM instruction.
 const FROM_LINE = /^\s*FROM\s+\S+/
+// The first line of a Dockerfile LABEL instruction. Docker reads an instruction's name in any letter case, and only
+// these characters end it: after a non-breaking space, `LABEL` is part of an unknown name.
+const LABEL_LINE = /^\s*LABEL[ \t\v\f\r]/i
+// A Dockerfile line whose instruction goes on in the next line: it ends in a single backslash, and spaces or tabs
+// may follow the backslash.
+const CONTINUED_LINE = /(?:^|[^\\])\\[ \t]*\r*$/
+// The backslash and line break that Docker removes when it joins a continued instruction.
+const CONTINUATION_BREAK = /\\[ \t]*\r*\n/g
+// A Dockerfile comment line or an empty line. Docker skips both inside a continued instruction, so neither ends it.
+const COMMENT_OR_EMPTY_LINE = /^\s*(#|$)/
+// A line that looks like the `# escape=` parser directive, which can make another character than the backslash
+// continue a line. An ordinary comment of that form matches too.
+const ESCAPE_DIRECTIVE = /^\s*#\s*escape\s*=/im
+// Two characters Docker and JavaScript disagree about: U+0085 is a space for Docker alone, the byte-order mark for
+// JavaScript alone. Before a `#`, either one makes a comment for one of them and an instruction for the other.
+const DISPUTED_SPACE = /[\u0085\uFEFF]/
 // A workflow `uses:` line: group 1 is the action, group 2 its version.
 const USES_LINE = /^\s*-?\s*uses:\s*([^@\s]+)@(\S+)/
 
@@ -190,8 +209,12 @@ const resolveOldCommit = (input: GateInput): string => {
   return git(input.repo, ["merge-base", input.from, input.to]).trim()
 }
 
+// What git's output holds in place of a byte that is not UTF-8.
+const REPLACEMENT_CHARACTER = "\uFFFD"
+
 const parseJson = (text: string | undefined): JsonObject | undefined => {
-  if (!text) return undefined
+  // Node refuses to start from a package.json that is not valid UTF-8, so such a file counts as unreadable.
+  if (!text || text.includes(REPLACEMENT_CHARACTER)) return undefined
   try {
     const value: unknown = JSON.parse(text)
     return isJsonObject(value) ? value : undefined
@@ -213,6 +236,12 @@ const sortKeys = (value: unknown): unknown => {
 const sameJson = (before: unknown, after: unknown): boolean => {
   return JSON.stringify(sortKeys(before)) === JSON.stringify(sortKeys(after))
 }
+
+/**
+ * Like sameJson, but a changed key order counts as a change: Node takes the first matching condition of an
+ * `imports` or `exports` entry, so the order of its keys decides which file it loads.
+ */
+const sameJsonInOrder = (before: unknown, after: unknown): boolean => JSON.stringify(before) === JSON.stringify(after)
 
 /** The object stored under the key, or an empty object when the value is missing or not an object. */
 const readObjectField = (object: JsonObject, key: string): JsonObject => {
@@ -296,16 +325,25 @@ const imageScriptNames = (scriptMaps: readonly JsonObject[], imageScripts: reado
   return names
 }
 
+/**
+ * Whether the profile selects the `metadata` class. The other classes are checked against the profile once a file
+ * is classified; this one is asked first, so that a profile without it keeps the reason the file has otherwise.
+ */
+const selectsMetadata = (file: ChangedFile): boolean => file.input.exempt.includes("metadata")
+
 const classifyPackageJson = (file: ChangedFile): Verdict => {
   const before = parseJson(oldContent(file))
   const after = parseJson(newContent(file))
 
   if (!before || !after) return { reason: "package.json unreadable at one side" }
 
-  const restBefore = withoutKeys(before, DEPENDENCY_MAPS)
-  const restAfter = withoutKeys(after, DEPENDENCY_MAPS)
-  const sameOutsideDependencyMaps = sameJson(restBefore, restAfter)
-  const sameOutsideScripts = sameJson(withoutKeys(restBefore, ["scripts"]), withoutKeys(restAfter, ["scripts"]))
+  const sameOutsideMetadata = sameJsonInOrder(withoutKeys(before, METADATA_FIELDS), withoutKeys(after, METADATA_FIELDS))
+
+  if (selectsMetadata(file) && sameOutsideMetadata && !sameJsonInOrder(before, after)) return "metadata"
+
+  const mapsAndScripts = [...DEPENDENCY_MAPS, "scripts"]
+  const sameOutsideScripts = sameJsonInOrder(withoutKeys(before, mapsAndScripts), withoutKeys(after, mapsAndScripts))
+  const sameOutsideDependencyMaps = sameOutsideScripts && sameJson(before.scripts, after.scripts)
   const sameDependencyMaps = DEPENDENCY_MAPS.every((mapName) => sameJson(before[mapName], after[mapName]))
 
   if (sameOutsideDependencyMaps) {
@@ -417,7 +455,54 @@ const pairedLines = ({ input, path, oldCommit }: ChangedFile): LinePair[] | unde
 // suffix: a changed FROM or `uses:` line is never a comment.
 const JUDGE_THE_HUNK = "judge the hunk, deploy when unsure"
 
+/**
+ * The Dockerfile without the lines of its LABEL instructions, or undefined when the file holds text that can make a
+ * line look like a label to this function and not to Docker: an `# escape=` line, a disputed space, or a `<<`
+ * outside the labels, which can open a heredoc whose body has a line that begins with LABEL.
+ * A comment or empty line between two lines of a label is not label text, so it stays.
+ */
+const textOutsideLabels = (dockerfile: string): string | undefined => {
+  if (ESCAPE_DIRECTIVE.test(dockerfile) || DISPUTED_SPACE.test(dockerfile)) return undefined
+
+  const outsideLines: string[] = []
+  // The instruction the previous lines left open with a backslash, if any.
+  let openInstruction: "label" | "other" | undefined
+  // Without its final newline, so that a label on the last line can gain or lose it.
+  for (const line of dockerfile.replace(/\n$/, "").split("\n")) {
+    if (COMMENT_OR_EMPTY_LINE.test(line)) {
+      outsideLines.push(line)
+      continue
+    }
+    const instruction = openInstruction ?? (LABEL_LINE.test(line) ? "label" : "other")
+
+    if (instruction === "other") outsideLines.push(line)
+    openInstruction = CONTINUED_LINE.test(line) ? instruction : undefined
+  }
+
+  // Docker looks for a heredoc's `<<` in the joined instruction, so a backslash can stand between the two signs.
+  const instructionLines = outsideLines.filter((line) => !COMMENT_OR_EMPTY_LINE.test(line))
+  const joinedInstructions = instructionLines.join("\n").replace(CONTINUATION_BREAK, "")
+  return joinedInstructions.includes("<<") ? undefined : outsideLines.join("\n")
+}
+
+/**
+ * Whether the Dockerfile's change lies in its LABEL instructions alone. Both versions are compared without their
+ * labels, not the diff's lines: a backslash added to the end of a label makes the next instruction label text, and
+ * the only changed line is then the label's own.
+ */
+const changesOnlyLabels = (file: ChangedFile): boolean => {
+  const before = oldContent(file)
+  const after = newContent(file)
+
+  if (before === undefined || after === undefined || before === after) return false
+
+  const outsideBefore = textOutsideLabels(before)
+  return outsideBefore !== undefined && outsideBefore === textOutsideLabels(after)
+}
+
 const classifyDockerfile = (file: ChangedFile): Verdict => {
+  if (selectsMetadata(file) && changesOnlyLabels(file)) return "metadata"
+
   const pairs = pairedLines(file)
 
   if (!pairs) return { reason: `lines added or removed, not paired; ${JUDGE_THE_HUNK}` }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { after, describe, it } from "node:test"
@@ -120,7 +120,7 @@ const input = (repo: string, from: string, to: string, overrides: Partial<GateIn
   range: "pr",
   pathspecs: ARTIFACT_PATHSPECS,
   auditPathspecs: AUDIT_PATHSPECS,
-  exempt: ["dependency", "digest", "action", "comment", "scripts"],
+  exempt: ["dependency", "digest", "action", "comment", "scripts", "metadata"],
   imageScripts: IMAGE_SCRIPTS,
   liveTestPackages: LIVE_TEST_PACKAGES,
   ...overrides,
@@ -542,6 +542,142 @@ describe("comment class", () => {
   it("keeps a shell comment edit for judgement", () => {
     const { repo, base, head } = fixture({ "rootfs/etc/run": SHELL_SCRIPT.replace("# start", "# start the server") })
     assert.deepEqual(classify(input(repo, base, head)), artifactChange("rootfs/etc/run", `no deterministic class for this file type; ${JUDGE}`))
+  })
+})
+
+describe("metadata class", () => {
+  // A case that starts from this text changes it with `replace`, so its two sides differ only where the case says.
+  const LABELED_DOCKERFILE = [
+    "FROM node:24-trixie-slim@sha256:aaa AS base",
+    "ARG VERSION=1",
+    'LABEL org.opencontainers.image.title="server" \\',
+    "      # shown on the package page",
+    "",
+    '      org.opencontainers.image.description="Reads notes" \\',
+    '      org.opencontainers.image.version="$VERSION"',
+    "ENV PORT=8000",
+    'LABEL org.opencontainers.image.licenses="MIT"',
+    "RUN npm ci",
+    "",
+  ].join("\n")
+
+  /** Commits `before` as the Dockerfile, then `after`, and classifies the change. */
+  const classifyDockerfileEdit = (before: string, after: string, overrides: Partial<GateInput> = {}): GateResult => {
+    assert.notEqual(before, after)
+    const { repo, base, head } = fixture({ Dockerfile: after }, [], { Dockerfile: before })
+    return classify(input(repo, base, head, overrides))
+  }
+
+  const LABEL_EDITS = [
+    { label: "a one-line label", before: LABELED_DOCKERFILE, after: LABELED_DOCKERFILE.replace('licenses="MIT"', 'licenses="ISC"') },
+    { label: "one line of a multi-line label, past a comment and an empty line", before: LABELED_DOCKERFILE, after: LABELED_DOCKERFILE.replace("Reads notes", "Reads and writes notes") },
+    { label: "an added label", before: LABELED_DOCKERFILE, after: LABELED_DOCKERFILE.replace("RUN npm ci", 'LABEL vendor="x"\nRUN npm ci') },
+    { label: "a removed label", before: LABELED_DOCKERFILE, after: LABELED_DOCKERFILE.replace('LABEL org.opencontainers.image.licenses="MIT"\n', "") },
+    { label: "a label written in lower case", before: 'FROM scratch\nlabel a="1"\n', after: 'FROM scratch\nlabel a="2"\n' },
+    { label: "a label continued by a backslash with spaces after it", before: 'FROM scratch\nLABEL a="1" \\  \n  b="1"\n', after: 'FROM scratch\nLABEL a="1" \\  \n  b="2"\n' },
+    { label: "a label on the last line that gains the final newline", before: 'FROM scratch\nLABEL a="1"', after: 'FROM scratch\nLABEL a="2"\n' },
+    { label: "a label on the last line that loses the final newline", before: 'FROM scratch\nLABEL a="1"\n', after: 'FROM scratch\nLABEL a="2"' },
+    { label: "a label whose text holds <<", before: 'FROM scratch\nLABEL a="1"\n', after: 'FROM scratch\nLABEL a="see <<here>>"\n' },
+  ]
+  for (const { label, before, after } of LABEL_EDITS) {
+    it(`exempts a change to ${label}`, () => {
+      assert.deepEqual(classifyDockerfileEdit(before, after), exemptChange("Dockerfile", "metadata"))
+    })
+  }
+
+  const NOT_A_FROM_LINE = `a changed line is not a FROM line; ${JUDGE}`
+  const NOT_PAIRED = `lines added or removed, not paired; ${JUDGE}`
+  const relabeled = LABELED_DOCKERFILE.replace("Reads notes", "Reads and writes notes")
+  // A RUN heredoc whose body calls a shell function named LABEL, so its changed line is no Dockerfile label.
+  const heredocWith = (opener: string, argument: string): string => `FROM busybox\n${opener}\nLABEL() { echo "$1" > /about; }\nLABEL ${argument}\nEOF\n`
+  const MIXED_EDITS = [
+    { label: "another instruction changed beside a label", before: LABELED_DOCKERFILE, after: relabeled.replace("RUN npm ci", "RUN npm ci --omit=dev"), reason: NOT_A_FROM_LINE },
+    { label: "a digest bump beside a label", before: LABELED_DOCKERFILE, after: relabeled.replace("sha256:aaa", "sha256:bbb"), reason: NOT_A_FROM_LINE },
+    { label: "a comment between a label's lines changed beside the label", before: LABELED_DOCKERFILE, after: relabeled.replace("# shown on", "# printed on"), reason: NOT_A_FROM_LINE },
+    { label: "an empty line removed beside a label", before: LABELED_DOCKERFILE, after: relabeled.replace("page\n\n", "page\n"), reason: NOT_PAIRED },
+    { label: "an ARG that a label uses", before: LABELED_DOCKERFILE, after: LABELED_DOCKERFILE.replace("VERSION=1", "VERSION=2"), reason: NOT_A_FROM_LINE },
+    { label: "a label's new backslash that makes the next instruction label text", before: 'FROM scratch\nLABEL a="1"\nENV b=1\n', after: 'FROM scratch\nLABEL a="1" \\\nENV b=1\n', reason: NOT_A_FROM_LINE },
+    { label: "such a backslash before a comment line", before: 'FROM scratch\nLABEL a="1"\n# note\nENV b=1\n', after: 'FROM scratch\nLABEL a="1" \\\n# note\nENV b=1\n', reason: NOT_A_FROM_LINE },
+    { label: "such a backslash before an empty line", before: 'FROM scratch\nLABEL a="1"\n\nENV b=1\n', after: 'FROM scratch\nLABEL a="1" \\\n\nENV b=1\n', reason: NOT_A_FROM_LINE },
+    { label: "a line that begins with LABEL inside a RUN instruction", before: "FROM busybox\nRUN echo \\\nLABEL one\n", after: "FROM busybox\nRUN echo \\\nLABEL two\n", reason: NOT_A_FROM_LINE },
+    { label: "a line that begins with LABEL inside a heredoc", before: heredocWith("RUN <<EOF", "one"), after: heredocWith("RUN <<EOF", "two"), reason: NOT_A_FROM_LINE },
+    { label: "a line that begins with LABEL inside a heredoc whose << is split by a backslash", before: heredocWith("RUN <\\\n<EOF", "one"), after: heredocWith("RUN <\\\n<EOF", "two"), reason: NOT_A_FROM_LINE },
+    { label: "a label line whose name ends in a non-breaking space, which Docker refuses", before: "FROM scratch\nLABEL a=1\n", after: "FROM scratch\nLABEL\u00a0a=2\n", reason: NOT_A_FROM_LINE },
+    { label: "a line that begins with LABEL after a comment that only Docker sees", before: "FROM scratch\nCOPY \\\n\u0085# n\nLABEL one /d/\n", after: "FROM scratch\nCOPY \\\n\u0085# n\nLABEL two /d/\n", reason: NOT_A_FROM_LINE },
+    { label: "an instruction after a label line that only JavaScript reads as a comment", before: "FROM scratch\nLABEL a=1 \\\n\uFEFF#b=1\nCOPY one /f\n", after: "FROM scratch\nLABEL a=1 \\\n\uFEFF#b=1\nCOPY two /f\n", reason: NOT_A_FROM_LINE },
+    // With a backtick as the escape character, the changed line continues the RUN instruction above it.
+    { label: "a line that begins with LABEL where # escape= names another continuation character", before: "# escape=`\nFROM busybox\nRUN echo `\nLABEL one\n", after: "# escape=`\nFROM busybox\nRUN echo `\nLABEL two\n", reason: NOT_A_FROM_LINE },
+  ]
+  for (const { label, before, after, reason } of MIXED_EDITS) {
+    it(`keeps ${label}`, () => {
+      assert.deepEqual(classifyDockerfileEdit(before, after), artifactChange("Dockerfile", reason))
+    })
+  }
+
+  const DESCRIBED = { description: "Reads notes", keywords: ["notes"], ...PACKAGE_JSON, imports: { "#manifest": { node: "./package.json", default: "./other.json" } } }
+  const REORDERED_IMPORTS = { "#manifest": { default: "./other.json", node: "./package.json" } }
+
+  /** Commits the described manifest, then the same one with `patch` applied, and classifies the change. */
+  const classifyManifestEdit = (patch: Readonly<Record<string, unknown>>, overrides: Partial<GateInput> = {}): GateResult => {
+    const { repo, base, head } = fixture(
+      { "package.json": JSON.stringify({ ...DESCRIBED, ...patch }, null, 2) },
+      [],
+      { "package.json": JSON.stringify(DESCRIBED, null, 2) },
+    )
+    return classify(input(repo, base, head, overrides))
+  }
+
+  it("exempts a package.json description change", () => {
+    assert.deepEqual(classifyManifestEdit({ description: "Reads and writes notes" }), exemptChange("package.json", "metadata"))
+  })
+
+  it("exempts a package.json keywords change", () => {
+    assert.deepEqual(classifyManifestEdit({ keywords: ["notes", "search"] }), exemptChange("package.json", "metadata"))
+  })
+
+  const OTHER_FIELDS = [
+    { label: "a dependency bump", patch: { dependencies: { ...PACKAGE_JSON.dependencies, hono: "4.6.1" } } },
+    { label: "a script the image never runs", patch: { scripts: { ...PACKAGE_JSON.scripts, lint: "biome" } } },
+    { label: "a name change", patch: { name: "renamed" } },
+    { label: "a reordered imports entry", patch: { imports: REORDERED_IMPORTS } },
+  ]
+  for (const { label, patch } of OTHER_FIELDS) {
+    it(`keeps a description change beside ${label}`, () => {
+      assert.deepEqual(classifyManifestEdit({ description: "Reads and writes notes", ...patch }), artifactChange("package.json", "changes outside scripts and dependency maps"))
+    })
+  }
+
+  it("keeps a reordered imports entry alone, whose first matching condition Node loads", () => {
+    assert.deepEqual(classifyManifestEdit({ imports: REORDERED_IMPORTS }), artifactChange("package.json", "changes outside scripts and dependency maps"))
+  })
+
+  it("keeps a description that is not valid UTF-8, which stops Node", () => {
+    const { repo, base } = fixture({ ".nvmrc": "25\n" }, [], { "package.json": JSON.stringify(DESCRIBED, null, 2) })
+    gitIn(repo, "checkout", "-q", "-b", "latin-1", base)
+    writeFileSync(join(repo, "package.json"), JSON.stringify({ ...DESCRIBED, description: "Notes du caf\u00e9" }, null, 2), "latin1")
+    const head = commitAll(repo, "save package.json as Latin-1")
+    assert.deepEqual(classify(input(repo, base, head)), artifactChange("package.json", "package.json unreadable at one side"))
+  })
+
+  it("does not call a reformatted package.json metadata", () => {
+    const { repo, base, head } = fixture({ "package.json": JSON.stringify(DESCRIBED, null, 4) }, [], { "package.json": JSON.stringify(DESCRIBED, null, 2) })
+    assert.deepEqual(classify(input(repo, base, head)), exemptChange("package.json", "dependency"))
+  })
+
+  it("does not call a Dockerfile whose file mode alone changed metadata", () => {
+    const { repo, base } = fixture({ ".nvmrc": "25\n" }, [], { Dockerfile: LABELED_DOCKERFILE })
+    gitIn(repo, "checkout", "-q", "-b", "executable", base)
+    chmodSync(join(repo, "Dockerfile"), 0o755)
+    const head = commitAll(repo, "make the Dockerfile executable")
+    assert.deepEqual(classify(input(repo, base, head)), artifactChange("Dockerfile", NOT_PAIRED))
+  })
+
+  it("leaves the verdicts of a profile without the class as they are", () => {
+    const withoutMetadata: Partial<GateInput> = { exempt: ["dependency", "digest", "action", "comment", "scripts"] }
+    const commentEdit = LABELED_DOCKERFILE.replace("# shown on", "# printed on")
+    assert.deepEqual(classifyDockerfileEdit(LABELED_DOCKERFILE, relabeled, withoutMetadata), artifactChange("Dockerfile", NOT_A_FROM_LINE))
+    assert.deepEqual(classifyDockerfileEdit(LABELED_DOCKERFILE, commentEdit, withoutMetadata), artifactChange("Dockerfile", NOT_A_FROM_LINE))
+    assert.deepEqual(classifyManifestEdit({ description: "Reads and writes notes" }, withoutMetadata), artifactChange("package.json", "changes outside scripts and dependency maps"))
   })
 })
 
